@@ -129,21 +129,19 @@ function renderHome() {
   const total = st.mixes.length;
   view().innerHTML = `<div class="home fadein">
     <section class="home-intro">
-      <div><p class="eyebrow">${t('homeEyebrow')}</p><h1>${t('homeTitle')}</h1><p class="muted">${t('homeIntro')}</p></div>
+      <div><h1>${t('homeTitle')}</h1><p class="muted">${t('homeIntro')}</p></div>
       <button class="chip" data-act="onboard">${t('mixGuide')}</button>
     </section>
     <div class="home-paths">
       <article class="home-path home-library">
-        <div class="home-path-label"><span>01</span><span>${t('homeLibraryLabel')}</span></div>
         <h2>${t('homeBrowse')}</h2><p>${t('homeBrowseText')}</p>
         <div class="home-path-meta">${t('homeEntryCount', { n: total })}</div>
         <button class="btn primary block" data-act="tab" data-v="codex">${t('homeBrowseCta')}</button>
       </article>
       <article class="home-path home-learning">
-        <div class="home-path-label"><span>02</span><span>${t('homeLearningLabel')}</span></div>
         <h2>${t('homeLearn')}</h2><p>${t('homeLearnText')}</p>
         <div class="home-path-meta">${t('homeLearningMethod')}</div>
-        <button class="btn primary block" data-act="tab" data-v="practice">${t('homeLearnCta')}</button>
+        <button class="btn block" data-act="tab" data-v="practice">${t('homeLearnCta')}</button>
       </article>
     </div>
     <p class="home-shared">${t('homeShared')}</p>
@@ -203,7 +201,7 @@ function renderGrid() {
   const learningIds = new Set(mixes.filter(m => !m.excerptOf && !m.sourcePending).map(m => m.id));
   progress.forEach(p => { if (!learningIds.has(p.mixId)) return; if (p.status === STATUS.LEARNING) n.l++; else if (p.status === STATUS.REMEMBERED) n.r++; else if (p.status === STATUS.MASTERED) n.m++; });
   const tot = learningIds.size;
-  $('#dexline').innerHTML = `<div class="dexline"><span>${t('startedCount', { n: `<b>${n.l + n.r + n.m}</b>`, total: tot })}</span><div class="meter" aria-hidden="true"><i class="m-mas" style="width:${pct(n.m, tot)}%"></i><i class="m-rem" style="width:${pct(n.r, tot)}%"></i><i class="m-learn" style="width:${pct(n.l, tot)}%"></i></div><span>✨ ${n.m}</span></div>`;
+  $('#dexline').innerHTML = `<div class="dexline"><span>${t('startedCount', { n: `<b>${n.l + n.r + n.m}</b>`, total: tot })}</span><div class="meter" aria-hidden="true"><i class="m-mas" style="width:${pct(n.m, tot)}%"></i><i class="m-rem" style="width:${pct(n.r, tot)}%"></i><i class="m-learn" style="width:${pct(n.l, tot)}%"></i></div><span>${t('MASTERED')}: ${n.m}</span></div>`;
   const list = sorted(mixes.filter(m => matches(m, progress.get(m.id))), progress);
   visibleIds = list.filter(m => !m.excerptOf && !m.sourcePending).map(m => m.id);
   renderSelBar();
@@ -222,7 +220,7 @@ function renderGrid() {
       const items = displayed.filter(m => m.tier === tr);
       if (!items.length) return '';
       const learnable = items.filter(m => !m.excerptOf && !m.sourcePending), done = learnable.filter(m => progress.get(m.id).status !== STATUS.NOT_LEARNED).length;
-      return `<div class="tier-h"><h2>${tr === 1 ? '★ ' : ''}${t('tier' + tr)}</h2><span>${t('tier' + tr + 'd')}</span><span class="tcount">${done}/${learnable.length}</span></div><div class="grid">${items.map(displayCard).join('')}</div>`;
+      return `<div class="tier-h"><h2>${t('tier' + tr)}</h2><span>${t('tier' + tr + 'd')}</span><span class="tcount">${done}/${learnable.length}</span></div><div class="grid">${items.map(displayCard).join('')}</div>`;
     }).join('');
   } else $('#grid').innerHTML = `<div class="grid">${displayed.map(displayCard).join('')}</div>`;
 }
@@ -244,7 +242,7 @@ function openDetail(id) {
   history.replaceState(null, '', link);
   const p = st.progress.get(id), s = st.settings, fresh = p.status === STATUS.NOT_LEARNED;
   const body = (toks, ros, layout, cls) => rowsOf(toks.length, layout).map(stz => `<div class="stanza">${stz.map(r => `<div class="line">${r.map(i => tokHtml(toks[i], ros[i], s, cls)).join('')}</div>`).join('')}</div>`).join('');
-  const due = fresh ? '—' : p.due <= Date.now() ? t('dueNow') : new Date(p.due).toLocaleDateString(getLang());
+  const due = fresh ? '' : p.due <= Date.now() ? t('dueNow') : new Date(p.due).toLocaleDateString(getLang());
   const variants = st.mixes.filter(x => x.id !== id && x.family && x.family === m.family);
   const parent = m.excerptOf ? st.mixes.find(x => x.slug === m.excerptOf) : null;
   const tags = `<div class="tags"><span class="tag t1">${t('tier' + m.tier)}</span><span class="tag pink">${t(m.category)}</span>${m.timing ? `<span class="tag">${t('bars', { n: m.timing })}</span>` : ''}${m.source === 'custom' ? `<span class="tag">${t('custom')}</span>` : ''}</div>`;
@@ -313,7 +311,7 @@ async function saveEditor(id) {
   const mix = {
     ...content,
     id: newId, slug: old?.slug || 'custom-' + newId.slice(0, 8), name, jp: $('#e-jp').value.trim(), category: $('#e-cat').value, timing: bars,
-    trigger_context: $('#e-trig').value.trim() || '—', chantBody: body,
+    trigger_context: $('#e-trig').value.trim(), chantBody: body,
     source: 'custom', core: false, tier: 3, trending: false, tokenization, order: old?.order ?? 1e6 + store.get().mixes.filter(x => x.source === 'custom').length,
   };
   await saveMix(mix);
@@ -334,7 +332,7 @@ async function renderStats() {
   const max = Math.max(1, ...counts);
   let streak = 0;
   for (let i = 13; i >= 0; i--) { if (counts[i]) streak++; else if (i === 13) continue; else break; }
-  const avg = reviews.length ? (reviews.reduce((a, r) => a + r.grade, 0) / reviews.length).toFixed(1) : '—';
+  const avg = reviews.length ? (reviews.reduce((a, r) => a + r.grade, 0) / reviews.length).toFixed(1) : '';
   const learning = st.mixes.filter(m => !m.excerptOf && !m.sourcePending), learningIds = new Set(learning.map(m => m.id));
   const byStatus = STATUS_ORDER.map(s => [s, [...st.progress.values()].filter(p => learningIds.has(p.mixId) && p.status === s).length]);
   const weak = learning.map(m => ({ m, p: st.progress.get(m.id) })).filter(x => x.p.status !== STATUS.NOT_LEARNED && (x.p.lapses > 0 || x.p.lastGrade <= 2))
@@ -343,7 +341,7 @@ async function renderStats() {
     <h1 class="page-title">${t('stats')}</h1>
     <div class="panel"><div class="stats4"><div class="stat"><b>${reviews.length}</b><span>${t('totalReviews')}</span></div><div class="stat"><b>${avg}</b><span>${t('avgAcc')}</span></div><div class="stat"><b>${streak}</b><span>${t('streakDays')}</span></div><div class="stat"><b>${byStatus[3][1]}</b><span>${t('mastered')}</span></div></div></div>
     <div class="panel"><div class="small muted" style="margin-bottom:8px">${t('reviewsLast14')}</div>
-      <div class="bars" role="list">${counts.map((c, i) => `<div role="listitem" style="height:${Math.max(3, (c / max) * 100)}%" title="${days[i].toLocaleDateString(getLang())}: ${c}" aria-label="${days[i].toLocaleDateString(getLang())}: ${t('reviewCount', { n: c })}">${c ? `<span>${c}</span>` : ''}</div>`).join('')}</div>
+      <div class="bars" role="list">${counts.map((c, i) => `<div role="listitem" style="height:${(c / max) * 100}%" title="${days[i].toLocaleDateString(getLang())}: ${c}" aria-label="${days[i].toLocaleDateString(getLang())}: ${t('reviewCount', { n: c })}">${c ? `<span>${c}</span>` : ''}</div>`).join('')}</div>
       <div class="bars-l">${days.map((d, i) => `<span>${!i || d.getDate() === 1 ? `${d.getMonth() + 1}/${d.getDate()}` : d.getDate()}</span>`).join('')}</div></div>
     <div class="panel"><div class="meter" style="height:12px">${byStatus.slice(1).reverse().map(([s, n]) => `<i class="${s === 'MASTERED' ? 'm-mas' : s === 'REMEMBERED' ? 'm-rem' : 'm-learn'}" style="width:${pct(n, learning.length)}%"></i>`).join('')}</div>
       <div class="row wrap small muted" style="margin-top:8px;gap:14px">${byStatus.map(([s, n]) => `<span>${t(s)}: <b style="color:var(--text)">${n}</b></span>`).join('')}</div></div>
@@ -401,7 +399,7 @@ function parseBulk(text) {
   const rows = entries.filter(e => !bulkProblem(e)).map((e, i) => {
     e.category = e.category ? catKey(e.category) : 'Theme';
     if (!e.timing) e.timing = 8;
-    e.trigger = e.trigger || '—';
+    e.trigger = e.trigger || '';
     const m = entryToMix(e, { source: 'custom', reserved });
     return { ...m, tier: 3, trending: false, order: 1e6 + i };
   }).filter(m => m.sequence.length);
