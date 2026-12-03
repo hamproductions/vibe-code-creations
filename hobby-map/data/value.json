@@ -1,0 +1,1094 @@
+{
+ "width": 2000,
+ "height": 1566,
+ "axis": {
+  "costTicks": [
+   {
+    "x": 326,
+    "value": 3000
+   },
+   {
+    "x": 743,
+    "value": 10000
+   },
+   {
+    "x": 1124,
+    "value": 30000
+   },
+   {
+    "x": 1541,
+    "value": 100000
+   },
+   {
+    "x": 1922,
+    "value": 300000
+   }
+  ],
+  "status": {
+   "top": 262,
+   "bottom": 1340,
+   "neutral": null
+  },
+  "plot": {
+   "left": 167,
+   "right": 1960,
+   "top": 262,
+   "bottom": 1340
+  }
+ },
+ "items": [
+  {
+   "id": "koten-anshou",
+   "ja": "古典の暗唱",
+   "en": "Recite classical texts from memory",
+   "x": 237,
+   "y": 653,
+   "labelBox": [
+    185,
+    674,
+    105,
+    20
+   ]
+  },
+  {
+   "id": "shinbun-kadan-haidan",
+   "ja": "新聞歌壇・俳壇に投稿",
+   "en": "Submit to newspaper tanka and haiku columns",
+   "x": 407,
+   "y": 650,
+   "labelBox": [
+    285,
+    674,
+    231,
+    20
+   ]
+  },
+  {
+   "id": "net-shogi-igo",
+   "ja": "ネット将棋・囲碁",
+   "en": "Online shogi and go",
+   "x": 503,
+   "y": 743,
+   "labelBox": [
+    419,
+    766,
+    170,
+    20
+   ]
+  },
+  {
+   "id": "nhk-radio-kouza",
+   "ja": "NHKラジオ講座",
+   "en": "NHK radio courses",
+   "x": 503,
+   "y": 808,
+   "labelBox": [
+    429,
+    828,
+    150,
+    21
+   ]
+  },
+  {
+   "id": "kanji-kentei",
+   "ja": "漢字検定",
+   "en": "Kanji proficiency test",
+   "x": 503,
+   "y": 871,
+   "labelBox": [
+    462,
+    891,
+    83,
+    20
+   ]
+  },
+  {
+   "id": "dokusho-note",
+   "ja": "読書ノート",
+   "en": "Reading notebook",
+   "x": 237,
+   "y": 948,
+   "labelBox": [
+    185,
+    971,
+    103,
+    20
+   ]
+  },
+  {
+   "id": "yaso-kansatsu",
+   "ja": "野草観察",
+   "en": "Wild plant observation",
+   "x": 343,
+   "y": 948,
+   "labelBox": [
+    302,
+    971,
+    84,
+    26
+   ]
+  },
+  {
+   "id": "hoshizora-kansatsu",
+   "ja": "星空観察（肉眼）",
+   "en": "Stargazing (naked eye)",
+   "x": 326,
+   "y": 1011,
+   "labelBox": [
+    242,
+    1033,
+    156,
+    21
+   ]
+  },
+  {
+   "id": "origami",
+   "ja": "折り紙",
+   "en": "Origami",
+   "x": 326,
+   "y": 1075,
+   "labelBox": [
+    295,
+    1096,
+    63,
+    20
+   ]
+  },
+  {
+   "id": "sugakusho-yomu",
+   "ja": "数学書を読む",
+   "en": "Reading math books",
+   "x": 743,
+   "y": 442,
+   "labelBox": [
+    680,
+    465,
+    126,
+    21
+   ]
+  },
+  {
+   "id": "kanshi-kanbun",
+   "ja": "漢詩・漢文",
+   "en": "Chinese poetry and classical Chinese",
+   "x": 743,
+   "y": 506,
+   "labelBox": [
+    691,
+    528,
+    105,
+    20
+   ]
+  },
+  {
+   "id": "tetsugaku-cafe",
+   "ja": "哲学カフェ",
+   "en": "Philosophy cafe",
+   "x": 743,
+   "y": 572,
+   "labelBox": [
+    691,
+    591,
+    103,
+    26
+   ]
+  },
+  {
+   "id": "tsumeshogi",
+   "ja": "詰将棋",
+   "en": "Shogi tsume problems",
+   "x": 743,
+   "y": 636,
+   "labelBox": [
+    712,
+    659,
+    63,
+    20
+   ]
+  },
+  {
+   "id": "toshokan-kayoi",
+   "ja": "図書館通い",
+   "en": "Going to the library",
+   "x": 743,
+   "y": 700,
+   "labelBox": [
+    692,
+    721,
+    104,
+    21
+   ]
+  },
+  {
+   "id": "jinja-yuisho",
+   "ja": "神社の由緒調べ",
+   "en": "Researching shrine histories",
+   "x": 691,
+   "y": 838,
+   "labelBox": [
+    617,
+    859,
+    149,
+    21
+   ]
+  },
+  {
+   "id": "senryu",
+   "ja": "川柳",
+   "en": "Senryu",
+   "x": 743,
+   "y": 914,
+   "labelBox": [
+    723,
+    931,
+    41,
+    25
+   ]
+  },
+  {
+   "id": "dokushokai",
+   "ja": "読書会",
+   "en": "Book club",
+   "x": 808,
+   "y": 806,
+   "labelBox": [
+    778,
+    828,
+    62,
+    21
+   ]
+  },
+  {
+   "id": "penji",
+   "ja": "ペン字",
+   "en": "Pen calligraphy",
+   "x": 883,
+   "y": 804,
+   "labelBox": [
+    853,
+    825,
+    61,
+    21
+   ]
+  },
+  {
+   "id": "kumihimo",
+   "ja": "組紐",
+   "en": "Kumihimo braiding",
+   "x": 946,
+   "y": 804,
+   "labelBox": [
+    926,
+    825,
+    42,
+    21
+   ]
+  },
+  {
+   "id": "roudoku",
+   "ja": "朗読",
+   "en": "Reading aloud",
+   "x": 999,
+   "y": 804,
+   "labelBox": [
+    979,
+    825,
+    41,
+    26
+   ]
+  },
+  {
+   "id": "soroban",
+   "ja": "そろばん",
+   "en": "Soroban abacus",
+   "x": 936,
+   "y": 867,
+   "labelBox": [
+    896,
+    888,
+    83,
+    19
+   ]
+  },
+  {
+   "id": "aizome",
+   "ja": "藍染",
+   "en": "Indigo dyeing",
+   "x": 1011,
+   "y": 867,
+   "labelBox": [
+    991,
+    888,
+    41,
+    20
+   ]
+  },
+  {
+   "id": "rekishi-sanpo-machiaruki",
+   "ja": "歴史散歩・街歩き",
+   "en": "Historical walks and town strolling",
+   "x": 945,
+   "y": 929,
+   "labelBox": [
+    861,
+    950,
+    168,
+    21
+   ]
+  },
+  {
+   "id": "sashiko",
+   "ja": "刺し子",
+   "en": "Sashiko stitching",
+   "x": 945,
+   "y": 990,
+   "labelBox": [
+    914,
+    1013,
+    62,
+    20
+   ]
+  },
+  {
+   "id": "haiku-tanka",
+   "ja": "俳句・短歌",
+   "en": "Haiku and tanka",
+   "x": 968,
+   "y": 529,
+   "labelBox": [
+    915,
+    551,
+    107,
+    20
+   ]
+  },
+  {
+   "id": "shakyo",
+   "ja": "写経",
+   "en": "Sutra copying",
+   "x": 984,
+   "y": 653,
+   "labelBox": [
+    963,
+    674,
+    42,
+    20
+   ]
+  },
+  {
+   "id": "houso-daigaku",
+   "ja": "放送大学（聴講）",
+   "en": "Open University of Japan (lectures)",
+   "x": 1125,
+   "y": 405,
+   "labelBox": [
+    1040,
+    427,
+    156,
+    21
+   ]
+  },
+  {
+   "id": "kotengo-latin",
+   "ja": "古典語（ラテン語等）",
+   "en": "Classical languages (Latin etc.)",
+   "x": 1140,
+   "y": 487,
+   "labelBox": [
+    1033,
+    509,
+    200,
+    26
+   ]
+  },
+  {
+   "id": "shogi",
+   "ja": "将棋",
+   "en": "Shogi",
+   "x": 1081,
+   "y": 555,
+   "labelBox": [
+    1062,
+    571,
+    41,
+    21
+   ]
+  },
+  {
+   "id": "komonjo-kaidoku",
+   "ja": "古文書解読",
+   "en": "Deciphering old documents",
+   "x": 1166,
+   "y": 550,
+   "labelBox": [
+    1110,
+    571,
+    110,
+    26
+   ]
+  },
+  {
+   "id": "tenkoku-hanko",
+   "ja": "篆刻（はんこ彫り）",
+   "en": "Seal carving (stamp carving)",
+   "x": 1124,
+   "y": 612,
+   "labelBox": [
+    1031,
+    628,
+    176,
+    26
+   ]
+  },
+  {
+   "id": "tesuki-washi",
+   "ja": "手漉き和紙",
+   "en": "Handmade washi paper",
+   "x": 1124,
+   "y": 674,
+   "labelBox": [
+    1072,
+    697,
+    106,
+    20
+   ]
+  },
+  {
+   "id": "suibokuga",
+   "ja": "水墨画",
+   "en": "Ink wash painting",
+   "x": 1221,
+   "y": 674,
+   "labelBox": [
+    1191,
+    697,
+    63,
+    25
+   ]
+  },
+  {
+   "id": "igo",
+   "ja": "囲碁",
+   "en": "Go",
+   "x": 1301,
+   "y": 665,
+   "labelBox": [
+    1282,
+    687,
+    41,
+    21
+   ]
+  },
+  {
+   "id": "kintsugi",
+   "ja": "金継ぎ",
+   "en": "Kintsugi",
+   "x": 1296,
+   "y": 729,
+   "labelBox": [
+    1266,
+    750,
+    62,
+    25
+   ]
+  },
+  {
+   "id": "kyodoshi-kenkyu",
+   "ja": "郷土史研究",
+   "en": "Local history research",
+   "x": 1124,
+   "y": 737,
+   "labelBox": [
+    1072,
+    759,
+    106,
+    25
+   ]
+  },
+  {
+   "id": "shodo",
+   "ja": "書道",
+   "en": "Calligraphy",
+   "x": 1211,
+   "y": 736,
+   "labelBox": [
+    1192,
+    759,
+    40,
+    26
+   ]
+  },
+  {
+   "id": "kosho-atsume",
+   "ja": "古書集め",
+   "en": "Collecting old books",
+   "x": 1285,
+   "y": 790,
+   "labelBox": [
+    1244,
+    812,
+    83,
+    21
+   ]
+  },
+  {
+   "id": "shigin",
+   "ja": "詩吟",
+   "en": "Shigin poetry recitation",
+   "x": 1360,
+   "y": 759,
+   "labelBox": [
+    1340,
+    782,
+    41,
+    21
+   ]
+  },
+  {
+   "id": "kokedama-zukuri",
+   "ja": "苔玉づくり",
+   "en": "Making kokedama",
+   "x": 1083,
+   "y": 799,
+   "labelBox": [
+    1032,
+    822,
+    109,
+    25
+   ]
+  },
+  {
+   "id": "eigo-tadoku",
+   "ja": "英語多読",
+   "en": "Extensive English reading",
+   "x": 1190,
+   "y": 799,
+   "labelBox": [
+    1139,
+    822,
+    94,
+    25
+   ]
+  },
+  {
+   "id": "sanyaso",
+   "ja": "山野草",
+   "en": "Wild mountain plants",
+   "x": 1301,
+   "y": 854,
+   "labelBox": [
+    1272,
+    875,
+    61,
+    25
+   ]
+  },
+  {
+   "id": "taikyokuken-qigong",
+   "ja": "太極拳・気功",
+   "en": "Tai chi and qigong",
+   "x": 1124,
+   "y": 862,
+   "labelBox": [
+    1061,
+    884,
+    127,
+    21
+   ]
+  },
+  {
+   "id": "sketch-shasei",
+   "ja": "スケッチ・写生",
+   "en": "Sketching and drawing from life",
+   "x": 1116,
+   "y": 925,
+   "labelBox": [
+    1045,
+    947,
+    147,
+    20
+   ]
+  },
+  {
+   "id": "kakeizu-chosa",
+   "ja": "家系図調査",
+   "en": "Genealogy research",
+   "x": 1124,
+   "y": 987,
+   "labelBox": [
+    1073,
+    1009,
+    104,
+    21
+   ]
+  },
+  {
+   "id": "meigaza-kayoi",
+   "ja": "名画座通い",
+   "en": "Going to repertory cinemas",
+   "x": 1244,
+   "y": 991,
+   "labelBox": [
+    1192,
+    1014,
+    104,
+    20
+   ]
+  },
+  {
+   "id": "kyodo-ryori-kenkyu",
+   "ja": "日本の郷土料理研究",
+   "en": "Researching Japanese regional cuisine",
+   "x": 1084,
+   "y": 1052,
+   "labelBox": [
+    991,
+    1072,
+    189,
+    20
+   ]
+  },
+  {
+   "id": "kobutsu-kaseki-saishu",
+   "ja": "鉱物・化石採集",
+   "en": "Mineral and fossil collecting",
+   "x": 1124,
+   "y": 1112,
+   "labelBox": [
+    1050,
+    1134,
+    149,
+    21
+   ]
+  },
+  {
+   "id": "konchu-kansatsu",
+   "ja": "昆虫観察",
+   "en": "Insect observation",
+   "x": 984,
+   "y": 1145,
+   "labelBox": [
+    942,
+    1168,
+    83,
+    20
+   ]
+  },
+  {
+   "id": "katei-saien",
+   "ja": "家庭菜園",
+   "en": "Home vegetable garden",
+   "x": 984,
+   "y": 1270,
+   "labelBox": [
+    942,
+    1291,
+    83,
+    21
+   ]
+  },
+  {
+   "id": "yacho-kansatsu",
+   "ja": "野鳥観察",
+   "en": "Bird watching",
+   "x": 1245,
+   "y": 914,
+   "labelBox": [
+    1204,
+    938,
+    83,
+    20
+   ]
+  },
+  {
+   "id": "gassho",
+   "ja": "合唱",
+   "en": "Choral singing",
+   "x": 1319,
+   "y": 915,
+   "labelBox": [
+    1300,
+    932,
+    40,
+    26
+   ]
+  },
+  {
+   "id": "dokusho",
+   "ja": "読書",
+   "en": "Reading",
+   "x": 1371,
+   "y": 914,
+   "labelBox": [
+    1352,
+    931,
+    40,
+    26
+   ]
+  },
+  {
+   "id": "rakugo",
+   "ja": "落語",
+   "en": "Rakugo",
+   "x": 1421,
+   "y": 914,
+   "labelBox": [
+    1405,
+    936,
+    41,
+    21
+   ]
+  },
+  {
+   "id": "teizan-hike",
+   "ja": "低山ハイク",
+   "en": "Low-mountain hiking",
+   "x": 1360,
+   "y": 1022,
+   "labelBox": [
+    1308,
+    1045,
+    104,
+    20
+   ]
+  },
+  {
+   "id": "kendo",
+   "ja": "剣道",
+   "en": "Kendo",
+   "x": 1463,
+   "y": 1020,
+   "labelBox": [
+    1444,
+    1040,
+    41,
+    20
+   ]
+  },
+  {
+   "id": "bijutsukan-meguri",
+   "ja": "美術館巡り",
+   "en": "Visiting art museums",
+   "x": 1350,
+   "y": 436,
+   "labelBox": [
+    1298,
+    458,
+    102,
+    21
+   ]
+  },
+  {
+   "id": "noh-kyogen",
+   "ja": "能・狂言",
+   "en": "Noh and kyogen",
+   "x": 1464,
+   "y": 374,
+   "labelBox": [
+    1423,
+    397,
+    84,
+    20
+   ]
+  },
+  {
+   "id": "utai",
+   "ja": "謡（うたい）",
+   "en": "Utai (Noh chanting)",
+   "x": 1478,
+   "y": 442,
+   "labelBox": [
+    1397,
+    461,
+    132,
+    25
+   ]
+  },
+  {
+   "id": "classic-kansho",
+   "ja": "クラシック鑑賞",
+   "en": "Classical music appreciation",
+   "x": 1541,
+   "y": 505,
+   "labelBox": [
+    1468,
+    528,
+    146,
+    20
+   ]
+  },
+  {
+   "id": "kodo",
+   "ja": "香道",
+   "en": "Kodo incense ceremony",
+   "x": 1681,
+   "y": 440,
+   "labelBox": [
+    1662,
+    461,
+    41,
+    25
+   ]
+  },
+  {
+   "id": "kabuki",
+   "ja": "歌舞伎",
+   "en": "Kabuki",
+   "x": 1681,
+   "y": 502,
+   "labelBox": [
+    1651,
+    518,
+    63,
+    26
+   ]
+  },
+  {
+   "id": "nihon-buyo",
+   "ja": "日本舞踊",
+   "en": "Japanese traditional dance",
+   "x": 1785,
+   "y": 529,
+   "labelBox": [
+    1747,
+    551,
+    81,
+    20
+   ]
+  },
+  {
+   "id": "shamisen-koto",
+   "ja": "三味線・琴",
+   "en": "Shamisen and koto",
+   "x": 1678,
+   "y": 565,
+   "labelBox": [
+    1627,
+    586,
+    106,
+    25
+   ]
+  },
+  {
+   "id": "ohenro",
+   "ja": "お遍路",
+   "en": "Shikoku pilgrimage (ohenro)",
+   "x": 1681,
+   "y": 626,
+   "labelBox": [
+    1652,
+    643,
+    62,
+    26
+   ]
+  },
+  {
+   "id": "piano",
+   "ja": "ピアノ",
+   "en": "Piano",
+   "x": 1858,
+   "y": 651,
+   "labelBox": [
+    1832,
+    675,
+    55,
+    18
+   ]
+  },
+  {
+   "id": "kitsuke",
+   "ja": "着付け",
+   "en": "Kimono dressing",
+   "x": 1464,
+   "y": 629,
+   "labelBox": [
+    1434,
+    652,
+    61,
+    20
+   ]
+  },
+  {
+   "id": "sencha-do",
+   "ja": "煎茶道",
+   "en": "Sencha tea ceremony",
+   "x": 1464,
+   "y": 695,
+   "labelBox": [
+    1434,
+    715,
+    62,
+    25
+   ]
+  },
+  {
+   "id": "kado",
+   "ja": "華道",
+   "en": "Ikebana flower arranging",
+   "x": 1605,
+   "y": 682,
+   "labelBox": [
+    1585,
+    705,
+    41,
+    20
+   ]
+  },
+  {
+   "id": "wasai-kimono-remake",
+   "ja": "和裁・着物リメイク",
+   "en": "Japanese sewing and kimono remaking",
+   "x": 1486,
+   "y": 755,
+   "labelBox": [
+    1392,
+    777,
+    191,
+    25
+   ]
+  },
+  {
+   "id": "iaido",
+   "ja": "居合道",
+   "en": "Iaido",
+   "x": 1625,
+   "y": 755,
+   "labelBox": [
+    1595,
+    777,
+    63,
+    21
+   ]
+  },
+  {
+   "id": "kyogi-karuta",
+   "ja": "競技かるた",
+   "en": "Competitive karuta",
+   "x": 1445,
+   "y": 817,
+   "labelBox": [
+    1393,
+    840,
+    104,
+    20
+   ]
+  },
+  {
+   "id": "jazz-kansho",
+   "ja": "ジャズ鑑賞",
+   "en": "Jazz appreciation",
+   "x": 1561,
+   "y": 817,
+   "labelBox": [
+    1511,
+    840,
+    103,
+    20
+   ]
+  },
+  {
+   "id": "kyudo",
+   "ja": "弓道",
+   "en": "Kyudo archery",
+   "x": 1690,
+   "y": 805,
+   "labelBox": [
+    1671,
+    828,
+    39,
+    21
+   ]
+  },
+  {
+   "id": "bonsai",
+   "ja": "盆栽",
+   "en": "Bonsai",
+   "x": 1782,
+   "y": 805,
+   "labelBox": [
+    1762,
+    823,
+    41,
+    26
+   ]
+  },
+  {
+   "id": "togei",
+   "ja": "陶芸",
+   "en": "Pottery",
+   "x": 1646,
+   "y": 867,
+   "labelBox": [
+    1627,
+    891,
+    40,
+    20
+   ]
+  },
+  {
+   "id": "aikido",
+   "ja": "合気道",
+   "en": "Aikido",
+   "x": 1488,
+   "y": 892,
+   "labelBox": [
+    1457,
+    915,
+    63,
+    20
+   ]
+  },
+  {
+   "id": "tentai-kansoku",
+   "ja": "天体観測",
+   "en": "Astronomical observation",
+   "x": 1499,
+   "y": 954,
+   "labelBox": [
+    1458,
+    978,
+    83,
+    20
+   ]
+  },
+  {
+   "id": "marathon",
+   "ja": "マラソン",
+   "en": "Marathon running",
+   "x": 1595,
+   "y": 990,
+   "labelBox": [
+    1555,
+    1016,
+    82,
+    17
+   ]
+  },
+  {
+   "id": "suisogaku",
+   "ja": "吹奏楽",
+   "en": "Wind band",
+   "x": 1541,
+   "y": 1069,
+   "labelBox": [
+    1511,
+    1090,
+    62,
+    21
+   ]
+  },
+  {
+   "id": "shiro-meguri",
+   "ja": "城巡り",
+   "en": "Visiting castles",
+   "x": 1541,
+   "y": 1145,
+   "labelBox": [
+    1511,
+    1168,
+    59,
+    20
+   ]
+  }
+ ]
+}

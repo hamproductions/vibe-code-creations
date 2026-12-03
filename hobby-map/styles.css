@@ -1,0 +1,97 @@
+:root {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #202020;
+    background: #f4f4f2;
+    color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+header, main, footer { max-width: 1600px; margin: auto; }
+header { display: flex; align-items: center; gap: 24px; padding: 18px 24px; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -.5px; }
+header .primary { margin-left: auto; }
+label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+button, select, input, .button { font: inherit; }
+button, select, .button { min-height: 44px; border: 1px solid #b6b6b1; border-radius: 5px; padding: 9px 13px; background: white; color: #202020; }
+button, select, a[href], label[for], input[type="color"], input[type="range"], input[type="checkbox"], .check { cursor: pointer; }
+button:hover, .button:hover { background: #e9e9e5; border-color: #686862; }
+button:active, .button:active { transform: translateY(1px); }
+button:disabled, select:disabled { opacity: .45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #165db5; outline-offset: 3px; }
+.primary { background: #202020; color: white; border-color: #202020; font-weight: 600; }
+.primary:hover { background: #41413b; color: white; }
+main { padding: 0 24px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; border-top: 1px solid #d1d1ca; border-bottom: 1px solid #d1d1ca; padding: 12px 0; }
+.tool-controls { display: flex; flex-wrap: wrap; gap: 12px; padding: 8px 0; }
+.tools { flex: 1; min-width: 80px; }
+.tools[open] { flex-basis: 100%; }
+.hobby-finder { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 12px; }
+.hobby-finder label:last-child { flex: 1; min-width: 0; }
+.hobby-finder select { flex: 1; min-width: 0; width: 100%; max-width: 100%; }
+input[type="search"] { min-height: 44px; width: 190px; padding: 9px; border: 1px solid #b6b6b1; border-radius: 5px; }
+.selection-info { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; line-height: 1.5; padding-top: 12px; }
+.selection-info span { color: #50504b; }
+input[type="color"] { width: 44px; height: 44px; padding: 4px; border: 1px solid #b6b6b1; background: white; border-radius: 5px; }
+input[type="range"] { width: 90px; min-height: 44px; accent-color: #202020; }
+.check { min-height: 44px; }
+input[type="checkbox"] { width: 19px; height: 19px; accent-color: #202020; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets button { display: flex; align-items: center; justify-content: center; width: 44px; padding: 4px; font-size: 14px; }
+.presets button[aria-pressed="true"] { border: 2px solid #202020; padding: 3px; background: #e9e9e5; }
+.presets span { font-size: 28px; line-height: 1; font-weight: 700; }
+.red { color: #d32945; }
+.yellow { color: #a07800; }
+.instructions { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; }
+.instructions p { margin: 12px 0; color: #50504b; }
+#count { white-space: nowrap; font-weight: 600; }
+.viewport { overflow: auto; max-height: 76vh; background: #deded8; border: 1px solid #c9c9c3; overscroll-behavior: contain; }
+.sheet { position: relative; width: 100%; line-height: 0; background: white; }
+#chart-image { display: block; width: 100%; height: auto; user-select: none; pointer-events: none; }
+#overlay { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: pan-x pan-y pinch-zoom; }
+#overlay .mark { cursor: pointer; touch-action: pan-x pan-y pinch-zoom; }
+#overlay[data-custom="true"] .mark[data-bound="false"] { cursor: grab; touch-action: none; }
+#overlay[data-custom="true"] .mark[data-bound="false"]:active { cursor: grabbing; }
+#overlay .mark[data-bound="true"] { cursor: pointer; touch-action: pan-x pan-y pinch-zoom; }
+#overlay .mark[data-bound="true"], #overlay .mark[data-bound="true"] * { pointer-events: none; }
+#overlay .mark:focus-visible { outline: none; }
+#overlay .mark:focus-visible .hit { stroke: #165db5; stroke-width: 7px; stroke-dasharray: 5 4; }
+#overlay .mark:hover .hit { fill: #0000000a; }
+#overlay .mark.selected .hit { stroke: #165db5; stroke-width: 3px; stroke-dasharray: 6 5; }
+#overlay .hobby { cursor: pointer; }
+#overlay .hobby:hover .hobby-label-hit, #overlay .hobby:focus-visible .hobby-label-hit { fill: #165db518; stroke: #165db5; stroke-width: 2px; }
+#overlay .hobby.active .hobby-icon-hit { stroke: #165db5; stroke-width: 2px; stroke-dasharray: 4 3; }
+#overlay .hobby:focus-visible { outline: none; }
+.coordinates { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-top: 16px; font-size: 14px; }
+form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+input[type="number"] { min-height: 44px; width: 95px; padding: 8px; border: 1px solid #b6b6b1; border-radius: 5px; }
+summary { min-height: 44px; padding: 12px 0; cursor: pointer; }
+#center-position { font-variant-numeric: tabular-nums; }
+.footnote, footer { font-size: 12px; line-height: 1.6; color: #55554e; }
+.message { min-height: 22px; font-size: 14px; margin: 8px 0; }
+footer { padding: 0 24px 20px; }
+dialog { width: min(760px, calc(100% - 24px)); max-height: 92vh; padding: 20px; border: 1px solid #93938c; border-radius: 8px; }
+dialog::backdrop { background: #0008; }
+.dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
+h2 { font-size: 20px; margin: 0; }
+#export-preview { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: contain; background: #e9e9e5; }
+.export-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.button { display: inline-flex; align-items: center; text-decoration: none; }
+#share-help { font-size: 13px; line-height: 1.5; color: #50504b; margin-bottom: 0; }
+@media (max-width: 700px) {
+    header { flex-wrap: wrap; gap: 10px 16px; padding: 14px 12px; }
+    h1 { flex: 1; }
+    .chart-picker { order: 3; flex: 1 0 100%; }
+    .chart-picker select { flex: 1; min-width: 0; }
+    main { padding: 0 12px; }
+    .toolbar { gap: 8px 14px; }
+    .presets { flex-basis: 100%; }
+    .hobby-finder label { width: 100%; }
+    .hobby-finder input { flex: 1; min-width: 0; }
+    .instructions { align-items: baseline; }
+    .instructions p { font-size: 12px; }
+    .viewport { max-height: 65vh; }
+    .coordinates { align-items: flex-start; }
+    form strong { flex: 1 0 100%; }
+    footer { padding: 0 12px 16px; }
+}

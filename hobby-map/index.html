@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hobby Map · Mark & Share</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Hobby Map</h1>
+        <label class="chart-picker">Chart
+            <select id="chart">
+                <option value="overview">Original map</option>
+                <option value="value">Low cost · high status</option>
+                <option value="expensive">High cost · low status</option>
+            </select>
+        </label>
+        <button id="generate" class="primary" disabled>Generate image</button>
+    </header>
+    <main>
+        <section class="toolbar" aria-label="Marking tools">
+            <div class="presets" aria-label="Mark symbols">
+                <button type="button" data-preset="double-circle" aria-label="Double circle" aria-pressed="false" title="Double circle"><span class="red" aria-hidden="true">◎</span></button>
+                <button type="button" data-preset="circle" aria-label="Red circle" aria-pressed="true" title="Circle"><span class="red" aria-hidden="true">○</span></button>
+                <button type="button" data-preset="filled-triangle" aria-label="Filled triangle" aria-pressed="false" title="Filled triangle"><span class="yellow" aria-hidden="true">▲</span></button>
+                <button type="button" data-preset="triangle" aria-label="Yellow triangle" aria-pressed="false" title="Triangle"><span class="yellow" aria-hidden="true">△</span></button>
+                <button type="button" data-preset="star" aria-label="Star" aria-pressed="false" title="Star"><span class="red" aria-hidden="true">☆</span></button>
+                <button type="button" data-preset="filled-circle" aria-label="Filled circle" aria-pressed="false" title="Filled circle"><span class="red" aria-hidden="true">●</span></button>
+                <button type="button" data-preset="cross" aria-label="Cross" aria-pressed="false" title="× Cross"><span class="red" aria-hidden="true">×</span></button>
+            </div>
+            <label class="check"><input type="checkbox" id="center" checked> Center</label>
+            <label>Global opacity <input type="range" id="opacity" min="10" max="100" step="5" value="45"><output id="opacity-value">45%</output></label>
+            <details class="tools"><summary>Tools</summary><div class="tool-controls">
+            <label>Shape
+                <select id="shape">
+                    <option value="circle">Circle</option>
+                    <option value="filled-circle">Filled circle</option>
+                    <option value="triangle">Triangle</option>
+                    <option value="filled-triangle">Filled triangle</option>
+                    <option value="double-circle">Double circle</option>
+                    <option value="star">Star</option>
+                    <option value="square" hidden>Saved square</option>
+                    <option value="diamond" hidden>Saved diamond</option>
+                    <option value="cross">Cross</option>
+                </select>
+            </label>
+            <label>Color <input type="color" id="color" value="#d32945"></label>
+            <label>Size <input type="range" id="size" min="24" max="120" step="2" value="64"></label>
+            <label class="check"><input type="checkbox" id="custom-mode"> Custom positions</label>
+            <div class="actions">
+                <button id="new-mark" disabled>New mark</button>
+                <button id="delete-mark" disabled>Delete selected</button>
+                <button id="undo" disabled>Undo</button>
+                <button id="redo" disabled>Redo</button>
+                <button id="clear" disabled>Clear</button>
+            </div>
+            <label>View
+                <select id="zoom">
+                    <option value="fit">Fit width</option>
+                    <option value="1">1:1 pixels</option>
+                    <option value="1.5">150%</option>
+                    <option value="2">200%</option>
+                </select>
+            </label>
+            </div></details>
+        </section>
+        <div class="hobby-finder">
+            <label>Find hobby <input id="hobby-search" type="search" placeholder="Japanese or English"></label>
+            <label>Hobby <select id="hobby-picker" disabled><option value="">Loading hobby map…</option></select></label>
+        </div>
+        <div class="selection-info" aria-live="polite"><strong id="selected-name">Choose a hobby on the chart</strong><span id="selected-value">Original positions are fixed. Choose a mark, then a hobby.</span></div>
+        <div class="instructions">
+            <p>Tap a hobby to mark it. Tap a marked hobby to change its symbol.</p>
+            <output id="count">0 marks</output>
+        </div>
+        <section class="viewport" aria-label="Chart workspace">
+            <div id="sheet" class="sheet">
+                <img id="chart-image" src="overview.jpg" width="2000" height="1791" fetchpriority="high" alt="Japanese hobby chart: annual cost horizontally and subjective status vertically. Original supplied image.">
+                <svg id="overlay" viewBox="0 0 2000 1791" tabindex="-1" role="application" aria-label="Hobby chart. Arrow keys browse focused hobbies; Enter marks. Tab reaches existing marks." aria-describedby="keyboard-help"></svg>
+            </div>
+        </section>
+        <section class="coordinates" aria-label="Exact position">
+            <form id="position">
+                <strong>Exact position</strong>
+                <label>X <input id="x" type="number" min="0" max="2000" step="0.1" value="1000" required></label>
+                <label>Y <input id="y" type="number" min="0" max="1791" step="0.1" value="895.5" required></label>
+                <button id="add" disabled>Add mark</button>
+            </form>
+            <output id="center-position">Center: add a mark</output>
+        </section>
+        <p class="footnote" id="keyboard-help">Cost is annual yen on a logarithmic scale; values are approximate readings of the author’s estimates. Status is subjective, without numeric units. Center averages selected positions on this chart (geometric mean cost). Original labels stay unchanged; full English names are available in search and selection details. Pinch to zoom, or choose a hobby by name.</p>
+        <p class="message" id="message" role="status" aria-live="polite">Loading original chart…</p>
+    </main>
+    <footer>Original charts preserved. Marks saved in this browser. Export keeps the original resolution.</footer>
+    <dialog id="export-dialog" aria-labelledby="export-title">
+        <div class="dialog-heading"><h2 id="export-title">Your marked chart</h2><button id="close">Close</button></div>
+        <img id="export-preview" width="2000" height="1791" alt="Generated chart with your marks and optional center.">
+        <div class="export-actions"><a id="download" class="button primary" download="hobby-map.png">Download PNG</a><button id="share">Share image</button></div>
+        <p id="share-help"></p>
+    </dialog>
+</body>
+</html>

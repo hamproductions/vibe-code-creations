@@ -1,0 +1,1233 @@
+{
+  "width": 2000,
+  "height": 1791,
+  "axis": {
+    "costTicks": [
+      {
+        "x": 404,
+        "value": 10000
+      },
+      {
+        "x": 849,
+        "value": 100000
+      },
+      {
+        "x": 1294,
+        "value": 1000000
+      },
+      {
+        "x": 1739,
+        "value": 10000000
+      }
+    ],
+    "status": {
+      "top": 268,
+      "bottom": 1545,
+      "neutral": 908
+    },
+    "plot": {
+      "left": 168,
+      "right": 1942,
+      "top": 268,
+      "bottom": 1545
+    }
+  },
+  "items": [
+    {
+      "id": "noh-kyogen",
+      "ja": "能・狂言",
+      "en": "Noh & Kyogen",
+      "x": 805,
+      "y": 313,
+      "labelBox": [
+        765,
+        333,
+        82,
+        24
+      ]
+    },
+    {
+      "id": "yacht",
+      "ja": "ヨット",
+      "en": "Yachting",
+      "x": 1603,
+      "y": 331,
+      "labelBox": [
+        1575,
+        351,
+        60,
+        24
+      ]
+    },
+    {
+      "id": "tea-ceremony",
+      "ja": "茶道",
+      "en": "Tea ceremony",
+      "x": 1060,
+      "y": 371,
+      "labelBox": [
+        1041,
+        388,
+        42,
+        24
+      ]
+    },
+    {
+      "id": "art-museum-tours",
+      "ja": "美術館巡り",
+      "en": "Art museum visits",
+      "x": 695,
+      "y": 369,
+      "labelBox": [
+        644,
+        388,
+        102,
+        24
+      ]
+    },
+    {
+      "id": "classical-music",
+      "ja": "クラシック鑑賞",
+      "en": "Classical music appreciation",
+      "x": 828,
+      "y": 375,
+      "labelBox": [
+        758,
+        393,
+        142,
+        24
+      ]
+    },
+    {
+      "id": "kabuki",
+      "ja": "歌舞伎",
+      "en": "Kabuki",
+      "x": 940,
+      "y": 376,
+      "labelBox": [
+        910,
+        394,
+        62,
+        24
+      ]
+    },
+    {
+      "id": "haiku-tanka",
+      "ja": "俳句・短歌",
+      "en": "Haiku & tanka",
+      "x": 531,
+      "y": 406,
+      "labelBox": [
+        481,
+        426,
+        104,
+        24
+      ]
+    },
+    {
+      "id": "shogi",
+      "ja": "将棋",
+      "en": "Shogi",
+      "x": 614,
+      "y": 418,
+      "labelBox": [
+        594,
+        439,
+        42,
+        24
+      ]
+    },
+    {
+      "id": "kimono",
+      "ja": "着物",
+      "en": "Kimono",
+      "x": 1159,
+      "y": 406,
+      "labelBox": [
+        1140,
+        426,
+        42,
+        24
+      ]
+    },
+    {
+      "id": "horse-riding",
+      "ja": "乗馬",
+      "en": "Horseback riding",
+      "x": 1372,
+      "y": 408,
+      "labelBox": [
+        1352,
+        426,
+        41,
+        24
+      ]
+    },
+    {
+      "id": "ikebana",
+      "ja": "華道",
+      "en": "Ikebana",
+      "x": 884,
+      "y": 435,
+      "labelBox": [
+        864,
+        454,
+        42,
+        24
+      ]
+    },
+    {
+      "id": "go",
+      "ja": "囲碁",
+      "en": "Go",
+      "x": 687,
+      "y": 469,
+      "labelBox": [
+        668,
+        488,
+        41,
+        24
+      ]
+    },
+    {
+      "id": "piano",
+      "ja": "ピアノ",
+      "en": "Piano",
+      "x": 1024,
+      "y": 457,
+      "labelBox": [
+        996,
+        475,
+        59,
+        24
+      ]
+    },
+    {
+      "id": "violin",
+      "ja": "ヴァイオリン",
+      "en": "Violin",
+      "x": 1127,
+      "y": 468,
+      "labelBox": [
+        1065,
+        487,
+        124,
+        24
+      ]
+    },
+    {
+      "id": "calligraphy",
+      "ja": "書道",
+      "en": "Calligraphy",
+      "x": 637,
+      "y": 495,
+      "labelBox": [
+        617,
+        513,
+        42,
+        24
+      ]
+    },
+    {
+      "id": "kyudo",
+      "ja": "弓道",
+      "en": "Kyudo (Japanese archery)",
+      "x": 739,
+      "y": 494,
+      "labelBox": [
+        719,
+        514,
+        42,
+        24
+      ]
+    },
+    {
+      "id": "jazz",
+      "ja": "ジャズ鑑賞",
+      "en": "Jazz appreciation",
+      "x": 818,
+      "y": 496,
+      "labelBox": [
+        769,
+        514,
+        102,
+        24
+      ]
+    },
+    {
+      "id": "horse-owner",
+      "ja": "馬主",
+      "en": "Racehorse ownership",
+      "x": 1773,
+      "y": 519,
+      "labelBox": [
+        1754,
+        539,
+        41,
+        24
+      ]
+    },
+    {
+      "id": "bonsai",
+      "ja": "盆栽",
+      "en": "Bonsai",
+      "x": 951,
+      "y": 521,
+      "labelBox": [
+        932,
+        539,
+        41,
+        24
+      ]
+    },
+    {
+      "id": "pottery",
+      "ja": "陶芸",
+      "en": "Pottery",
+      "x": 900,
+      "y": 543,
+      "labelBox": [
+        880,
+        563,
+        42,
+        24
+      ]
+    },
+    {
+      "id": "reading",
+      "ja": "読書",
+      "en": "Reading",
+      "x": 644,
+      "y": 563,
+      "labelBox": [
+        625,
+        582,
+        41,
+        24
+      ]
+    },
+    {
+      "id": "rakugo",
+      "ja": "落語",
+      "en": "Rakugo",
+      "x": 695,
+      "y": 563,
+      "labelBox": [
+        676,
+        582,
+        42,
+        24
+      ]
+    },
+    {
+      "id": "kendo",
+      "ja": "剣道",
+      "en": "Kendo",
+      "x": 757,
+      "y": 557,
+      "labelBox": [
+        737,
+        575,
+        42,
+        24
+      ]
+    },
+    {
+      "id": "marathon",
+      "ja": "マラソン",
+      "en": "Marathon running",
+      "x": 828,
+      "y": 556,
+      "labelBox": [
+        789,
+        575,
+        82,
+        24
+      ]
+    },
+    {
+      "id": "surfing",
+      "ja": "サーフィン",
+      "en": "Surfing",
+      "x": 1086,
+      "y": 556,
+      "labelBox": [
+        1038,
+        575,
+        102,
+        24
+      ]
+    },
+    {
+      "id": "takarazuka",
+      "ja": "宝塚観劇",
+      "en": "Takarazuka Revue viewing",
+      "x": 1187,
+      "y": 580,
+      "labelBox": [
+        1148,
+        601,
+        82,
+        24
+      ]
+    },
+    {
+      "id": "japanese-swords",
+      "ja": "刀剣",
+      "en": "Japanese swords",
+      "x": 1371,
+      "y": 583,
+      "labelBox": [
+        1352,
+        601,
+        41,
+        24
+      ]
+    },
+    {
+      "id": "wristwatches",
+      "ja": "腕時計",
+      "en": "Wristwatches",
+      "x": 1505,
+      "y": 625,
+      "labelBox": [
+        1475,
+        645,
+        62,
+        24
+      ]
+    },
+    {
+      "id": "gym-strength",
+      "ja": "ジム・筋トレ",
+      "en": "Gym & strength training",
+      "x": 786,
+      "y": 617,
+      "labelBox": [
+        726,
+        636,
+        124,
+        24
+      ]
+    },
+    {
+      "id": "sake",
+      "ja": "日本酒",
+      "en": "Sake",
+      "x": 1061,
+      "y": 617,
+      "labelBox": [
+        1032,
+        636,
+        61,
+        24
+      ]
+    },
+    {
+      "id": "castle-tours",
+      "ja": "城巡り",
+      "en": "Castle visits",
+      "x": 889,
+      "y": 657,
+      "labelBox": [
+        860,
+        676,
+        60,
+        24
+      ]
+    },
+    {
+      "id": "hiking",
+      "ja": "登山",
+      "en": "Mountain climbing",
+      "x": 951,
+      "y": 658,
+      "labelBox": [
+        931,
+        676,
+        41,
+        24
+      ]
+    },
+    {
+      "id": "cinema-going",
+      "ja": "映画館通い",
+      "en": "Going to the cinema",
+      "x": 685,
+      "y": 677,
+      "labelBox": [
+        635,
+        696,
+        103,
+        24
+      ]
+    },
+    {
+      "id": "retro-cafes",
+      "ja": "純喫茶巡り",
+      "en": "Traditional kissaten cafe visits",
+      "x": 798,
+      "y": 678,
+      "labelBox": [
+        747,
+        696,
+        103,
+        24
+      ]
+    },
+    {
+      "id": "ski-snowboard",
+      "ja": "スキー・スノボ",
+      "en": "Skiing & snowboarding",
+      "x": 1068,
+      "y": 677,
+      "labelBox": [
+        996,
+        696,
+        143,
+        24
+      ]
+    },
+    {
+      "id": "golf",
+      "ja": "ゴルフ",
+      "en": "Golf",
+      "x": 1361,
+      "y": 695,
+      "labelBox": [
+        1332,
+        713,
+        61,
+        24
+      ]
+    },
+    {
+      "id": "home-vegetable-garden",
+      "ja": "家庭菜園",
+      "en": "Home vegetable garden",
+      "x": 537,
+      "y": 720,
+      "labelBox": [
+        497,
+        739,
+        83,
+        24
+      ]
+    },
+    {
+      "id": "record-collecting",
+      "ja": "レコード収集",
+      "en": "Record collecting",
+      "x": 1055,
+      "y": 738,
+      "labelBox": [
+        997,
+        757,
+        122,
+        24
+      ]
+    },
+    {
+      "id": "onsen-tours",
+      "ja": "温泉巡り",
+      "en": "Hot spring visits",
+      "x": 1167,
+      "y": 738,
+      "labelBox": [
+        1128,
+        757,
+        81,
+        24
+      ]
+    },
+    {
+      "id": "whisky",
+      "ja": "ウイスキー",
+      "en": "Whisky",
+      "x": 1270,
+      "y": 732,
+      "labelBox": [
+        1221,
+        751,
+        102,
+        24
+      ]
+    },
+    {
+      "id": "rock-live",
+      "ja": "ロックライブ",
+      "en": "Live rock shows",
+      "x": 787,
+      "y": 738,
+      "labelBox": [
+        726,
+        757,
+        124,
+        24
+      ]
+    },
+    {
+      "id": "sumo-viewing",
+      "ja": "相撲観戦",
+      "en": "Sumo viewing",
+      "x": 899,
+      "y": 738,
+      "labelBox": [
+        858,
+        757,
+        83,
+        24
+      ]
+    },
+    {
+      "id": "sento-tours",
+      "ja": "銭湯巡り",
+      "en": "Public bathhouse visits",
+      "x": 672,
+      "y": 773,
+      "labelBox": [
+        632,
+        789,
+        82,
+        24
+      ]
+    },
+    {
+      "id": "comedy-live",
+      "ja": "お笑いライブ",
+      "en": "Live comedy shows",
+      "x": 785,
+      "y": 798,
+      "labelBox": [
+        726,
+        817,
+        122,
+        24
+      ]
+    },
+    {
+      "id": "j-league",
+      "ja": "Jリーグ観戦",
+      "en": "J.League soccer viewing",
+      "x": 914,
+      "y": 798,
+      "labelBox": [
+        858,
+        817,
+        115,
+        24
+      ]
+    },
+    {
+      "id": "camping",
+      "ja": "キャンプ",
+      "en": "Camping",
+      "x": 1051,
+      "y": 798,
+      "labelBox": [
+        1013,
+        817,
+        80,
+        24
+      ]
+    },
+    {
+      "id": "road-biking",
+      "ja": "ロードバイク",
+      "en": "Road biking",
+      "x": 1164,
+      "y": 799,
+      "labelBox": [
+        1104,
+        817,
+        123,
+        24
+      ]
+    },
+    {
+      "id": "goshuin",
+      "ja": "御朱印集め",
+      "en": "Goshuin (shrine stamp) collecting",
+      "x": 503,
+      "y": 831,
+      "labelBox": [
+        452,
+        851,
+        103,
+        24
+      ]
+    },
+    {
+      "id": "audio-obsession",
+      "ja": "オーディオ沼",
+      "en": "Audio rabbit hole",
+      "x": 1297,
+      "y": 845,
+      "labelBox": [
+        1237,
+        864,
+        122,
+        24
+      ]
+    },
+    {
+      "id": "pro-baseball",
+      "ja": "プロ野球観戦",
+      "en": "Pro baseball viewing",
+      "x": 625,
+      "y": 859,
+      "labelBox": [
+        566,
+        878,
+        123,
+        24
+      ]
+    },
+    {
+      "id": "guitar",
+      "ja": "ギター",
+      "en": "Guitar",
+      "x": 727,
+      "y": 858,
+      "labelBox": [
+        698,
+        878,
+        59,
+        24
+      ]
+    },
+    {
+      "id": "sauna",
+      "ja": "サウナ",
+      "en": "Sauna",
+      "x": 797,
+      "y": 858,
+      "labelBox": [
+        769,
+        878,
+        61,
+        24
+      ]
+    },
+    {
+      "id": "fishing",
+      "ja": "釣り",
+      "en": "Fishing",
+      "x": 859,
+      "y": 858,
+      "labelBox": [
+        838,
+        878,
+        42,
+        24
+      ]
+    },
+    {
+      "id": "summer-festivals",
+      "ja": "夏フェス",
+      "en": "Summer music festivals",
+      "x": 929,
+      "y": 859,
+      "labelBox": [
+        890,
+        878,
+        82,
+        24
+      ]
+    },
+    {
+      "id": "photography",
+      "ja": "写真",
+      "en": "Photography",
+      "x": 1060,
+      "y": 860,
+      "labelBox": [
+        1041,
+        877,
+        42,
+        24
+      ]
+    },
+    {
+      "id": "train-riding",
+      "ja": "乗り鉄",
+      "en": "Train riding",
+      "x": 940,
+      "y": 930,
+      "labelBox": [
+        910,
+        948,
+        62,
+        24
+      ]
+    },
+    {
+      "id": "board-games",
+      "ja": "ボードゲーム",
+      "en": "Board games",
+      "x": 553,
+      "y": 957,
+      "labelBox": [
+        493,
+        976,
+        123,
+        24
+      ]
+    },
+    {
+      "id": "manga-collecting",
+      "ja": "マンガ収集",
+      "en": "Manga collecting",
+      "x": 676,
+      "y": 963,
+      "labelBox": [
+        626,
+        983,
+        103,
+        24
+      ]
+    },
+    {
+      "id": "ramen-crawl",
+      "ja": "ラーメン食べ歩き",
+      "en": "Ramen eating tours",
+      "x": 819,
+      "y": 962,
+      "labelBox": [
+        739,
+        983,
+        162,
+        24
+      ]
+    },
+    {
+      "id": "rc-hobby",
+      "ja": "ラジコン",
+      "en": "RC models",
+      "x": 1159,
+      "y": 970,
+      "labelBox": [
+        1121,
+        988,
+        80,
+        24
+      ]
+    },
+    {
+      "id": "model-railroad",
+      "ja": "鉄道模型",
+      "en": "Model railways",
+      "x": 1061,
+      "y": 1034,
+      "labelBox": [
+        1020,
+        1052,
+        83,
+        24
+      ]
+    },
+    {
+      "id": "karaoke",
+      "ja": "カラオケ",
+      "en": "Karaoke",
+      "x": 664,
+      "y": 1023,
+      "labelBox": [
+        625,
+        1043,
+        82,
+        24
+      ]
+    },
+    {
+      "id": "combat-sports-viewing",
+      "ja": "格闘技観戦",
+      "en": "Combat sports viewing",
+      "x": 766,
+      "y": 1025,
+      "labelBox": [
+        716,
+        1043,
+        103,
+        24
+      ]
+    },
+    {
+      "id": "pro-wrestling",
+      "ja": "プロレス観戦",
+      "en": "Pro wrestling viewing",
+      "x": 909,
+      "y": 1025,
+      "labelBox": [
+        849,
+        1043,
+        123,
+        24
+      ]
+    },
+    {
+      "id": "stock-trading",
+      "ja": "個別株売買",
+      "en": "Individual stock trading",
+      "x": 1315,
+      "y": 1045,
+      "labelBox": [
+        1265,
+        1065,
+        103,
+        24
+      ]
+    },
+    {
+      "id": "anime-watching",
+      "ja": "アニメ鑑賞",
+      "en": "Anime watching",
+      "x": 563,
+      "y": 1065,
+      "labelBox": [
+        512,
+        1083,
+        103,
+        24
+      ]
+    },
+    {
+      "id": "2-5d-stage",
+      "ja": "2.5次元舞台",
+      "en": "2.5D stage plays",
+      "x": 1197,
+      "y": 1064,
+      "labelBox": [
+        1143,
+        1083,
+        112,
+        24
+      ]
+    },
+    {
+      "id": "console-pc-games",
+      "ja": "家庭用・PCゲーム",
+      "en": "Console & PC games",
+      "x": 733,
+      "y": 1085,
+      "labelBox": [
+        649,
+        1104,
+        170,
+        24
+      ]
+    },
+    {
+      "id": "anime-pilgrimage",
+      "ja": "アニメ聖地巡礼",
+      "en": "Anime pilgrimage",
+      "x": 899,
+      "y": 1085,
+      "labelBox": [
+        828,
+        1104,
+        144,
+        24
+      ]
+    },
+    {
+      "id": "rhythm-games",
+      "ja": "音ゲー",
+      "en": "Rhythm games",
+      "x": 1025,
+      "y": 1095,
+      "labelBox": [
+        996,
+        1114,
+        61,
+        24
+      ]
+    },
+    {
+      "id": "custom-pc-building",
+      "ja": "自作PC",
+      "en": "Custom PC building",
+      "x": 1099,
+      "y": 1096,
+      "labelBox": [
+        1067,
+        1114,
+        67,
+        24
+      ]
+    },
+    {
+      "id": "classic-car-modding",
+      "ja": "旧車改造",
+      "en": "Classic car modification",
+      "x": 1604,
+      "y": 1095,
+      "labelBox": [
+        1564,
+        1115,
+        83,
+        24
+      ]
+    },
+    {
+      "id": "train-photography",
+      "ja": "撮り鉄",
+      "en": "Train photography",
+      "x": 1173,
+      "y": 1133,
+      "labelBox": [
+        1143,
+        1152,
+        63,
+        24
+      ]
+    },
+    {
+      "id": "kpop-fandom",
+      "ja": "K-POP推し活",
+      "en": "K-POP fandom",
+      "x": 1275,
+      "y": 1143,
+      "labelBox": [
+        1215,
+        1163,
+        123,
+        24
+      ]
+    },
+    {
+      "id": "comiket-doujinshi",
+      "ja": "コミケ・同人誌",
+      "en": "Comiket & doujinshi",
+      "x": 1419,
+      "y": 1121,
+      "labelBox": [
+        1349,
+        1140,
+        143,
+        24
+      ]
+    },
+    {
+      "id": "mini-4wd",
+      "ja": "ミニ四駆",
+      "en": "Mini 4WD",
+      "x": 782,
+      "y": 1142,
+      "labelBox": [
+        742,
+        1165,
+        82,
+        24
+      ]
+    },
+    {
+      "id": "gunpla",
+      "ja": "ガンプラ",
+      "en": "Gunpla",
+      "x": 927,
+      "y": 1148,
+      "labelBox": [
+        887,
+        1164,
+        82,
+        24
+      ]
+    },
+    {
+      "id": "dtm-vocaloid",
+      "ja": "DTM・ボカロP",
+      "en": "DTM & Vocaloid producing",
+      "x": 902,
+      "y": 1206,
+      "labelBox": [
+        833,
+        1225,
+        139,
+        24
+      ]
+    },
+    {
+      "id": "card-games",
+      "ja": "カードゲーム",
+      "en": "Card games",
+      "x": 1166,
+      "y": 1205,
+      "labelBox": [
+        1106,
+        1224,
+        123,
+        24
+      ]
+    },
+    {
+      "id": "cosplay",
+      "ja": "コスプレ",
+      "en": "Cosplay",
+      "x": 1279,
+      "y": 1207,
+      "labelBox": [
+        1239,
+        1224,
+        82,
+        24
+      ]
+    },
+    {
+      "id": "horse-racing",
+      "ja": "競馬",
+      "en": "Horse racing",
+      "x": 1059,
+      "y": 1221,
+      "labelBox": [
+        1040,
+        1240,
+        42,
+        24
+      ]
+    },
+    {
+      "id": "lottery",
+      "ja": "宝くじ",
+      "en": "Lottery tickets",
+      "x": 848,
+      "y": 1270,
+      "labelBox": [
+        819,
+        1289,
+        62,
+        24
+      ]
+    },
+    {
+      "id": "mahjong",
+      "ja": "麻雀",
+      "en": "Mahjong",
+      "x": 950,
+      "y": 1268,
+      "labelBox": [
+        930,
+        1285,
+        42,
+        24
+      ]
+    },
+    {
+      "id": "idol-fandom",
+      "ja": "アイドル推し活",
+      "en": "Idol fandom",
+      "x": 1291,
+      "y": 1266,
+      "labelBox": [
+        1221,
+        1285,
+        143,
+        24
+      ]
+    },
+    {
+      "id": "figures-goods",
+      "ja": "フィギュア・グッズ",
+      "en": "Figures & merchandise",
+      "x": 1465,
+      "y": 1281,
+      "labelBox": [
+        1375,
+        1300,
+        183,
+        24
+      ]
+    },
+    {
+      "id": "vtuber-superchat",
+      "ja": "VTuberスパチャ",
+      "en": "VTuber super chats",
+      "x": 1507,
+      "y": 1342,
+      "labelBox": [
+        1430,
+        1361,
+        153,
+        24
+      ]
+    },
+    {
+      "id": "voice-actor-events",
+      "ja": "声優イベント",
+      "en": "Voice actor events",
+      "x": 1224,
+      "y": 1346,
+      "labelBox": [
+        1164,
+        1365,
+        122,
+        24
+      ]
+    },
+    {
+      "id": "boat-bike-racing",
+      "ja": "競艇・競輪",
+      "en": "Boat & keirin racing",
+      "x": 1292,
+      "y": 1407,
+      "labelBox": [
+        1242,
+        1428,
+        103,
+        24
+      ]
+    },
+    {
+      "id": "fx",
+      "ja": "FX",
+      "en": "Forex (FX) trading",
+      "x": 1372,
+      "y": 1409,
+      "labelBox": [
+        1362,
+        1428,
+        23,
+        24
+      ]
+    },
+    {
+      "id": "underground-idols",
+      "ja": "地下アイドル",
+      "en": "Underground idols",
+      "x": 1572,
+      "y": 1404,
+      "labelBox": [
+        1512,
+        1422,
+        122,
+        24
+      ]
+    },
+    {
+      "id": "pachinko",
+      "ja": "パチンコ",
+      "en": "Pachinko",
+      "x": 1459,
+      "y": 1464,
+      "labelBox": [
+        1420,
+        1483,
+        82,
+        24
+      ]
+    },
+    {
+      "id": "social-game-spending",
+      "ja": "ソシャゲ課金",
+      "en": "Social game spending",
+      "x": 1639,
+      "y": 1463,
+      "labelBox": [
+        1579,
+        1483,
+        123,
+        24
+      ]
+    }
+  ]
+}

@@ -1,0 +1,652 @@
+{
+  "width": 2000,
+  "height": 1566,
+  "axis": {
+    "costTicks": [
+      {
+        "x": 311,
+        "value": 200000
+      },
+      {
+        "x": 649,
+        "value": 500000
+      },
+      {
+        "x": 905,
+        "value": 1000000
+      },
+      {
+        "x": 1310,
+        "value": 3000000
+      },
+      {
+        "x": 1753,
+        "value": 10000000
+      }
+    ],
+    "status": {
+      "top": 323,
+      "bottom": 1432,
+      "neutral": null
+    },
+    "plot": {
+      "left": 166,
+      "right": 1960,
+      "top": 323,
+      "bottom": 1432
+    }
+  },
+  "items": [
+    {
+      "id": "pro-wrestling-viewing",
+      "ja": "プロレス観戦",
+      "en": "Pro wrestling viewing",
+      "x": 311,
+      "y": 478,
+      "labelBox": [
+        248,
+        497,
+        128,
+        26
+      ]
+    },
+    {
+      "id": "model-trains",
+      "ja": "鉄道模型",
+      "en": "Model trains",
+      "x": 461,
+      "y": 478,
+      "labelBox": [
+        418,
+        497,
+        86,
+        26
+      ]
+    },
+    {
+      "id": "rc-helicopter",
+      "ja": "ラジコン",
+      "en": "RC hobby",
+      "x": 648,
+      "y": 458,
+      "labelBox": [
+        607,
+        477,
+        84,
+        26
+      ]
+    },
+    {
+      "id": "racehorse-club-share",
+      "ja": "一口馬主",
+      "en": "Racehorse club ownership",
+      "x": 904,
+      "y": 509,
+      "labelBox": [
+        862,
+        528,
+        86,
+        26
+      ]
+    },
+    {
+      "id": "bike-customization",
+      "ja": "バイクカスタム",
+      "en": "Motorcycle customization",
+      "x": 1053,
+      "y": 508,
+      "labelBox": [
+        978,
+        528,
+        150,
+        26
+      ]
+    },
+    {
+      "id": "luxury-brand-collecting",
+      "ja": "ブランド品収集",
+      "en": "Luxury brand goods collecting",
+      "x": 1309,
+      "y": 519,
+      "labelBox": [
+        1235,
+        536,
+        150,
+        26
+      ]
+    },
+    {
+      "id": "gunpla-serious",
+      "ja": "ガンプラ（本気）",
+      "en": "Gunpla (serious)",
+      "x": 648,
+      "y": 541,
+      "labelBox": [
+        563,
+        558,
+        160,
+        26
+      ]
+    },
+    {
+      "id": "individual-stocks",
+      "ja": "個別株売買",
+      "en": "Individual stock trading",
+      "x": 822,
+      "y": 578,
+      "labelBox": [
+        768,
+        598,
+        108,
+        26
+      ]
+    },
+    {
+      "id": "circuit-driving",
+      "ja": "サーキット走行",
+      "en": "Circuit driving",
+      "x": 1309,
+      "y": 577,
+      "labelBox": [
+        1235,
+        598,
+        150,
+        26
+      ]
+    },
+    {
+      "id": "2-5d-stage-plays",
+      "ja": "2.5次元舞台",
+      "en": "2.5D stage plays",
+      "x": 648,
+      "y": 602,
+      "labelBox": [
+        589,
+        621,
+        118,
+        26
+      ]
+    },
+    {
+      "id": "rhythm-games",
+      "ja": "音ゲー",
+      "en": "Rhythm games",
+      "x": 388,
+      "y": 640,
+      "labelBox": [
+        356,
+        658,
+        64,
+        26
+      ]
+    },
+    {
+      "id": "custom-pc-building",
+      "ja": "自作PC",
+      "en": "Custom PC building",
+      "x": 465,
+      "y": 658,
+      "labelBox": [
+        432,
+        679,
+        70,
+        26
+      ]
+    },
+    {
+      "id": "bar-hopping",
+      "ja": "はしご酒・飲み歩き",
+      "en": "Bar hopping and drinking around town",
+      "x": 715,
+      "y": 665,
+      "labelBox": [
+        620,
+        684,
+        194,
+        26
+      ]
+    },
+    {
+      "id": "old-car-modification",
+      "ja": "旧車改造",
+      "en": "Classic car modification",
+      "x": 1497,
+      "y": 659,
+      "labelBox": [
+        1455,
+        679,
+        86,
+        26
+      ]
+    },
+    {
+      "id": "comiket-doujinshi",
+      "ja": "コミケ・同人誌",
+      "en": "Comiket and doujinshi",
+      "x": 904,
+      "y": 699,
+      "labelBox": [
+        830,
+        719,
+        150,
+        26
+      ]
+    },
+    {
+      "id": "train-photography",
+      "ja": "撮り鉄",
+      "en": "Train photography",
+      "x": 566,
+      "y": 720,
+      "labelBox": [
+        534,
+        739,
+        66,
+        26
+      ]
+    },
+    {
+      "id": "kpop-fandom",
+      "ja": "K-POP推し活",
+      "en": "K-POP fandom activities",
+      "x": 715,
+      "y": 750,
+      "labelBox": [
+        651,
+        771,
+        130,
+        26
+      ]
+    },
+    {
+      "id": "mahjong",
+      "ja": "麻雀",
+      "en": "Mahjong",
+      "x": 311,
+      "y": 762,
+      "labelBox": [
+        289,
+        780,
+        44,
+        26
+      ]
+    },
+    {
+      "id": "survival-games",
+      "ja": "サバゲー",
+      "en": "Airsoft survival games",
+      "x": 611,
+      "y": 812,
+      "labelBox": [
+        570,
+        834,
+        82,
+        26
+      ]
+    },
+    {
+      "id": "card-games",
+      "ja": "カードゲーム",
+      "en": "Card games",
+      "x": 727,
+      "y": 814,
+      "labelBox": [
+        665,
+        834,
+        128,
+        26
+      ]
+    },
+    {
+      "id": "overseas-trips-for-oshi",
+      "ja": "推しの海外遠征",
+      "en": "Overseas trips for your oshi",
+      "x": 1159,
+      "y": 829,
+      "labelBox": [
+        1085,
+        849,
+        150,
+        26
+      ]
+    },
+    {
+      "id": "margin-trading-futures",
+      "ja": "信用取引・先物",
+      "en": "Margin trading and futures",
+      "x": 1499,
+      "y": 854,
+      "labelBox": [
+        1425,
+        875,
+        150,
+        26
+      ]
+    },
+    {
+      "id": "horse-racing",
+      "ja": "競馬",
+      "en": "Horse racing",
+      "x": 460,
+      "y": 860,
+      "labelBox": [
+        438,
+        880,
+        44,
+        26
+      ]
+    },
+    {
+      "id": "cosplay",
+      "ja": "コスプレ",
+      "en": "Cosplay",
+      "x": 845,
+      "y": 860,
+      "labelBox": [
+        803,
+        881,
+        84,
+        26
+      ]
+    },
+    {
+      "id": "idol-fandom",
+      "ja": "アイドル推し活",
+      "en": "Idol fandom activities",
+      "x": 972,
+      "y": 870,
+      "labelBox": [
+        898,
+        890,
+        150,
+        26
+      ]
+    },
+    {
+      "id": "itabag-can-badges",
+      "ja": "痛バッグ・缶バッジ",
+      "en": "Itabag and can badges",
+      "x": 648,
+      "y": 880,
+      "labelBox": [
+        551,
+        899,
+        196,
+        26
+      ]
+    },
+    {
+      "id": "poker-gambling",
+      "ja": "ポーカー（賭けあり）",
+      "en": "Poker (gambling)",
+      "x": 1307,
+      "y": 890,
+      "labelBox": [
+        1198,
+        912,
+        204,
+        26
+      ]
+    },
+    {
+      "id": "itasha",
+      "ja": "痛車",
+      "en": "Itasha (decorated car)",
+      "x": 1497,
+      "y": 915,
+      "labelBox": [
+        1476,
+        937,
+        44,
+        26
+      ]
+    },
+    {
+      "id": "online-salon",
+      "ja": "オンラインサロン",
+      "en": "Online salon",
+      "x": 716,
+      "y": 941,
+      "labelBox": [
+        630,
+        962,
+        172,
+        26
+      ]
+    },
+    {
+      "id": "sedori-reselling",
+      "ja": "せどり・転売",
+      "en": "Sedori and reselling",
+      "x": 904,
+      "y": 933,
+      "labelBox": [
+        840,
+        953,
+        130,
+        26
+      ]
+    },
+    {
+      "id": "figures-goods",
+      "ja": "フィギュア・グッズ",
+      "en": "Figures and merchandise",
+      "x": 1160,
+      "y": 962,
+      "labelBox": [
+        1065,
+        981,
+        190,
+        26
+      ]
+    },
+    {
+      "id": "high-stakes-mahjong",
+      "ja": "高レート麻雀",
+      "en": "High-stakes mahjong",
+      "x": 904,
+      "y": 996,
+      "labelBox": [
+        840,
+        1016,
+        130,
+        26
+      ]
+    },
+    {
+      "id": "voice-actor-events",
+      "ja": "声優イベント",
+      "en": "Voice actor events",
+      "x": 760,
+      "y": 1062,
+      "labelBox": [
+        697,
+        1081,
+        128,
+        26
+      ]
+    },
+    {
+      "id": "handshake-cheki-events",
+      "ja": "握手会・チェキ",
+      "en": "Handshake events and cheki",
+      "x": 909,
+      "y": 1058,
+      "labelBox": [
+        835,
+        1078,
+        150,
+        26
+      ]
+    },
+    {
+      "id": "crypto-trading",
+      "ja": "仮想通貨トレード",
+      "en": "Cryptocurrency trading",
+      "x": 1146,
+      "y": 1043,
+      "labelBox": [
+        1061,
+        1062,
+        172,
+        26
+      ]
+    },
+    {
+      "id": "vtuber-superchat",
+      "ja": "VTuberスパチャ",
+      "en": "VTuber super chats",
+      "x": 1322,
+      "y": 1058,
+      "labelBox": [
+        1243,
+        1080,
+        158,
+        26
+      ]
+    },
+    {
+      "id": "crane-games",
+      "ja": "クレーンゲーム",
+      "en": "Crane games",
+      "x": 909,
+      "y": 1122,
+      "labelBox": [
+        836,
+        1141,
+        148,
+        26
+      ]
+    },
+    {
+      "id": "bulk-cd-buying",
+      "ja": "CD大量購入（特典目当て）",
+      "en": "Bulk CD buying (for bonus perks)",
+      "x": 1309,
+      "y": 1122,
+      "labelBox": [
+        1176,
+        1142,
+        256,
+        26
+      ]
+    },
+    {
+      "id": "fx-trading",
+      "ja": "FX",
+      "en": "FX trading",
+      "x": 1023,
+      "y": 1163,
+      "labelBox": [
+        1010,
+        1183,
+        26,
+        26
+      ]
+    },
+    {
+      "id": "boat-bicycle-racing",
+      "ja": "競艇・競輪",
+      "en": "Boat racing and keirin",
+      "x": 903,
+      "y": 1184,
+      "labelBox": [
+        850,
+        1203,
+        108,
+        26
+      ]
+    },
+    {
+      "id": "concept-cafe-visits",
+      "ja": "コンカフェ通い",
+      "en": "Concept cafe visits",
+      "x": 1127,
+      "y": 1184,
+      "labelBox": [
+        1053,
+        1205,
+        148,
+        26
+      ]
+    },
+    {
+      "id": "live-stream-tips",
+      "ja": "ライブ配信の投げ銭",
+      "en": "Live stream tipping",
+      "x": 1309,
+      "y": 1192,
+      "labelBox": [
+        1212,
+        1211,
+        194,
+        26
+      ]
+    },
+    {
+      "id": "underground-idols",
+      "ja": "地下アイドル",
+      "en": "Underground idols",
+      "x": 1479,
+      "y": 1184,
+      "labelBox": [
+        1416,
+        1205,
+        128,
+        26
+      ]
+    },
+    {
+      "id": "pachinko",
+      "ja": "パチンコ",
+      "en": "Pachinko",
+      "x": 1237,
+      "y": 1262,
+      "labelBox": [
+        1196,
+        1283,
+        84,
+        26
+      ]
+    },
+    {
+      "id": "nft",
+      "ja": "NFT",
+      "en": "NFTs",
+      "x": 1312,
+      "y": 1256,
+      "labelBox": [
+        1292,
+        1275,
+        40,
+        26
+      ]
+    },
+    {
+      "id": "nightlife-hostess-clubs",
+      "ja": "夜のお店通い",
+      "en": "Nightlife venue visits",
+      "x": 1566,
+      "y": 1267,
+      "labelBox": [
+        1501,
+        1287,
+        130,
+        26
+      ]
+    },
+    {
+      "id": "social-game-spending",
+      "ja": "ソシャゲ課金",
+      "en": "Social game spending",
+      "x": 1565,
+      "y": 1330,
+      "labelBox": [
+        1501,
+        1350,
+        130,
+        26
+      ]
+    }
+  ]
+}
