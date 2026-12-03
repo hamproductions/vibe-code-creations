@@ -28,7 +28,7 @@
 - Native file sharing unavailable in verification Chromium; real PNG download verified. No native destination delivery claim.
 - Syntax: node --check app.js, graph.js, drawing.js; git diff --check. No new test files.
 - Independent reviews found real interaction defects; parent verified/fixed them. Final focused independent review found no spec-level failures and four minor control-state issues. Parent fixed modifier preservation, legacy placement/control synchronization, new-mark hint and preset pressed states; affected runtime paths verified. No additional delegate created for minor findings.
-- Local implementation committed; server restored after T3 restart and smoke checked. Delivery state is authoritative in local/remote git heads; remaining operation is push main and verify equal heads/clean tree.
+- Implementation pushed to main; remote implementation head matched local and tree was clean. Server restored after T3 restart and smoke checked. No open implementation items; exact delivery revision remains authoritative in local/remote git heads.
 
 ## Skills
 
