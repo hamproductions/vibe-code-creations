@@ -25,7 +25,7 @@ function render() {
     <div class="sheet-h"><h1 id="guide-title">${t('guideTitle')}</h1><button class="x" data-ob="close" aria-label="${t('close')}">×</button></div>
     <p class="guide-intro">${t('guideIntro')}</p>
     <div class="guide-example"><h2>${esc(mixName(m))}</h2><p class="small muted">${t('guideExample')}</p>
-      ${rowsOf(m.sequence.length, m.layout).map(st => `<div class="stanza">${st.map(r => `<div class="line">${r.map(i => tokHtml(m.sequence[i], m.reading[i], settings)).join('')}</div>`).join('')}</div>`).join('')}
+      ${rowsOf(m.sequence.length, m.layout).map(st => `<div class="stanza">${st.map(r => `<div class="line">${r.map(i => tokHtml(m.sequence[i], m.reading[i], settings, 'chant-word')).join('')}</div>`).join('')}</div>`).join('')}
     </div>
     <div class="guide-facts"><p class="muted">${t('guideWhen')}</p><p class="muted">${t('guideMethod')}</p></div>
     <div class="guide-settings"><label>${t('language')}<select class="input" data-ob-setting="lang"><option value="en" ${O.lang === 'en' ? 'selected' : ''}>English</option><option value="ja" ${O.lang === 'ja' ? 'selected' : ''}>日本語</option></select></label></div>

@@ -1,5 +1,4 @@
-import { QrCode } from '../vendor/qrcodegen.mjs';
-import { openDb, saveMixes, syncSeed, loadAll, loadSettings, loadReviews, saveMix, deleteMix, exportAll, importAll, resetAll, storageMode } from './db.js';
+import { openDb, saveMixes, syncSeed, loadAll, loadSettings, saveMix, deleteMix, exportAll, importAll, resetAll, storageMode } from './db.js';
 import { store, updateSettings, bulkMark, rememberSavedLang } from './state.js';
 import { STATUS, STATUS_ORDER } from './srs.js';
 import { countQueue } from './engine.js';
@@ -8,9 +7,12 @@ import { toRomaji } from './romaji.js';
 import { uuidFrom, entryToMix, mixToText, buildSeed } from './seed.js';
 import { parseSeedFile } from './parse.js';
 import { startOnboarding } from './onboarding.js';
-import { setLang, t, getLang, trCatalog } from './i18n.js';
-import { kanaKey, searchQuery, tightKey, esc, $, $$, ICON, hueFor, tokHtml, rowsOf, mixName, mixSub, trig, openSheet, closeSheet, sheetOpen, toast, pct, learningNotes, statusBadge, catalogFilters } from './ui.js';
-import { renderSetup, endSession, sessionActive, practiceAction, refreshSession, selectForPractice } from './practice.js';
+import { setLang, t, getLang } from './i18n.js';
+import { kanaKey, searchQuery, tightKey, esc, $, $$, ICON, hueFor, tokHtml, rowsOf, mixName, mixSub, openSheet, closeSheet, sheetOpen, toast, pct, statusBadge, catalogFilters } from './ui.js';
+import { renderSetup, endSession, sessionActive, practiceAction, refreshSession, selectForPractice, startQuickQuiz, sequenceQuizActive, sequenceQuizMixId } from './practice.js';
+import { detailMarkup, shareMix } from './detail.js';
+import { renderHome } from './home.js';
+import { renderStats } from './statsView.js';
 import { bind, unbind } from '../vendor/wanakana.mjs';
 
 const view = () => $('#view');
@@ -41,21 +43,28 @@ async function boot() {
   store.subscribe(() => schedule());
   const first = parseRoute();
   if (first.tab !== store.get().tab) store.set({ tab: first.tab });
-  render();
+  if (first.quiz) {
+    quizReturnId = history.state?.quizReturnMix === first.quiz ? first.quiz : null;
+    startQuickQuiz(first.quiz);
+  } else render();
   if (first.mix) openMix(first.mix, false);
   if (first.missing) { history.replaceState(null, '', routeOf('codex')); toast(t('linkMissing')); }
-  if (!first.mix && !store.get().settings.onboarded) startOnboarding();
+  if (!first.mix && !first.quiz && !store.get().settings.onboarded) startOnboarding();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 // ------------------------------------------------------------------ routing (#/codex, #/practice, #/stats, #/settings, #/mix/<slug|id>)
 const TABS = ['home', 'codex', 'practice', 'stats', 'settings'];
-let detailId = null, detailPushed = false;
+let detailId = null, detailPushed = false, quizReturnId = null;
 const findMix = key => store.get().mixes.find(m => m.slug === key || m.id === key);
 function parseRoute() {
   const params = new URLSearchParams(location.hash.slice(1));
   if (params.get('mix')) return findMix(params.get('mix')) ? { tab: 'codex', mix: findMix(params.get('mix')).id } : { tab: 'codex', mix: null, missing: true };
   const [a, b] = decodeURIComponent(location.hash.replace(/^#\/?/, '').split('?')[0]).split('/');
+  if (a === 'quiz' && b) {
+    const mix = findMix(b), complete = mix?.excerptOf ? findMix(mix.excerptOf) : mix;
+    return mix && !mix.sourcePending && complete && !complete.sourcePending ? { tab: 'practice', quiz: complete.id } : { tab: 'codex', mix: null, missing: true };
+  }
   if (a === 'mix' && b) return findMix(b) ? { tab: 'codex', mix: findMix(b).id } : { tab: 'codex', mix: null, missing: true };
   return { tab: TABS.includes(a) ? a : 'home', mix: null };
 }
@@ -68,6 +77,15 @@ function openMix(id, push = true) {
   detailId = m.id;
   openDetail(m.id);
 }
+function openDetail(id) {
+  const m = findMix(id);
+  if (!m) return;
+  const detailsOpen = $('.sheet .detail-secondary')?.open;
+  const link = new URL(location.href); link.hash = new URLSearchParams({ mix: m.slug, lang: getLang() }).toString();
+  history.replaceState(null, '', link);
+  openSheet(detailMarkup(id), { className: 'detail-sheet', onClose: onDetailClosed });
+  if (detailsOpen) $('.sheet .detail-secondary').open = true;
+}
 // leave the mix route without closing the sheet again (used when another action takes over)
 function leaveMixRoute(hash) { if (detailId) { history.replaceState(null, '', hash); detailId = null; } }
 function onDetailClosed() {
@@ -77,8 +95,17 @@ function onDetailClosed() {
 }
 window.addEventListener('hashchange', () => {
   if (!store.get().ready) return;
-  const r = parseRoute(), linkLang = new URLSearchParams(location.hash.slice(1)).get('lang');
+  const r = parseRoute(), linkLang = new URLSearchParams(location.hash.includes('?') ? location.hash.split('?')[1] : location.hash.slice(1)).get('lang');
   if (['en', 'ja'].includes(linkLang) && linkLang !== getLang()) { setLang(linkLang); store.set({ settings: { ...store.get().settings, lang: linkLang } }); if (r.mix) detailId = null; }
+  if (r.quiz) {
+    if (sequenceQuizActive() && sequenceQuizMixId() === r.quiz) return;
+    if (sessionActive()) endSession();
+    if (detailId) { detailId = null; closeSheet(); }
+    quizReturnId = history.state?.quizReturnMix === r.quiz ? r.quiz : null;
+    startQuickQuiz(r.quiz);
+    return;
+  }
+  if (sequenceQuizActive()) { endSession(); quizReturnId = null; }
   if (!r.mix && detailId) { detailId = null; closeSheet(); }
   if (r.tab !== store.get().tab) { if (sessionActive()) endSession(); store.set({ tab: r.tab }); lastTab = null; render(); }
   if (r.mix && r.mix !== detailId) { detailId = null; openMix(r.mix, false); }
@@ -122,30 +149,6 @@ function render() {
   else if (changed || !$('#oshi')) renderSettings();
   if (changed) window.scrollTo(0, 0);
   if (!detailId && parseRoute().tab !== st.tab) history.replaceState(null, '', routeOf(st.tab));
-}
-
-function renderHome() {
-  const st = store.get();
-  const total = st.mixes.length;
-  view().innerHTML = `<div class="home fadein">
-    <section class="home-intro">
-      <div><h1>${t('homeTitle')}</h1><p class="muted">${t('homeIntro')}</p></div>
-      <button class="chip" data-act="onboard">${t('mixGuide')}</button>
-    </section>
-    <div class="home-paths">
-      <article class="home-path home-library">
-        <h2>${t('homeBrowse')}</h2><p>${t('homeBrowseText')}</p>
-        <div class="home-path-meta">${t('homeEntryCount', { n: total })}</div>
-        <button class="btn primary block" data-act="tab" data-v="codex">${t('homeBrowseCta')}</button>
-      </article>
-      <article class="home-path home-learning">
-        <h2>${t('homeLearn')}</h2><p>${t('homeLearnText')}</p>
-        <div class="home-path-meta">${t('homeLearningMethod')}</div>
-        <button class="btn block" data-act="tab" data-v="practice">${t('homeLearnCta')}</button>
-      </article>
-    </div>
-    <p class="home-shared">${t('homeShared')}</p>
-  </div>`;
 }
 
 // ------------------------------------------------------------------ codex
@@ -234,41 +237,6 @@ function cardHtml(m, p, no, settings) {
     <span class="meta"><span>${m.timing ? t('bars', { n: m.timing }) : m.timingOptions?.length ? t('timingVaries') : t('timingUnknown')}</span></span></button>`;
 }
 
-// ------------------------------------------------------------------ detail
-function openDetail(id) {
-  const st = store.get(), m = st.mixes.find(x => x.id === id);
-  if (!m) return;
-  const link = new URL(location.href); link.hash = new URLSearchParams({ mix: m.slug, lang: getLang() }).toString();
-  history.replaceState(null, '', link);
-  const p = st.progress.get(id), s = st.settings, fresh = p.status === STATUS.NOT_LEARNED;
-  const body = (toks, ros, layout, cls) => rowsOf(toks.length, layout).map(stz => `<div class="stanza">${stz.map(r => `<div class="line">${r.map(i => tokHtml(toks[i], ros[i], s, cls)).join('')}</div>`).join('')}</div>`).join('');
-  const due = fresh ? '' : p.due <= Date.now() ? t('dueNow') : new Date(p.due).toLocaleDateString(getLang());
-  const variants = st.mixes.filter(x => x.id !== id && x.family && x.family === m.family);
-  const parent = m.excerptOf ? st.mixes.find(x => x.slug === m.excerptOf) : null;
-  const tags = `<div class="tags"><span class="tag t1">${t('tier' + m.tier)}</span><span class="tag pink">${t(m.category)}</span>${m.timing ? `<span class="tag">${t('bars', { n: m.timing })}</span>` : ''}${m.source === 'custom' ? `<span class="tag">${t('custom')}</span>` : ''}</div>`;
-  const context = m.trigger_context || m.initiator || m.initiatorJp ? `<dl class="kv">${m.trigger_context ? `<dt>${t('trigger')}</dt><dd>${esc(trig(m))}</dd>` : ''}${m.initiator || m.initiatorJp ? `<dt>${t('initiator')}</dt><dd>${tokHtml(m.initiatorJp || m.initiator, m.initiator, s, 'pv')}</dd>` : ''}</dl>` : '';
-  const progress = parent ? `<section class="detail-block"><p class="small muted">${t('excerptHelp')}</p><button class="btn block" data-act="open" data-id="${parent.id}">${t('viewCompleteMix')}</button></section>` : `<section class="detail-block"><h3>${t('yourProgress')}</h3><div class="status-controls">${[['new', STATUS.NOT_LEARNED], ['learning', STATUS.LEARNING], ['known', STATUS.REMEMBERED], ['mastered', STATUS.MASTERED]].map(([kind, status]) => `<button class="chip ${p.status === status ? 'on' : ''}" data-act="d-mark" data-id="${id}" data-v="${kind}" aria-pressed="${p.status === status}">${t(status)}</button>`).join('')}</div><p class="small muted">${t('manualProgressHelp')}</p>${fresh ? '' : `<p class="small muted">${t('nextReview')}: ${due}</p>`}</section>`;
-  const sources = m.source === 'seed' ? `<section class="detail-block source-links"><h3>${t('references')}</h3>${m.references?.length ? m.references.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(trCatalog(r.title))}</a>`).join('') : `<p class="small muted">${t('sourcesPending')}</p>`}</section>` : '';
-  const related = variants.length ? `<section class="detail-block"><h3>${t(variants.some(x => x.excerptOf) || parent ? 'relatedSections' : 'relatedVariants')}</h3>${parent ? '' : `<p class="small muted">${t(variants.some(x => x.excerptOf) ? 'excerptHelp' : 'variantProgressHelp')}</p>`}<div class="variant-links">${variants.map(x => `<button class="suggestion" data-act="open" data-id="${x.id}"><b>${esc(mixName(x))}</b>${statusBadge(x.excerptOf ? 'excerpt' : st.progress.get(x.id).status)}</button>`).join('')}</div></section>` : '';
-  openSheet(`<div class="sheet-h"><div><h2>${esc(mixName(m))}</h2><div class="muted">${esc(mixSub(m))}</div></div><button class="x" data-act="sheet-close" aria-label="${t('close')}">×</button></div>
-    <div class="detail-layout"><div class="detail-main"><div class="detail-overview">${tags}${context}${m.timingOptions?.length ? `<p class="small muted">${t('timingVaries')}: ${m.timingOptions.join(' / ')} ${t('bars', { n: '' }).trim()}</p>` : ''}</div>
-      <section class="detail-chant">${body(m.sequence, m.reading, m.layout, 'tok')}</section>
-      ${m.extension?.length ? `<section class="detail-extension"><h3 class="small muted">${t('extension')}</h3>${body(m.extension, m.extReading, m.extLayout, 'tok ext')}</section>` : ''}
-      ${learningNotes(m).length ? `<p class="notes">${learningNotes(m).map(esc).join('<br>')}</p>` : ''}${m.source === 'seed' && m.notes?.length ? `<details class="source-notes"><summary>${t('sourceNotes')}</summary><p class="notes">${m.notes.map(n => esc(trCatalog(n))).join('<br>')}</p></details>` : ''}</div>
-    <aside class="detail-aside">${progress}${sources}${related}<div class="detail-actions"><button class="btn block" data-act="share-mix" data-id="${id}">${t('shareMix')}</button>${m.sourcePending ? '' : `<button class="btn primary block" data-act="d-practice" data-id="${id}">${fresh ? t('unlockStudy') : t('practiceThis')}</button>`}${m.source === 'custom' ? `<button class="btn block" data-act="d-edit" data-id="${id}">${t('editMix')}</button>` : ''}</div></aside></div>`, { className: 'detail-sheet', onClose: onDetailClosed });
-}
-
-function shareMix(id) {
-  const m = store.get().mixes.find(m => m.id === id);
-  if (!m) return;
-  const url = new URL(location.href); url.hash = new URLSearchParams({ mix: m.slug, lang: getLang() }).toString();
-  const qr = QrCode.encodeText(url.href, QrCode.Ecc.MEDIUM), size = qr.size + 8;
-  let path = '';
-  for (let y = 0; y < qr.size; y++) for (let x = 0; x < qr.size; x++) if (qr.getModule(x, y)) path += `M${x + 4},${y + 4}h1v1h-1z `;
-  openSheet(`<div class="sheet-h"><h2>${t('shareTitle')}</h2><button class="x" data-act="sheet-close" aria-label="${t('close')}">×</button></div><h3>${esc(mixName(m))}</h3><svg class="share-qr" role="img" aria-label="${t('shareTitle')}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="white"/><path d="${path}" fill="black"/></svg><p class="small muted">${t(m.source === 'custom' ? 'customShareHelp' : 'qrHelp')}</p><label for="share-url">${t('shareLink')}</label><input class="input" id="share-url" readonly value="${esc(url.href)}"><div class="btns sheet-actions"><button class="btn primary" data-act="copy-link">${t('copyLink')}</button><button class="btn" data-act="open" data-id="${id}">${t('back')}</button></div>`, { onClose: onDetailClosed });
-}
-
-
 // ------------------------------------------------------------------ editor (custom mixes)
 function editorChant(m) {
   if (typeof m.chantBody === 'string') return m.chantBody;
@@ -321,34 +289,6 @@ async function saveEditor(id) {
 }
 
 // ------------------------------------------------------------------ stats
-async function renderStats() {
-  const st = store.get();
-  const reviews = await loadReviews();
-  if (store.get().tab !== 'stats') return;
-  const day = ts => { const d = new Date(ts); return d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); };
-  const today = new Date();
-  const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(today); d.setDate(d.getDate() - (13 - i)); return d; });
-  const counts = days.map(d => reviews.filter(r => day(r.ts) === day(d.getTime())).length);
-  const max = Math.max(1, ...counts);
-  let streak = 0;
-  for (let i = 13; i >= 0; i--) { if (counts[i]) streak++; else if (i === 13) continue; else break; }
-  const avg = reviews.length ? (reviews.reduce((a, r) => a + r.grade, 0) / reviews.length).toFixed(1) : '';
-  const learning = st.mixes.filter(m => !m.excerptOf && !m.sourcePending), learningIds = new Set(learning.map(m => m.id));
-  const byStatus = STATUS_ORDER.map(s => [s, [...st.progress.values()].filter(p => learningIds.has(p.mixId) && p.status === s).length]);
-  const weak = learning.map(m => ({ m, p: st.progress.get(m.id) })).filter(x => x.p.status !== STATUS.NOT_LEARNED && (x.p.lapses > 0 || x.p.lastGrade <= 2))
-    .sort((a, b) => (b.p.lapses - a.p.lapses) || (a.p.easeFactor - b.p.easeFactor)).slice(0, 6);
-  view().innerHTML = `<div class="fadein">
-    <h1 class="page-title">${t('stats')}</h1>
-    <div class="panel"><div class="stats4"><div class="stat"><b>${reviews.length}</b><span>${t('totalReviews')}</span></div><div class="stat"><b>${avg}</b><span>${t('avgAcc')}</span></div><div class="stat"><b>${streak}</b><span>${t('streakDays')}</span></div><div class="stat"><b>${byStatus[3][1]}</b><span>${t('mastered')}</span></div></div></div>
-    <div class="panel"><div class="small muted" style="margin-bottom:8px">${t('reviewsLast14')}</div>
-      <div class="bars" role="list">${counts.map((c, i) => `<div role="listitem" style="height:${(c / max) * 100}%" title="${days[i].toLocaleDateString(getLang())}: ${c}" aria-label="${days[i].toLocaleDateString(getLang())}: ${t('reviewCount', { n: c })}">${c ? `<span>${c}</span>` : ''}</div>`).join('')}</div>
-      <div class="bars-l">${days.map((d, i) => `<span>${!i || d.getDate() === 1 ? `${d.getMonth() + 1}/${d.getDate()}` : d.getDate()}</span>`).join('')}</div></div>
-    <div class="panel"><div class="meter" style="height:12px">${byStatus.slice(1).reverse().map(([s, n]) => `<i class="${s === 'MASTERED' ? 'm-mas' : s === 'REMEMBERED' ? 'm-rem' : 'm-learn'}" style="width:${pct(n, learning.length)}%"></i>`).join('')}</div>
-      <div class="row wrap small muted" style="margin-top:8px;gap:14px">${byStatus.map(([s, n]) => `<span>${t(s)}: <b style="color:var(--text)">${n}</b></span>`).join('')}</div></div>
-    <h2 style="margin:16px 0 4px">${t('weakest')}</h2>
-    ${weak.length ? weak.map(({ m, p }) => `<div class="weak"><div><b>${esc(mixName(m))}</b><div class="small muted">${t(p.status)} · ${p.lapses ? t('lapseCount', { n: p.lapses }) : t('recentLowScore')}</div></div><button class="chip" data-act="d-practice" data-id="${m.id}">${t('studyNow')}</button></div>`).join('') : `<div class="empty">${t(reviews.length ? 'nothingWeak' : 'noReviews')}</div>`}</div>`;
-}
-
 // ------------------------------------------------------------------ settings
 function renderSettings() {
   const s = store.get().settings;
@@ -436,10 +376,22 @@ document.addEventListener('click', async e => {
   if (!b) return;
   const act = b.dataset.act, v = b.dataset.v, id = b.dataset.id;
   if (act === 'tile' || act === 'opt') return;
+  if (act === 'quiz-back' && sequenceQuizActive()) {
+    const cameFromMix = quizReturnId === id;
+    quizReturnId = null;
+    endSession();
+    if (cameFromMix) history.back();
+    else { store.set({ tab: 'codex' }); lastTab = null; openMix(id, false); }
+    return;
+  }
   if (practiceAction(act, b)) return;
   switch (act) {
-    case 'tab': if (sessionActive()) endSession(); if (location.hash !== routeOf(v)) history.pushState(null, '', routeOf(v)); store.set({ tab: v }); lastTab = null; render(); break;
-    case 'lang': updateSettings({ lang: v }); break;
+    case 'tab': if (sessionActive()) endSession(); quizReturnId = null; if (location.hash !== routeOf(v)) history.pushState(null, '', routeOf(v)); store.set({ tab: v }); lastTab = null; render(); break;
+    case 'lang': {
+      updateSettings({ lang: v });
+      if (sequenceQuizActive()) { const mix = findMix(sequenceQuizMixId()); if (mix) history.replaceState(history.state, '', '#/quiz/' + encodeURIComponent(mix.slug) + '?lang=' + v); }
+      break;
+    }
     case 'open': if (selMode) { sel.has(id) ? sel.delete(id) : sel.add(id); renderGrid(); } else openMix(id); break;
     case 'sel-toggle': selMode = !selMode; sel.clear(); renderCodex(); break;
     case 'sel-visible': visibleIds.forEach(x => sel.add(x)); renderGrid(); break;
@@ -460,7 +412,15 @@ document.addEventListener('click', async e => {
       await saveMixes(rows);
       const d = await loadAll(); store.set(d); closeSheet(); toast(t('bulkSaved', { n: rows.length })); break;
     }
-    case 'share-mix': shareMix(id); break;
+    case 'share-mix': shareMix(id, onDetailClosed); break;
+    case 'quiz-mix': {
+      const mix = findMix(id);
+      if (!mix || mix.sourcePending) break;
+      detailId = null; closeSheet(); quizReturnId = mix.id;
+      history.pushState({ quizReturnMix: mix.id }, '', '#/quiz/' + encodeURIComponent(mix.slug) + '?lang=' + getLang());
+      if (!startQuickQuiz(mix.id)) { quizReturnId = null; history.back(); }
+      break;
+    }
     case 'copy-link': {
       try { await navigator.clipboard.writeText($('#share-url').value); toast(t('copied')); } catch { $('#share-url').focus(); $('#share-url').select(); }
       break;

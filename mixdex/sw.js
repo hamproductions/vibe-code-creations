@@ -1,6 +1,6 @@
-const CACHE = 'mixdex-v110';
-const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg',
-  'src/app.js', 'src/practice.js', 'src/onboarding.js', 'src/ui.js', 'src/state.js', 'src/db.js', 'src/store.js', 'src/i18n.js', 'src/catalogJa.js', 'src/audio.js', 'src/engine.js',
+const CACHE = 'mixdex-v111';
+const SHELL = ['./', 'index.html', 'style.css', 'views.css', 'manifest.webmanifest', 'icon.svg',
+  'src/app.js', 'src/home.js', 'src/detail.js', 'src/statsView.js', 'src/sequenceQuiz.js', 'src/practice.js', 'src/onboarding.js', 'src/ui.js', 'src/state.js', 'src/db.js', 'src/store.js', 'src/i18n.js', 'src/catalogJa.js', 'src/audio.js', 'src/engine.js',
   'src/srs.js', 'src/interference.js', 'src/seed.js', 'src/seedText.js', 'src/parse.js', 'src/romaji.js', 'src/kanjiDict.js',
   'vendor/qrcodegen.mjs', 'vendor/dexie.mjs', 'vendor/wanakana.mjs'];
 const SHELL_REQUESTS = SHELL.map(path => new Request(new URL(path, self.registration.scope), { cache: 'reload' }));

@@ -1,9 +1,10 @@
 import { store } from './state.js';
 import { savePracticeResults, getMeta, setMeta } from './db.js';
 import { STATUS, STATUS_ORDER, applyGrade } from './srs.js';
-import { buildQueue, countQueue, dayKey, lineExercises } from './engine.js';
+import { buildQueue, countQueue, dayKey, lineExercises, shuffle } from './engine.js';
 import { kanaKey, searchQuery, tightKey, esc, $, tokHtml, rowsOf, mixName, mixSub, trig, toast, learningNotes, statusBadge, catalogFilters } from './ui.js';
 import { t } from './i18n.js';
+import { sequenceQuizMarkup } from './sequenceQuiz.js';
 
 let S = null;
 let quizSize = 1;
@@ -12,6 +13,8 @@ let lineLimit = 3;
 const selected = new Set();
 const picker = { q: '', status: STATUS.LEARNING, cat: 'all', tier: 'all' };
 export const sessionActive = () => !!S;
+export const sequenceQuizActive = () => S?.mode === 'sequence';
+export const sequenceQuizMixId = () => sequenceQuizActive() ? S.mix.id : null;
 const view = () => $('#view');
 const RECALL = [
   { key: 'recallForgot', hint: 'recallForgotHelp', grade: 0 },
@@ -113,9 +116,57 @@ export function endSession() {
 
 export function refreshSession() {
   if (!S || S.saving) return;
-  if (S.phase === 'done') showDone();
+  if (S.mode === 'sequence') renderSequenceQuiz();
+  else if (S.phase === 'done') showDone();
   else if (S.mode !== 'flashcard') renderLineExercise();
   else renderCard(S.phase);
+}
+
+function resetSequenceQuiz(mix) {
+  const choices = new Map();
+  mix.sequence.forEach((token, i) => { const reading = mix.reading[i] || '', key = JSON.stringify([token, reading]); if (!choices.has(key)) choices.set(key, { token, reading }); });
+  S = { mode: 'sequence', mix, index: 0, choices: shuffle([...choices.values()]), hint: false, wrong: null, mistakes: 0, phase: 'sequence', focusAfterRender: true };
+  renderSequenceQuiz();
+}
+
+export function startQuickQuiz(id) {
+  if (S) return false;
+  const { mixes } = store.get(), requested = mixes.find(m => m.id === id);
+  if (!requested || requested.sourcePending) return false;
+  const mixId = completeMix(mixes, id), mix = mixes.find(m => m.id === mixId);
+  if (!mix || mix.sourcePending || !mix.sequence.length) return false;
+  document.addEventListener('keydown', onKey);
+  store.set({ session: true, tab: 'practice' });
+  resetSequenceQuiz(mix);
+  return true;
+}
+
+function renderSequenceQuiz() {
+  if (!sequenceQuizActive()) return;
+  const focused = view().contains(document.activeElement) ? document.activeElement : null;
+  const focusSelector = focused?.dataset.act === 'sequence-pick' ? `[data-act="sequence-pick"][data-v="${focused.dataset.v}"]` : focused?.dataset.act === 'sequence-hint' ? '[data-act="sequence-hint"]' : null;
+  view().innerHTML = sequenceQuizMarkup(S);
+  if (S.focusAfterRender) {
+    const target = view().querySelector(S.phase === 'done' ? '[data-act="sequence-replay"]' : S.phase === 'ready' ? '[data-act="sequence-finish"]' : '.sequence-bank button');
+    target?.focus({ preventScroll: true });
+    S.focusAfterRender = false;
+  } else if (focusSelector) view().querySelector(focusSelector)?.focus({ preventScroll: true });
+}
+
+function pickSequence(index) {
+  if (!sequenceQuizActive() || S.phase !== 'sequence') return;
+  const choice = S.choices[index], expected = S.mix.sequence[S.index];
+  if (!choice) return;
+  if (choice.token !== expected || choice.reading !== (S.mix.reading[S.index] || '')) {
+    S.mistakes++;
+    S.wrong = index;
+  } else {
+    S.index++;
+    S.wrong = null;
+    S.hint = false;
+    if (S.index === S.mix.sequence.length) { S.phase = 'ready'; S.focusAfterRender = true; }
+  }
+  renderSequenceQuiz();
 }
 
 function head() {
@@ -124,7 +175,7 @@ function head() {
 }
 
 function chant(toks, ros, layout) {
-  return rowsOf(toks.length, layout).map(st => `<div class="stanza">${st.map(r => `<div class="line">${r.map(i => tokHtml(toks[i], ros[i], store.get().settings)).join('')}</div>`).join('')}</div>`).join('');
+  return rowsOf(toks.length, layout).map(st => `<div class="stanza">${st.map(r => `<div class="line">${r.map(i => tokHtml(toks[i], ros[i], store.get().settings, 'chant-word')).join('')}</div>`).join('')}</div>`).join('');
 }
 
 function nextCard() {
@@ -146,7 +197,7 @@ function focusPrimary() {
 }
 
 function exerciseLine(line) {
-  return `<div class="line">${line.tokens.map((token, i) => tokHtml(token, line.readings[i], store.get().settings)).join('')}</div>`;
+  return `<div class="line">${line.tokens.map((token, i) => tokHtml(token, line.readings[i], store.get().settings, 'chant-word')).join('')}</div>`;
 }
 function renderLineExercise() {
   const unit = S.cur, mode = t(S.mode === 'choice' ? 'multipleChoice' : 'lineFlashcards');
@@ -155,7 +206,7 @@ function renderLineExercise() {
     view().innerHTML = `<div class="sess flash-session">${head()}<article class="flashcard compact-card">
       <div class="flash-heading"><span class="small muted">${mode} · ${t('study')}</span><h1>${esc(mixName(m))}</h1></div>
       <p class="muted">${t('lineStudyHint')}</p>
-      <div class="flash-answer">${start ? `<div class="init">${tokHtml(start, m.initiator, store.get().settings)}</div>` : ''}${chant(m.sequence, m.reading, m.layout)}</div>
+      <div class="flash-answer">${start ? `<div class="init">${tokHtml(start, m.initiator, store.get().settings, 'chant-word')}</div>` : ''}${chant(m.sequence, m.reading, m.layout)}</div>
       <button class="btn primary block" data-act="s-study-done">${t(S.mode === 'choice' ? 'startQuestions' : 'startLineCards')}</button>
       </article><p class="small muted shortcut">${t('spaceContinue')}</p></div>`;
     window.scrollTo(0, 0); focusPrimary();
@@ -164,7 +215,7 @@ function renderLineExercise() {
   const feedback = S.phase === 'line-feedback', revealed = S.phase === 'line-reveal' || S.phase === 'line-missed';
   const correct = feedback && unit.options[S.answerIndex] === unit.answer;
   const start = !unit.index && (unit.mix.initiatorJp || unit.mix.initiator);
-  const context = unit.context.length ? `<section class="line-context"><p class="small muted">${t('previousLines')}</p><div>${unit.context.map(exerciseLine).join('')}</div></section>` : start ? `<section class="line-context"><p class="small muted">${t('initiator')}</p><div class="line init">${tokHtml(start, unit.mix.initiator, store.get().settings)}</div></section>` : '';
+  const context = unit.context.length ? `<section class="line-context"><p class="small muted">${t('previousLines')}</p><div>${unit.context.map(exerciseLine).join('')}</div></section>` : start ? `<section class="line-context"><p class="small muted">${t('initiator')}</p><div class="line init">${tokHtml(start, unit.mix.initiator, store.get().settings, 'chant-word')}</div></section>` : '';
   const prompt = `<h2 class="line-question" tabindex="-1">${t(S.mode === 'choice' ? (unit.index ? 'chooseNextLine' : 'chooseFirstLine') : (S.phase === 'line-missed' ? 'reviewLine' : revealed ? 'lineCheck' : unit.index ? 'recallLine' : 'recallFirstLine'))}</h2>`;
   const choice = `<div class="line-options">${unit.options.map((option, index) => `<button class="line-option ${feedback && option === unit.answer ? 'correct' : feedback && index === S.answerIndex ? 'incorrect' : ''}" data-act="s-choice" data-v="${index}" ${feedback ? 'disabled' : ''}><span class="option-number">${index + 1}</span>${exerciseLine(option)}${feedback && option === unit.answer ? `<span class="answer-label">${t('correctAnswer')}</span>` : feedback && index === S.answerIndex ? `<span class="answer-label">${t('yourAnswer')}</span>` : ''}</button>`).join('')}</div>${feedback ? `<p class="answer-feedback" role="status">${t(correct ? 'correctAnswer' : 'incorrectAnswer')}</p><button class="btn primary block" data-act="s-line-next">${t(S.idx + 1 === S.units.length ? 'finishQuiz' : 'next')}</button>` : ''}`;
   const card = revealed ? `<div class="flash-answer">${exerciseLine(unit.answer)}</div>${S.phase === 'line-missed' ? `<p class="answer-feedback" role="status">${t('lineMissedHelp')}</p><button class="btn primary block" data-act="s-line-missed-next">${t(S.idx + 1 === S.units.length ? 'finishSession' : 'next')}</button>` : `<div class="btns"><button class="btn" data-act="s-line-grade" data-v="0">${t('lineForgot')}</button><button class="btn primary" data-act="s-line-grade" data-v="1">${t('lineRemembered')}</button></div>`}` : `<button class="btn primary block" data-act="s-line-reveal">${t('showLine')}</button>`;
@@ -222,7 +273,7 @@ function renderCard(phase) {
   view().innerHTML = `<div class="sess flash-session">${head()}
     <article class="flashcard ${phase === 'reveal' ? 'compact-card' : ''}"><div class="flash-heading"><span class="small muted">${t(phase === 'study' ? 'study' : phase === 'recall' ? 'recallPrompt' : 'checkRecall')}</span>
       <h1>${esc(mixName(m))}</h1>${phase === 'reveal' ? '' : `<p class="muted">${esc(mixSub(m))}</p>${m.trigger_context ? `<p class="flash-context">${esc(trig(m))}</p>` : ''}`}</div>
-      ${visible ? `<div class="flash-answer">${start ? `<div class="init">${tokHtml(start, m.initiator, s)}</div>` : ''}
+      ${visible ? `<div class="flash-answer">${start ? `<div class="init">${tokHtml(start, m.initiator, s, 'chant-word')}</div>` : ''}
         ${chant(m.sequence, m.reading, m.layout)}
         ${m.extension?.length ? `<p class="small muted">${t('longerVariantHelp')}</p>` : ''}
         ${learningNotes(m).length ? `<p class="notes">${learningNotes(m).map(esc).join('<br>')}</p>` : ''}</div>` : `<div class="recall-space"><p>${t('recallInstruction')}</p><span class="small muted">${t('recallNoTimer')}</span></div>`}
@@ -273,6 +324,7 @@ function showDone() {
 
 function onKey(e) {
   if (!S || S.saving || e.repeat || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || (e.target.tagName === 'BUTTON' && /^(Enter| )$/.test(e.key))) return;
+  if (S.mode === 'sequence') return;
   if (S.mode !== 'flashcard') {
     if (S.phase === 'line-study' && e.code === 'Space') { e.preventDefault(); advanceStudy(); }
     else if (S.mode === 'choice' && S.phase === 'choice' && /^[1-4]$/.test(e.key)) { e.preventDefault(); chooseLine(+e.key - 1); }
@@ -295,6 +347,10 @@ function chooseLine(index) {
 }
 
 export function practiceAction(act, el) {
+  if (act === 'sequence-pick' && sequenceQuizActive()) { pickSequence(+el.dataset.v); return true; }
+  if (act === 'sequence-hint' && sequenceQuizActive() && S.phase === 'sequence') { S.hint = true; S.wrong = null; renderSequenceQuiz(); return true; }
+  if (act === 'sequence-finish' && sequenceQuizActive() && S.phase === 'ready') { S.phase = 'done'; S.focusAfterRender = true; renderSequenceQuiz(); return true; }
+  if (act === 'sequence-replay' && sequenceQuizActive() && S.phase === 'done') { resetSequenceQuiz(S.mix); return true; }
   if (act === 'p-status') { picker.status = el.dataset.v; renderPicker(); return true; }
   if (act === 'p-remove') { selected.delete(el.dataset.id); renderPicker(); return true; }
   if (act === 'p-clear') { selected.clear(); renderPicker(); return true; }

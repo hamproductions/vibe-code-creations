@@ -1,8 +1,9 @@
 # MIXDEX product rules
 
+- The primary casual flow is view a MIX, then quiz that same MIX directly, without catalog selection, learning-status prerequisites, setup, or another study card. Quiz the chant word sequence, never MIX-name recognition or usage trivia. Keep deliberate selected-MIX practice available separately.
 - Keep learning guidance concise and about performing or recalling the chant. Put source transcription comparisons in a labeled disclosure in Browse, never in the learning card.
 - Japanese chant text retains source characters and adds furigana in ruby for known kanji readings. English chant text and start calls use romaji regardless of legacy script settings. Japanese shows no romaji subtitles.
-- Chant tokenization controls phrase boundaries, not visual styling. Browse and Learn both show bordered tokens and preserve source rows.
+- Chant tokenization controls phrase boundaries, not visual styling. Readable chant views use unboxed text and preserve source rows, stanza boundaries, ruby readings and optional endings. Boxes belong only to controls that actually need interaction.
 - Backup imports validate before writing, merge matching records atomically, and do not duplicate review history.
 - Sharing links identify the exact MIX slug and language; generate QR codes locally.
 - Learning progress must be readable through prominent text badges, not decorative card borders alone. Learn must expose a searchable full catalog and explicit selection; searching or filtering must preserve selected MIX.
