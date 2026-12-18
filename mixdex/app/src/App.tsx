@@ -37,7 +37,7 @@ export default function App() {
     const route = parseHashRoute();
     let next = initial;
     if (route.lang && route.lang !== initial.lang) {
-      next = { ...next, lang: route.lang };
+      next = { ...next, lang: route.lang, langChosen: true };
     }
     if (route.view === 'practice' && route.mixSlug) {
       const found = CATALOG.find((m) => m.slug === route.mixSlug);
@@ -104,7 +104,7 @@ export default function App() {
     const onHash = () => {
       const r = parseHashRoute();
       if (r.lang && r.lang !== prefs.lang) {
-        setPrefs((p) => ({ ...p, lang: r.lang! }));
+        setPrefs((p) => ({ ...p, lang: r.lang!, langChosen: true }));
       }
       setView(r.view);
       if (r.view === 'codex') {
@@ -169,7 +169,7 @@ export default function App() {
           : nextLang === 'en' && p.scriptMode === 'jp'
             ? 'paired'
             : p.scriptMode;
-      return { ...p, lang: nextLang, scriptMode: nextScript };
+      return { ...p, lang: nextLang, langChosen: true, scriptMode: nextScript };
     });
   };
 

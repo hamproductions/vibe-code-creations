@@ -2,6 +2,7 @@ import type { CodexDensity, Lang, ScriptMode, ThemeMode } from '../types';
 
 export interface StoredPrefs {
   lang: Lang;
+  langChosen: boolean;
   scriptMode: ScriptMode;
   theme: ThemeMode;
   codexDensity: CodexDensity;
@@ -13,8 +14,15 @@ export interface StoredPrefs {
 
 const STORAGE_KEY = 'mixdex:v3:prefs';
 
+function detectLang(): Lang {
+  const langs = typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language];
+  const match = langs.find((l) => /^(ja|en)\b/i.test(l));
+  return match?.toLowerCase().startsWith('en') ? 'en' : 'ja';
+}
+
 const DEFAULT_PREFS: StoredPrefs = {
-  lang: 'en',
+  lang: 'ja',
+  langChosen: false,
   scriptMode: 'paired',
   theme: 'light',
   codexDensity: 'cards',
@@ -26,18 +34,20 @@ const DEFAULT_PREFS: StoredPrefs = {
 
 export function loadPrefs(): StoredPrefs {
   if (typeof window === 'undefined') return DEFAULT_PREFS;
+  const detected = { ...DEFAULT_PREFS, lang: detectLang() };
   try {
     const raw =
       window.localStorage.getItem(STORAGE_KEY) ||
       window.localStorage.getItem('mixdex:v2:prefs');
-    if (!raw) return DEFAULT_PREFS;
+    if (!raw) return detected;
     const parsed = JSON.parse(raw) as Partial<StoredPrefs>;
     const practiceSlugs =
       Array.isArray(parsed.practiceSlugs) && parsed.practiceSlugs.length > 0
         ? parsed.practiceSlugs.filter((x) => typeof x === 'string')
         : DEFAULT_PREFS.practiceSlugs;
     return {
-      lang: parsed.lang === 'ja' ? 'ja' : 'en',
+      lang: parsed.langChosen ? (parsed.lang === 'en' ? 'en' : 'ja') : detected.lang,
+      langChosen: parsed.langChosen === true,
       scriptMode:
         parsed.scriptMode === 'romaji' ||
         parsed.scriptMode === 'jp' ||
@@ -56,7 +66,7 @@ export function loadPrefs(): StoredPrefs {
         : [],
     };
   } catch {
-    return DEFAULT_PREFS;
+    return detected;
   }
 }
 
