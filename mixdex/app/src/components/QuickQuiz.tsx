@@ -16,6 +16,7 @@ interface QuickQuizProps {
   lang: Lang;
   scriptMode: ScriptMode;
   oshiName: string;
+  includeExt: boolean;
   onComplete?: (slug: string) => void;
 }
 
@@ -24,6 +25,7 @@ export function QuickQuiz({
   lang,
   scriptMode,
   oshiName,
+  includeExt,
   onComplete,
 }: QuickQuizProps) {
   const d = getDict(lang);
@@ -35,8 +37,8 @@ export function QuickQuiz({
 
   const baseQuestions = useMemo(() => {
     void roundSeed;
-    return buildQuizQuestions(subset, CATALOG, 10);
-  }, [subsetKey, roundSeed]); // eslint-disable-line react-hooks/exhaustive-deps
+    return buildQuizQuestions(subset, CATALOG, 10, Math.random, includeExt);
+  }, [subsetKey, roundSeed, includeExt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const questions = retryQueue ?? baseQuestions;
 
@@ -56,7 +58,7 @@ export function QuickQuiz({
     setMissed([]);
     setFeedback(null);
     setDone(false);
-  }, [subsetKey, roundSeed]);
+  }, [subsetKey, roundSeed, includeExt]);
 
   useEffect(() => {
     audioEngine.setMuted(muted);

@@ -11,6 +11,7 @@ interface FadeDrillProps {
   lang: Lang;
   scriptMode: ScriptMode;
   oshiName: string;
+  includeExt: boolean;
   hasNextInSet: boolean;
   isClearedInSession: boolean;
   onGotIt: (slug: string) => void;
@@ -21,13 +22,13 @@ export function FadeDrill({
   lang,
   scriptMode,
   oshiName,
+  includeExt,
   hasNextInSet,
   isClearedInSession,
   onGotIt,
 }: FadeDrillProps) {
   const d = getDict(lang);
   const [fadeLevel, setFadeLevel] = useState<FadeLevel>('hints');
-  const [includeExt, setIncludeExt] = useState(false);
   const [gapSeed, setGapSeed] = useState(1);
   const [peeked, setPeeked] = useState<Set<number>>(() => new Set());
 
@@ -228,18 +229,6 @@ export function FadeDrill({
               <RefreshCw className="h-3.5 w-3.5" />
               {d.reshuffleGaps}
             </button>
-          )}
-
-          {mix.extension.length > 0 && (
-            <label className="ml-1 inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#575550] dark:text-[#A5A4B2]">
-              <input
-                type="checkbox"
-                checked={includeExt}
-                onChange={(e) => setIncludeExt(e.target.checked)}
-                className="h-3.5 w-3.5 accent-rose-600 rounded"
-              />
-              {d.includeExt}
-            </label>
           )}
         </div>
 

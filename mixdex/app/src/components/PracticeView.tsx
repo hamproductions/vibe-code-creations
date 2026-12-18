@@ -48,6 +48,7 @@ export function PracticeView({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
   const [clearedInSession, setClearedInSession] = useState<Set<string>>(() => new Set());
+  const [includeExt, setIncludeExt] = useState(false);
 
   const playableCatalog = useMemo(
     () => CATALOG.filter((m) => m.sequence.length >= 2),
@@ -71,6 +72,10 @@ export function PracticeView({
 
   const safeIdx = activeIdx < activeSubset.length ? activeIdx : 0;
   const activeMix = activeSubset[safeIdx];
+  const hasExtension =
+    practiceMode === 'quiz'
+      ? activeSubset.some((m) => m.extension.length > 0)
+      : activeMix.extension.length > 0;
 
   // Quick 1-click preset definitions
   const presets = useMemo(() => {
@@ -235,8 +240,20 @@ export function PracticeView({
           })}
         </div>
 
+        <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+        {hasExtension && (
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#575550] dark:text-[#A5A4B2]">
+            <input
+              type="checkbox"
+              checked={includeExt}
+              onChange={(e) => setIncludeExt(e.target.checked)}
+              className="h-3.5 w-3.5 accent-rose-600 rounded"
+            />
+            {d.includeExt}
+          </label>
+        )}
         <div
-          className="inline-flex items-center rounded-lg bg-[#EFECE6] p-1 dark:bg-[#181820] self-start sm:self-auto"
+          className="inline-flex items-center rounded-lg bg-[#EFECE6] p-1 dark:bg-[#181820]"
           role="group"
           aria-label="Chant reading script"
         >
@@ -262,6 +279,7 @@ export function PracticeView({
               {label}
             </button>
           ))}
+        </div>
         </div>
       </div>
 
@@ -333,6 +351,7 @@ export function PracticeView({
           lang={lang}
           scriptMode={scriptMode}
           oshiName={oshiName}
+          includeExt={includeExt && activeMix.extension.length > 0}
           hasNextInSet={activeSubset.length > 1}
           isClearedInSession={clearedInSession.has(activeMix.slug)}
           onGotIt={handleGotIt}
@@ -345,6 +364,7 @@ export function PracticeView({
           lang={lang}
           scriptMode={scriptMode}
           oshiName={oshiName}
+          includeExt={includeExt && activeMix.extension.length > 0}
           hasNextInSet={activeSubset.length > 1}
           onComplete={onMarkPracticed}
           onNextMix={handleNext}
@@ -357,6 +377,7 @@ export function PracticeView({
           lang={lang}
           scriptMode={scriptMode}
           oshiName={oshiName}
+          includeExt={includeExt}
           onComplete={onMarkPracticed}
         />
       )}

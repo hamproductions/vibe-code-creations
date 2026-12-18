@@ -17,6 +17,7 @@ interface OrderBuilderProps {
   lang: Lang;
   scriptMode: ScriptMode;
   oshiName: string;
+  includeExt: boolean;
   hasNextInSet: boolean;
   onComplete: (slug: string) => void;
   onNextMix: () => void;
@@ -27,6 +28,7 @@ export function OrderBuilder({
   lang,
   scriptMode,
   oshiName,
+  includeExt,
   hasNextInSet,
   onComplete,
   onNextMix,
@@ -40,7 +42,15 @@ export function OrderBuilder({
   const [muted, setMuted] = useState(false);
   const [roundSeed, setRoundSeed] = useState(0);
 
-  const total = mix.sequence.length;
+  const sequence = useMemo(
+    () => (includeExt ? [...mix.sequence, ...mix.extension] : mix.sequence),
+    [mix, includeExt]
+  );
+  const reading = useMemo(
+    () => (includeExt ? [...mix.reading, ...mix.extReading] : mix.reading),
+    [mix, includeExt]
+  );
+  const total = sequence.length;
   const done = completedCount >= total;
 
   useEffect(() => {
@@ -49,7 +59,7 @@ export function OrderBuilder({
     setStreak(0);
     setWrongIdx(null);
     setHintActive(false);
-  }, [mix.id, roundSeed]);
+  }, [mix.id, roundSeed, includeExt]);
 
   useEffect(() => {
     audioEngine.setMuted(muted);
@@ -57,15 +67,15 @@ export function OrderBuilder({
 
   const choices = useMemo(() => {
     void roundSeed;
-    return buildOrderWindow(mix.sequence, mix.reading, completedCount, 6);
-  }, [mix.sequence, mix.reading, completedCount, roundSeed]);
+    return buildOrderWindow(sequence, reading, completedCount, 6);
+  }, [sequence, reading, completedCount, roundSeed]);
 
   const handlePick = useCallback(
     (choice: OrderChoice) => {
       if (done) return;
       audioEngine.unlock();
       // Match by text too so repeated words (e.g. ワ×3) are always valid regardless of index
-      const expectedJp = mix.sequence[completedCount];
+      const expectedJp = sequence[completedCount];
       const isRight = choice.tokenIndex === completedCount || choice.jp === expectedJp;
 
       if (isRight) {
@@ -86,7 +96,7 @@ export function OrderBuilder({
         window.setTimeout(() => setWrongIdx(null), 420);
       }
     },
-    [completedCount, done, mix.sequence, mix.slug, onComplete, total]
+    [completedCount, done, sequence, mix.slug, onComplete, total]
   );
 
   // Keyboard shortcuts 1-6
@@ -186,12 +196,12 @@ export function OrderBuilder({
       {/* Assembled Chant Progress Board */}
       <div className="min-h-[84px] rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3.5 dark:border-[#22222C] dark:bg-[#101016]">
         <div className="flex flex-wrap gap-2">
-          {mix.sequence.slice(0, completedCount).map((jp, idx) => (
+          {sequence.slice(0, completedCount).map((jp, idx) => (
             <span
               key={`built-${idx}`}
               className="inline-flex flex-col rounded-lg border border-emerald-200/80 bg-white px-3 py-1.5 text-[#141418] dark:border-emerald-800/50 dark:bg-[#171B1E] dark:text-[#F3F2EE]"
             >
-              {renderLabel(jp, mix.reading[idx], true)}
+              {renderLabel(jp, reading[idx], true)}
             </span>
           ))}
           {!done && (
@@ -269,7 +279,7 @@ export function OrderBuilder({
               const isHinted =
                 hintActive &&
                 (choice.tokenIndex === completedCount ||
-                  choice.jp === mix.sequence[completedCount]);
+                  choice.jp === sequence[completedCount]);
               return (
                 <button
                   key={`${choice.tokenIndex}-${idx}`}

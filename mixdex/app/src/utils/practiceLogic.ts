@@ -110,16 +110,21 @@ export interface PhraseChunk {
   ro: string;
 }
 
-export function extractPhraseChunks(mix: MixItem): PhraseChunk[] {
-  const stanzas = rowsOf(mix.sequence.length, mix.layout);
+export function extractPhraseChunks(mix: MixItem, includeExt = false): PhraseChunk[] {
+  const parts: [string[], string[], number[]][] = [[mix.sequence, mix.reading, mix.layout]];
+  if (includeExt && mix.extension.length > 0) {
+    parts.push([mix.extension, mix.extReading, mix.extLayout]);
+  }
   const chunks: PhraseChunk[] = [];
   let rowIdx = 0;
-  for (const stanza of stanzas) {
-    for (const row of stanza) {
-      const jp = row.map((i) => mix.sequence[i]).join('・');
-      const ro = row.map((i) => mix.reading[i] || mix.sequence[i]).join(' · ');
-      chunks.push({ id: `${mix.slug}:r${rowIdx}`, jp, ro });
-      rowIdx++;
+  for (const [tokens, readings, layout] of parts) {
+    for (const stanza of rowsOf(tokens.length, layout)) {
+      for (const row of stanza) {
+        const jp = row.map((i) => tokens[i]).join('・');
+        const ro = row.map((i) => readings[i] || tokens[i]).join(' · ');
+        chunks.push({ id: `${mix.slug}:r${rowIdx}`, jp, ro });
+        rowIdx++;
+      }
     }
   }
   return chunks;
@@ -163,7 +168,8 @@ export function buildQuizQuestions(
   subset: MixItem[],
   catalog: MixItem[],
   maxQuestions = 10,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  includeExt = false
 ): QuizQuestion[] {
   const validSubset = subset.filter((m) => m.sequence.length >= 2);
   if (validSubset.length === 0) return [];
@@ -171,7 +177,7 @@ export function buildQuizQuestions(
   const allQuestions: QuizQuestion[] = [];
 
   // Pool of chunks from subset + related catalog items for strong distractors
-  const subsetChunks: PhraseChunk[] = validSubset.flatMap((m) => extractPhraseChunks(m));
+  const subsetChunks: PhraseChunk[] = validSubset.flatMap((m) => extractPhraseChunks(m, includeExt));
   const fallbackPool: PhraseChunk[] = [...subsetChunks];
   for (const m of catalog) {
     if (fallbackPool.length >= 48) break;
@@ -184,7 +190,7 @@ export function buildQuizQuestions(
 
   // 1. Next-phrase chain questions from each MIX in subset
   for (const mix of validSubset) {
-    const chunks = extractPhraseChunks(mix);
+    const chunks = extractPhraseChunks(mix, includeExt);
     if (chunks.length < 2) continue;
     const localPool = [...chunks, ...fallbackPool];
     const perMixLimit = validSubset.length === 1 ? Math.min(chunks.length, 10) : Math.min(chunks.length, 3);
