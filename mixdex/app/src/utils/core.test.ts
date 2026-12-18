@@ -1,0 +1,134 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CATALOG, groupFamilies, getFamilyVariants } from '../data/catalog';
+import { parseBody, rowsOf } from '../data/parse';
+import { filterFamilyGroups } from './search';
+import {
+  applyOshiName,
+  buildGapIndices,
+  buildOrderWindow,
+  buildQuizQuestions,
+  extractPhraseChunks,
+  formatChantPlainText,
+  hasOshiSlot,
+  maskToken,
+} from './practiceLogic';
+
+test('catalog loads full 132-MIX dataset cleanly with valid sequences and readings', () => {
+  assert.ok(CATALOG.length >= 120, `Expected at least 120 MIXes, got ${CATALOG.length}`);
+  for (const mix of CATALOG) {
+    assert.ok(mix.slug.length > 0);
+    assert.equal(
+      mix.sequence.length,
+      mix.reading.length,
+      `Reading length mismatch on ${mix.slug}`
+    );
+    assert.equal(
+      mix.extension.length,
+      mix.extReading.length,
+      `Extension reading mismatch on ${mix.slug}`
+    );
+  }
+  const tier1 = CATALOG.filter((m) => m.tier === 1).map((m) => m.slug);
+  assert.deepEqual(tier1, ['standard', 'japanese', 'ainu-zenkyou']);
+});
+
+test('parseBody handles initiator, claps, repeats, baisoku, and extensions', () => {
+  const parsed = parseBody(`【発動】あー、よっしゃ行くぞ！
+タイガー ファイヤー
+ワ×3 (クラップ)
+[ファイボ ワイパー]`);
+  assert.equal(parsed.initiator, 'あー、よっしゃ行くぞ！');
+  assert.deepEqual(parsed.sequence, ['タイガー', 'ファイヤー', 'ワ', 'ワ', 'ワ', '👏']);
+  assert.deepEqual(parsed.extension, ['ファイボ', 'ワイパー']);
+  assert.deepEqual(rowsOf(parsed.sequence.length, parsed.layout), [
+    [
+      [0, 1],
+      [2, 3, 4, 5],
+    ],
+  ]);
+});
+
+test('family grouping consolidates variants cleanly', () => {
+  const groups = groupFamilies(CATALOG);
+  assert.ok(groups.length < CATALOG.length);
+  const stdVariants = getFamilyVariants('standard');
+  assert.equal(stdVariants.length, 2);
+  assert.equal(stdVariants[0].slug, 'standard');
+  assert.equal(stdVariants[1].slug, 'standard-10');
+});
+
+test('search matches romaji, katakana, hiragana, kanji, and extracts chant snippets', () => {
+  const groups = groupFamilies(CATALOG);
+  const hitChape = filterFamilyGroups(groups, 'chape', 'all');
+  assert.ok(hitChape.some((h) => h.group.primary.slug === 'ainu-zenkyou'));
+
+  const hitKanji = filterFamilyGroups(groups, '混沌', 'all');
+  assert.ok(hitKanji.some((h) => h.group.primary.slug === 'world-chaos'));
+
+  const hitHiragana = filterFamilyGroups(groups, 'たいがー', 'all');
+  assert.ok(hitHiragana.some((h) => h.group.primary.slug === 'standard'));
+  const stdHit = hitHiragana.find((h) => h.group.primary.slug === 'standard');
+  assert.ok(stdHit?.matchedSnippet?.ro.toLowerCase().includes('tiger'));
+});
+
+test('memory fade masking and gap indices preserve claps and mask ~50% of tokens', () => {
+  assert.equal(maskToken('Tiger', 'read'), 'Tiger');
+  assert.equal(maskToken('Tiger', 'hints'), 'T····');
+  assert.equal(maskToken('タイガー', 'hints'), 'タ···');
+  assert.equal(maskToken('Tiger', 'blind'), '•••');
+  assert.equal(maskToken('👏', 'blind'), '👏');
+
+  const gaps = buildGapIndices(['タイガー', 'ファイヤー', 'サイバー', 'ファイバー', '👏', 'ダイバー'], 3);
+  assert.equal(gaps.has(4), false, 'Clap token should never be masked as a gap');
+  assert.equal(gaps.size, 3);
+});
+
+test('oshi name substitution updates ○○ placeholders cleanly', () => {
+  const gachikoi = CATALOG.find((m) => m.slug === 'gachikoi')!;
+  assert.equal(hasOshiSlot(gachikoi), true);
+  assert.equal(applyOshiName('やっぱり○○', 'みゆ'), 'やっぱりみゆ');
+  assert.equal(applyOshiName('Yappari ○○', ''), 'Yappari ○○');
+});
+
+test('Order Builder window and multi-MIX Quick Quiz produce valid drills for any subset', () => {
+  const std = CATALOG.find((m) => m.slug === 'standard')!;
+  const jp = CATALOG.find((m) => m.slug === 'japanese')!;
+  const ainu = CATALOG.find((m) => m.slug === 'ainu-zenkyou')!;
+
+  // Order Builder sliding window always contains the next required token
+  const win = buildOrderWindow(std.sequence, std.reading, 0, 6, () => 0.3);
+  assert.equal(win.length, 6);
+  assert.ok(win.some((c) => c.tokenIndex === 0 && c.jp === 'タイガー'));
+
+  const tailWin = buildOrderWindow(std.sequence, std.reading, 5, 6, () => 0.5);
+  assert.equal(tailWin.length, 2); // remaining tokens 5 & 6
+  assert.ok(tailWin.some((c) => c.tokenIndex === 5));
+
+  // Single-MIX quiz produces sequential chain questions
+  const singleQ = buildQuizQuestions([std], CATALOG, 10, () => 0.4);
+  assert.equal(singleQ.length, 4);
+  assert.equal(singleQ[0].kind, 'next-phrase');
+  for (const q of singleQ) {
+    assert.equal(q.options.length, 4);
+    assert.ok(q.options.some((o) => o.jp === q.answer.jp));
+  }
+
+  // Multi-MIX subset quiz blends next-phrase, which-mix, and mix-opener across the subset
+  const subsetQ = buildQuizQuestions([std, jp, ainu], CATALOG, 12, () => 0.35);
+  assert.ok(subsetQ.length >= 6);
+  const kinds = new Set(subsetQ.map((q) => q.kind));
+  assert.ok(kinds.has('next-phrase'));
+  assert.ok(kinds.has('which-mix') || kinds.has('mix-opener'));
+  for (const q of subsetQ) {
+    assert.ok(['standard', 'japanese', 'ainu-zenkyou'].includes(q.mixSlug));
+    assert.equal(q.options.length, 4);
+  }
+
+  const chunks = extractPhraseChunks(std);
+  assert.equal(chunks.length, 4);
+
+  const plain = formatChantPlainText(std, 'paired', '', true);
+  assert.ok(plain.includes('タイガー'));
+  assert.ok(plain.includes('Tiger'));
+});

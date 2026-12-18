@@ -1,34 +1,30 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MIXDEX | MIX library and chant learning</title>
-<meta name="description" content="Browse idol MIX and koujou by phrase, source, and version. Learn complete chants through recall and self-assessment, online or offline.">
-<meta name="theme-color" content="#0b0a16">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="views.css">
-</head>
-<body>
-<div id="app">
-  <header class="top">
-    <div class="logo" aria-label="MIXDEX">MIX<b>DEX</b></div>
-    <div class="top-right">
-      <span id="storageWarn" class="warn" hidden></span>
-      <div class="seg lang" role="group" aria-label="Language">
-        <button data-act="lang" data-v="en">EN</button><button data-act="lang" data-v="ja">日本語</button>
-      </div>
-    </div>
-  </header>
-  <main id="view" tabindex="-1"><p class="empty" role="status">Loading MIX library…</p></main>
-  <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
-</div>
-<div id="sheetRoot"></div>
-<div id="toast" role="status" aria-live="polite"></div>
-<noscript>MIXDEX needs JavaScript.</noscript>
-<script type="module" src="src/app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MIXDEX — Idol MIX &amp; Call Reference + Practice</title>
+    <meta
+      name="description"
+      content="Bilingual English & Japanese reference and focused subset practice studio for Japanese idol MIXes and koujou."
+    />
+    <meta property="og:title" content="MIXDEX — Idol MIX & Call Reference + Practice" />
+    <meta
+      property="og:description"
+      content="Look up idol MIXes and koujou instantly, then drill any custom subset with Memory Fade, Order Builder, and Quick Quiz."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-BLodOFcz.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CxZwBbiR.css">
+  </head>
+  <body class="bg-[#FAF9F6] text-[#141418] antialiased selection:bg-rose-200/70 selection:text-rose-950 dark:bg-[#0D0D11] dark:text-[#F3F2EE] dark:selection:bg-rose-500/30 dark:selection:text-rose-100">
+    <div id="root"></div>
+  </body>
 </html>
