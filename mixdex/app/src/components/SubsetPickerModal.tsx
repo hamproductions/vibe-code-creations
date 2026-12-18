@@ -89,7 +89,6 @@ export function SubsetPickerModal({
       .filter((m) => draft.has(m.slug))
       .map((m) => m.slug);
     onApply(ordered);
-    onClose();
   };
 
   return (

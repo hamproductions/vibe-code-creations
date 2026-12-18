@@ -1,66 +1,29 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Bookmark, HelpCircle, Moon, Sun } from 'lucide-react';
 import { CATALOG } from './data/catalog';
 import { getDict } from './data/i18n';
 import { loadPrefs, savePrefs, type StoredPrefs } from './utils/storage';
-import type { AppView, CategoryFilter, Lang, MixItem, PracticeMode } from './types';
+import { buildHash, parseRoute, type NavigateHow, type Route } from './utils/route';
+import type { AppView, Lang, MixItem, PracticeMode } from './types';
 import { CodexView } from './components/CodexView';
 import { PracticeView } from './components/PracticeView';
 import { MixDetailSheet } from './components/MixDetailSheet';
 import { BookmarksDrawer, GuideDrawer } from './components/Drawers';
 
-function parseHashRoute(): {
-  view: AppView;
-  mixSlug?: string;
-  lang?: Lang;
-} {
-  if (typeof window === 'undefined') return { view: 'codex' };
-  const raw = window.location.hash.replace(/^#\/?/, '');
-  const [pathPart, queryPart] = raw.split('?');
-  const params = new URLSearchParams(queryPart || '');
-  const langParam = params.get('lang');
-  const lang: Lang | undefined = langParam === 'ja' || langParam === 'en' ? langParam : undefined;
-
-  const [seg1, seg2] = decodeURIComponent(pathPart || '').split('/');
-  if (seg1 === 'mix' && seg2) {
-    return { view: 'codex', mixSlug: seg2, lang };
-  }
-  if (seg1 === 'practice') {
-    return { view: 'practice', mixSlug: seg2 || undefined, lang };
-  }
-  return { view: 'codex', lang };
-}
-
 export default function App() {
+  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
+  const routeRef = useRef(route);
+  routeRef.current = route;
+
   const [prefs, setPrefs] = useState<StoredPrefs>(() => {
     const initial = loadPrefs();
-    const route = parseHashRoute();
-    let next = initial;
-    if (route.lang && route.lang !== initial.lang) {
-      next = { ...next, lang: route.lang, langChosen: true };
-    }
-    if (route.view === 'practice' && route.mixSlug) {
-      const found = CATALOG.find((m) => m.slug === route.mixSlug);
-      if (found) {
-        next = { ...next, practiceSlugs: [found.slug] };
-      }
-    }
-    return next;
+    return route.lang ? { ...initial, lang: route.lang } : initial;
   });
 
-  const [view, setView] = useState<AppView>(() => parseHashRoute().view);
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<CategoryFilter>('all');
-  const [selectedMix, setSelectedMix] = useState<MixItem | null>(() => {
-    const route = parseHashRoute();
-    if (route.view === 'codex' && route.mixSlug) {
-      return CATALOG.find((m) => m.slug === route.mixSlug) || null;
-    }
-    return null;
-  });
-  const [practiceMode, setPracticeMode] = useState<PracticeMode>('fade');
-  const [bookmarksOpen, setBookmarksOpen] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
+  const { view, q: query, cat: category, mode: practiceMode } = route;
+  const selectedMix = route.mix ? CATALOG.find((m) => m.slug === route.mix) || null : null;
+  const bookmarksOpen = route.panel === 'bookmarks';
+  const guideOpen = route.panel === 'guide';
 
   const d = getDict(prefs.lang);
 
@@ -99,65 +62,81 @@ export default function App() {
     };
   }, [hasOpenOverlay]);
 
-  // Handle browser back/forward hash changes
   useEffect(() => {
-    const onHash = () => {
-      const r = parseHashRoute();
-      if (r.lang && r.lang !== prefs.lang) {
-        setPrefs((p) => ({ ...p, lang: r.lang!, langChosen: true }));
-      }
-      setView(r.view);
-      if (r.view === 'codex') {
-        setSelectedMix(r.mixSlug ? CATALOG.find((m) => m.slug === r.mixSlug) || null : null);
-      } else if (r.mixSlug) {
-        const found = CATALOG.find((m) => m.slug === r.mixSlug);
-        if (found) setPrefs((p) => ({ ...p, practiceSlugs: [found.slug] }));
-      }
+    const onPop = () => setRoute(parseRoute(window.location.hash));
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('hashchange', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('hashchange', onPop);
     };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, [prefs.lang]);
-
-  const updateHash = useCallback((hash: string) => {
-    if (window.location.hash !== hash) {
-      window.history.replaceState(null, '', hash);
-    }
   }, []);
+
+  const navigate = useCallback((patch: Partial<Route>, how: NavigateHow = 'push') => {
+    const next = { ...routeRef.current, ...patch };
+    routeRef.current = next;
+    const hash = buildHash(next);
+    if (hash !== window.location.hash) {
+      if (how === 'replace') window.history.replaceState(window.history.state, '', hash);
+      else if (how === 'commit') window.history.replaceState(null, '', hash);
+      else window.history.pushState(how === 'overlay' ? { overlay: true } : null, '', hash);
+    }
+    setRoute(next);
+  }, []);
+
+  const closeOverlay = useCallback(
+    (patch: Partial<Route>) => {
+      if (window.history.state?.overlay) window.history.back();
+      else navigate(patch, 'commit');
+    },
+    [navigate]
+  );
+
+  useEffect(() => {
+    setPrefs((p) => {
+      let next = p;
+      if (route.lang && route.lang !== p.lang) next = { ...next, lang: route.lang };
+      if (route.set?.length && route.set.join(',') !== p.practiceSlugs.join(',')) {
+        next = { ...next, practiceSlugs: route.set };
+      }
+      return next;
+    });
+  }, [route.lang, route.set]);
+
+  useEffect(() => {
+    if (route.view === 'practice' && !route.set?.length) {
+      navigate({ set: prefs.practiceSlugs }, 'replace');
+    }
+  }, [route.view, route.set, prefs.practiceSlugs, navigate]);
 
   const handleOpenMix = useCallback(
     (mix: MixItem) => {
-      setSelectedMix(mix);
-      updateHash(`#/mix/${encodeURIComponent(mix.slug)}?lang=${prefs.lang}`);
+      const r = routeRef.current;
+      navigate({ mix: mix.slug, panel: undefined }, r.mix || r.panel ? 'replace' : 'overlay');
     },
-    [prefs.lang, updateHash]
+    [navigate]
   );
 
-  const handleCloseMix = useCallback(() => {
-    setSelectedMix(null);
-    updateHash(`#/${view}`);
-  }, [updateHash, view]);
+  const handleCloseMix = useCallback(() => closeOverlay({ mix: undefined }), [closeOverlay]);
 
   const handleStartPracticeSlugs = useCallback(
     (slugs: string[], mode: PracticeMode = 'fade') => {
       if (slugs.length === 0) return;
-      setSelectedMix(null);
-      setPrefs((p) => ({ ...p, practiceSlugs: slugs }));
-      setPracticeMode(mode);
-      setView('practice');
-      updateHash(
-        slugs.length === 1
-          ? `#/practice/${encodeURIComponent(slugs[0])}`
-          : '#/practice'
-      );
+      navigate({
+        view: 'practice',
+        set: slugs,
+        mode,
+        i: 0,
+        mix: undefined,
+        panel: undefined,
+      });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [updateHash]
+    [navigate]
   );
 
   const handleNavigate = (nextView: AppView) => {
-    setSelectedMix(null);
-    setView(nextView);
-    updateHash(`#/${nextView}`);
+    navigate({ view: nextView, mix: undefined, panel: undefined });
   };
 
   const handleToggleLang = () => {
@@ -171,6 +150,7 @@ export default function App() {
             : p.scriptMode;
       return { ...p, lang: nextLang, langChosen: true, scriptMode: nextScript };
     });
+    navigate({ lang: prefs.lang === 'en' ? 'ja' : 'en' }, 'replace');
   };
 
   const handleTogglePin = (slug: string) => {
@@ -243,7 +223,7 @@ export default function App() {
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={() => setBookmarksOpen(true)}
+              onClick={() => navigate({ panel: 'bookmarks', mix: undefined }, 'overlay')}
               aria-label={d.navBookmarks}
               title={d.navBookmarks}
               className="relative flex h-9 w-9 items-center justify-center rounded-lg text-[#575550] transition-colors hover:bg-[#EFECE6] hover:text-[#141418] dark:text-[#A5A4B2] dark:hover:bg-[#1E1E28] dark:hover:text-white"
@@ -260,7 +240,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setGuideOpen(true)}
+              onClick={() => navigate({ panel: 'guide', mix: undefined }, 'overlay')}
               aria-label={d.navGuide}
               title={d.navGuide}
               className="flex h-9 w-9 items-center justify-center rounded-lg text-[#575550] transition-colors hover:bg-[#EFECE6] hover:text-[#141418] dark:text-[#A5A4B2] dark:hover:bg-[#1E1E28] dark:hover:text-white"
@@ -307,9 +287,9 @@ export default function App() {
             onChangeDensity={(codexDensity) => setPrefs((p) => ({ ...p, codexDensity }))}
             oshiName={prefs.oshiName}
             query={query}
-            onChangeQuery={setQuery}
+            onChangeQuery={(q) => navigate({ q }, 'replace')}
             category={category}
-            onChangeCategory={setCategory}
+            onChangeCategory={(cat) => navigate({ cat }, 'replace')}
             pinnedSlugs={prefs.pinnedSlugs}
             practicedSlugs={prefs.practicedSlugs}
             onTogglePin={handleTogglePin}
@@ -323,11 +303,18 @@ export default function App() {
             onChangeScriptMode={(scriptMode) => setPrefs((p) => ({ ...p, scriptMode }))}
             oshiName={prefs.oshiName}
             practiceMode={practiceMode}
-            onChangePracticeMode={setPracticeMode}
+            onChangePracticeMode={(mode) => navigate({ mode })}
             selectedSlugs={prefs.practiceSlugs}
-            onChangeSelectedSlugs={(practiceSlugs) =>
-              setPrefs((p) => ({ ...p, practiceSlugs }))
+            onChangeSelectedSlugs={(set) =>
+              navigate({ set, i: 0, panel: undefined }, route.panel ? 'commit' : 'push')
             }
+            activeIdx={route.i}
+            onChangeActiveIdx={(i) => navigate({ i }, 'replace')}
+            includeExt={route.ext}
+            onChangeIncludeExt={(ext) => navigate({ ext }, 'replace')}
+            pickerOpen={route.panel === 'pick'}
+            onOpenPicker={() => navigate({ panel: 'pick' }, 'overlay')}
+            onClosePicker={() => closeOverlay({ panel: undefined })}
             pinnedSlugs={prefs.pinnedSlugs}
             onMarkPracticed={handleMarkPracticed}
           />
@@ -340,7 +327,7 @@ export default function App() {
           <span>MIXDEX · {CATALOG.length} MIX &amp; Koujou</span>
           <button
             type="button"
-            onClick={() => setGuideOpen(true)}
+            onClick={() => navigate({ panel: 'guide', mix: undefined }, 'overlay')}
             className="font-medium underline-offset-4 hover:text-[#141418] hover:underline dark:hover:text-[#F3F2EE]"
           >
             {d.navGuide}
@@ -374,7 +361,7 @@ export default function App() {
           onRemovePin={handleTogglePin}
           onClearPins={() => setPrefs((p) => ({ ...p, pinnedSlugs: [] }))}
           onPracticePinned={() => handleStartPracticeSlugs(prefs.pinnedSlugs, 'fade')}
-          onClose={() => setBookmarksOpen(false)}
+          onClose={() => closeOverlay({ panel: undefined })}
         />
       )}
 
@@ -385,7 +372,7 @@ export default function App() {
           onStartBig3={() =>
             handleStartPracticeSlugs(['standard', 'japanese', 'ainu-zenkyou'], 'fade')
           }
-          onClose={() => setGuideOpen(false)}
+          onClose={() => closeOverlay({ panel: undefined })}
         />
       )}
     </div>

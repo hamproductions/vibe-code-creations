@@ -84,10 +84,7 @@ export function BookmarksDrawer({
                 >
                   <button
                     type="button"
-                    onClick={() => {
-                      onClose();
-                      onOpenMix(mix);
-                    }}
+                    onClick={() => onOpenMix(mix)}
                     className="min-w-0 flex-1 text-left"
                   >
                     <div className="flex items-baseline gap-2">
@@ -122,10 +119,7 @@ export function BookmarksDrawer({
           <div className="border-t border-[#E6E4DF] p-5 space-y-2 dark:border-[#24242E]">
             <button
               type="button"
-              onClick={() => {
-                onClose();
-                onPracticePinned();
-              }}
+              onClick={onPracticePinned}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700"
             >
               <Play className="h-4 w-4 fill-current" />
@@ -222,10 +216,7 @@ export function GuideDrawer({ lang, onStartBig3, onClose }: GuideDrawerProps) {
           </button>
           <button
             type="button"
-            onClick={() => {
-              onClose();
-              onStartBig3();
-            }}
+            onClick={onStartBig3}
             className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-rose-700 whitespace-nowrap"
           >
             <Play className="h-3.5 w-3.5 fill-current" />

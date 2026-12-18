@@ -28,6 +28,13 @@ interface PracticeViewProps {
   onChangePracticeMode: (mode: PracticeMode) => void;
   selectedSlugs: string[];
   onChangeSelectedSlugs: (slugs: string[]) => void;
+  activeIdx: number;
+  onChangeActiveIdx: (idx: number) => void;
+  includeExt: boolean;
+  onChangeIncludeExt: (on: boolean) => void;
+  pickerOpen: boolean;
+  onOpenPicker: () => void;
+  onClosePicker: () => void;
   pinnedSlugs: string[];
   onMarkPracticed: (slug: string) => void;
 }
@@ -41,14 +48,18 @@ export function PracticeView({
   onChangePracticeMode,
   selectedSlugs,
   onChangeSelectedSlugs,
+  activeIdx,
+  onChangeActiveIdx,
+  includeExt,
+  onChangeIncludeExt,
+  pickerOpen,
+  onOpenPicker,
+  onClosePicker,
   pinnedSlugs,
   onMarkPracticed,
 }: PracticeViewProps) {
   const d = getDict(lang);
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [activeIdx, setActiveIdx] = useState(0);
   const [clearedInSession, setClearedInSession] = useState<Set<string>>(() => new Set());
-  const [includeExt, setIncludeExt] = useState(false);
 
   const playableCatalog = useMemo(
     () => CATALOG.filter((m) => m.sequence.length >= 2),
@@ -66,7 +77,6 @@ export function PracticeView({
 
   const subsetKey = activeSubset.map((m) => m.slug).join(',');
   useEffect(() => {
-    setActiveIdx(0);
     setClearedInSession(new Set());
   }, [subsetKey]);
 
@@ -130,11 +140,11 @@ export function PracticeView({
   };
 
   const handleNext = () => {
-    setActiveIdx((i) => (i + 1) % activeSubset.length);
+    onChangeActiveIdx((safeIdx + 1) % activeSubset.length);
   };
 
   const handlePrev = () => {
-    setActiveIdx((i) => (i - 1 + activeSubset.length) % activeSubset.length);
+    onChangeActiveIdx((safeIdx - 1 + activeSubset.length) % activeSubset.length);
   };
 
   const handleGotIt = (slug: string) => {
@@ -171,7 +181,7 @@ export function PracticeView({
 
           <button
             type="button"
-            onClick={() => setPickerOpen(true)}
+            onClick={onOpenPicker}
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#141418] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#2B2B36] dark:bg-[#F3F2EE] dark:text-[#141418] dark:hover:bg-white whitespace-nowrap shrink-0"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -246,7 +256,7 @@ export function PracticeView({
             <input
               type="checkbox"
               checked={includeExt}
-              onChange={(e) => setIncludeExt(e.target.checked)}
+              onChange={(e) => onChangeIncludeExt(e.target.checked)}
               className="h-3.5 w-3.5 accent-rose-600 rounded"
             />
             {d.includeExt}
@@ -294,7 +304,7 @@ export function PracticeView({
                 <button
                   key={m.slug}
                   type="button"
-                  onClick={() => setActiveIdx(idx)}
+                  onClick={() => onChangeActiveIdx(idx)}
                   className={[
                     'inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0',
                     active
@@ -389,7 +399,7 @@ export function PracticeView({
           initialSlugs={activeSubset.map((m) => m.slug)}
           pinnedSlugs={pinnedSlugs}
           onApply={onChangeSelectedSlugs}
-          onClose={() => setPickerOpen(false)}
+          onClose={onClosePicker}
         />
       )}
     </div>
