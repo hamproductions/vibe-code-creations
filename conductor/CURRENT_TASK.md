@@ -1,94 +1,75 @@
-# Hobby chart annotator
+# MIXDEX UI and UX overhaul
 
-## Scope and operating rules
+## Request
 
-- Source: all three supplied JPG charts, preserved as original image assets. Original labels, axes and layout remain unchanged.
-- Data: overview 92, low-cost detail 81, high-cost detail 47 entries. Japanese/English names, digitized icon positions and text bounds live in data/*.json.
-- UI symbols only: ◎ ○ ▲ △ ☆ ● ×. No racing terminology or meanings. Full English hobby names remain in search/selection details; no replacement of original chart labels.
-- One global persistent opacity slider affects every existing/new mark across charts and PNGs, default 45%. Shape/color/size editable per mark.
-- New hobby placement uses chosen symbol without leaving the mark edit-selected. Tap a marked hobby explicitly to edit. Mapped mark graphics never intercept neighbouring hobby targets.
-- Native hobby selector provides equivalent 44px controls for dense spatial data. One roving chart tab stop, arrows browse and Enter marks; names identify marked hobbies.
-- Pan/pinch enabled normally. Custom-position dragging only in explicit custom mode. Legacy saved square/diamond marks round-trip; new placements restricted to current seven symbols.
-- X axis: approximate annual yen read from source log-scale ticks and author estimates. Y axis: subjective status, no numeric units. Center averages current-chart plot positions, giving geometric-mean cost.
-- Authorized: scoped local work, verification, commit and push this task to existing main. No PR, manual deployment, outbound sharing or unrelated mutations.
-- Original origin retained; fetch completed, starting HEAD and origin/main equal. Human author/committer verified as Tanyawat Vittayapalotai <hamzaabamboo@gmail.com>.
-- Server retained at http://localhost:4173/hobby-map/ for interactive use. No worktrees or heavy build processes created.
+Update the MIXDEX UI and fix every UX inconsistency. Direction is delegated. Scope: `mixdex/` only.
 
-## Evidence and review
+## Constraints
 
-- Mapping: parent inspected all three source images and complete JSON inventories; independent readers overlaid all 220 points/bounds and confirmed every source hobby represented.
-- Runtime: 220/220 hobbies selected and matched persisted source coordinates (92/81/47). Existing mapped graphics covering locator targets resolved through real marked-hobby selection; no failure excluded.
-- PNG: 9,846,000/9,846,000 unmarked export pixels equal original decoded JPG pixels; original image dimensions retained on all three charts.
-- Symbols, editing, color, size, opacity, chart switching, bilingual search, center, custom coordinates, undo/redo/clear, zoom, generate/close/download exercised in browser.
-- Regression: ◎ on first hobby survived choosing △ for second. Explicit selected-mark edits survived reload. Global opacity changed all 92 displayed marks together, survived charts/reload and affected exported fill.
-- Keyboard: roving focus retained after Enter, arrows select next target, existing marks named by hobby, no viewport/overlay tab stops.
-- Real missing-data error: visible recovery message, zero stale targets, export disabled; restored mapping and reload recovered. Empty search and corrupt stored-marks cases verified; corrupt marks did not reset independently saved opacity.
-- Legacy square: edited size, saved and reloaded without shape loss. Normal custom/legacy mark touch action allows pan/pinch.
-- Desktop and 390×844 inspected; no page overflow. All verification marks removed before handback.
-- Native file sharing unavailable in verification Chromium; real PNG download verified. No native destination delivery claim.
-- Syntax: node --check app.js, graph.js, drawing.js; git diff --check. No new test files.
-- Independent reviews found real interaction defects; parent verified/fixed them. Final focused independent review found no spec-level failures and four minor control-state issues. Parent fixed modifier preservation, legacy placement/control synchronization, new-mark hint and preset pressed states; affected runtime paths verified. No additional delegate created for minor findings.
-- Implementation pushed to main; remote implementation head matched local and tree was clean. Server restored after T3 restart and smoke checked. No open implementation items; exact delivery revision remains authoritative in local/remote git heads.
+- Keep the brand: ink, rose #E11D48, off-white, MIXDEX wordmark, Plus Jakarta Sans and Noto Sans JP.
+- Keep every feature: search, categories, script toggle, cards/list, archive, detail sheet, versions, oshi name, copy, QR, bookmarks, guide, practice presets, picker, three modes, endings, shuffle, sound, theme, language, deep links.
+- Old links keep working, including `panel=bookmarks` and `cat=saved`.
+- No invented facts, no new assets, no new dependencies.
+- Pushing to `main` publishes the live site.
 
-## Skills
+## Design read
 
-- Full reads 1–EOF: image-to-ui 44 lines; look-at-the-screen 60; antislop 701 including explicitly requested .claude source; antislop-ui 351; ui-radar 98; GYST 27; what-did-i-say 98; agent-usage 42 plus script 211; the-council 59.
-- Antislop during mode resolved from global preference. Source-faithful graph, ENERGY 1 / RHYTHM 1 / MOTION 1. Original light paper and graph geometry supply direction; functional marks supply accent; secondary controls collapse.
-- UI radar: two bounded nonsensitive queries yielded app icons, no relevant screen reference. No reference-backed acceptance claim. No new asset generation or new design direction.
-- GYST and what-did-i-say reconciled complete current-session requests and replaced mistaken free-stamping/text-meaning interpretations with mapped hobby interaction and symbol-only controls.
-- Council reviewed implementation and source mappings independently; parent reproduced findings and verified fixes. Final review completed; four minor fixes verified locally after the independent review.
-- Agent usage at 16:39 JST: Codex weekly 31% AHEAD; Claude 0% OK, limit snapshot 11:55 JST. Side jobs Sonnet 5.5 medium; no Colab/CU use. T3 preview routing superseded agent-browser CLI.
+Bilingual call reference and drill tool for idol fans, mostly on a phone before or at a show, in a typographic call-sheet style. ENERGY 2, RHYTHM 2, MOTION 1.
 
-## Antislop delivery gate
+| Decision | Problem or source | Expected benefit |
+|---|---|---|
+| Chant set as large lines, no box per word when reading | Chant sat three boxes deep, small | The thing people came for is the focal point |
+| Row hairlines in the chant | Long rows wrap on phones and lose their edges | Call lines stay readable |
+| Big 3 shown in full, in song order | They are the first thing to learn | Usable without opening a sheet |
+| Phone tab bar: Codex, Practice, Bookmarks | Header was 409px wide on a 390px screen | Nothing cut off, labelled destinations |
+| One Bookmarks page | Drawer and Saved filter disagreed on name and contents | One place, one name |
+| Docked actions on phones | Mango Languages screen docks Back/Next under one phrase | Repeated taps stay under the thumb |
+| Segmented for settings, chips for content, rose for the main action | Four different selected styles | One meaning per style |
+| Colour tokens in CSS variables | Hex pairs repeated per element, three greys below 4.5:1 | AA text in both themes |
+| Number per MIX family | Numbers jumped 006, 019, 008 | Sequence matches the page |
 
-- R-02 PASS: no generated em dash in product copy.
-- R-03 PASS: responsive 44px controls and native hobby selector; precise spatial plot has zoom/equivalent selection; no 390px page overflow.
-- R-17 PASS: counts from real mappings; costs explicitly approximate source estimates.
-- R-18 PASS: no testimonials or fictional people.
-- R-23 PASS: supplied assets and explicit source layout; no invented assets/branding.
-- R-24 PASS: no dead navigation.
-- R-25 PASS: dark new text on light surfaces; original faint image annotations retained by explicit fidelity requirement.
-- R-26 PASS: real controls exercised; native share accurately disabled where unsupported, download works.
-- R-27 PASS: empty/loading and actual missing-data error/recovery checked.
-- R-28 PASS: no FAQ.
-- R-32 PASS: native controls, visible focus, roving chart navigation and keyboard modal handling.
-- R-33 PASS: features written directly in source; no rewriting helper script.
-- R-34 PASS: fixed source-paper theme, no broken secondary theme.
-- R-35 PASS: live runtime, full mapping population, controls, desktop/mobile and exports checked.
-- R-36 PASS: no fabricated performance/security/customer claims.
-- R-37 PASS: supplied charts and 1:1 direction govern implementation.
-- R-38 PASS: every hobby comes from source, no dummy records.
-- R-39 PASS: names/semantics, focus/pointer states, alt, lang/title/landmarks; no motion or zoom restriction.
-- R-40 PASS: sized high-priority source image, no third-party scripts or unmeasured performance numbers.
-- R-01 PASS: source paper and functional red/yellow marks, no default gradients/glow.
-- R-04 PASS: requested annotation symbols/source hobby icons, no decorative feature icons.
-- R-06 PASS: source fonts unchanged; system sans for controls avoids font requests.
-- R-07 PASS: dotted regions belong to original chart; no added background pattern.
-- R-08 PASS: no decorative button arrows.
-- R-09 PASS: no ornamental badges.
-- R-10 PASS: no glass/blur.
-- R-12 PASS: no floating component shadows.
-- R-13 PASS: no glow.
-- R-14 PASS: no feature-card template.
-- R-19 PASS: no animation.
-- R-22 PASS: no generic illustration.
-- Dials PASS: explicit 1/1/1 and consistent static source-driven graph.
-- Focal point PASS: graph dominates, secondary tools collapse.
-- Whitespace PASS: controls separated from source/export pixels.
-- Accent PASS: annotation colors mark actual user choices.
-- Identity PASS: all three original hobby graphs preserved.
-- Design read PASS: source reproduction established before implementation.
-- C-1 PASS: choices follow source fidelity and direct marking task.
-- C-2 PASS: control behavior verified as listed.
-- C-3 PASS: no template sections or racing explanations.
-- C-4 PASS: empty/loading/error, keyboard and responsive paths checked.
-- C-5 PASS: every count/cost claim tied to source/data.
-- R-05 PASS: graph and annotation controls, no landing-page template.
-- R-11 PASS: consistent small control radii, no pill-card treatment.
-- R-15 PASS: concrete action labels.
-- R-16 PASS: no marketing buzzwords.
-- R-20 PASS: supplied graph provides identity.
-- R-21 PASS: fixed light theme preserves source paper.
-- R-29 PASS: neutral controls and functional annotation colors.
-- R-30 PASS: no unrelated product clone.
-- R-31 PASS: fidelity, native equivalent selector, collapsed tools and symbols have task-grounded reasons.
+UIZZE: https://uizze.com/apps/8b973e68-6484-43ad-8b8c-71ef94113536 (one phrase, thin progress, docked actions). https://uizze.com/apps/e211c968-d3df-4a10-b834-7cd924bab5ea only exposed a landing page. No relevant codex screen was reachable.
+
+## Defects reproduced on the old build, now fixed
+
+- Changing the practice set mid-quiz blanked the app.
+- Space did nothing in Memory Fade after any click.
+- Double tap on Close left the Codex.
+- Phone page was 409px wide on a 390px screen; 68 of 91 controls were under 44px.
+- JP + Romaji looked the same as Romaji (English) or Japanese (Japanese) on cards.
+- Saved filter hid all but one bookmarked version of a family; the drawer listed them all.
+- Category filters showed cards from other categories.
+- Quiz could offer two correct answers, gave no questions for two MIXes, and moved on 0.8s after a miss.
+- Finishing a quiz marked every MIX in the set as practiced, including ones never asked.
+- Sound setting reset when switching modes. Shuffle wiped learned progress.
+- One tap on Practice replaced a hand-picked set with no way back; it is now kept as My picks.
+
+## Verification
+
+- Built site: 91/91 browser checks (Codex and Bookmarks 31, practice 25, review rounds 24 and 11).
+- Every MIX opened in the sheet, Memory Fade, Order Builder (played to the end) and Quick Quiz: 135/135 each at 390px and 1280px, no page overflow.
+- Quiz fairness: 36,140 generated questions over 135 MIXes, 0 ambiguous, 0 identical-sounding options, 0 empty rounds.
+- Layout scan of 10 screens at 360, 390, 820 and 1280px, both themes and languages: 0 overflow, 0 contrast failures, phone targets at least 44px (card titles stretch over the card).
+- Keyboard: 85 real Tab stops, none covered by sticky bars, all with a visible ring.
+- Type-check clean, unit tests 7/7. Screen readers and physical phones not tested.
+
+## Independent review
+
+- Round 1: 9 findings, all confirmed and fixed. Round 2: 7 findings, all confirmed and fixed. Two-round cap reached, so the round 2 fixes were checked by the author with the scripts above, not by a third reviewer.
+
+## Skills applied
+
+- frontend-design, ux-heuristics, antislop core with ui, copywriting, human and layoutmobile, ui-radar, the-council, agent-usage. The antislop mode is during, from the global preference.
+- Alternatives gate skipped because the user delegated direction.
+
+## antislop gate
+
+- Hard gate PASS: no em dash in UI copy; no overflow at 360 to 1280px; counts come from the catalogue; no testimonials or claims; no new assets; every nav item and control exercised; empty, no-result, blocked and copy-failed states present; keyboard, focus return and Escape checked; both themes scanned; no source patched at runtime.
+- Purpose gate PASS: no gradients, glow, glass or decorative badges; icons only on actions; hairlines mark call lines; numbers are MIX numbers; shadows removed; motion limited to dialogs opening.
+- Liveliness PASS: focal point is the chant; one accent; motif is heavy Japanese call lines; dials 2/2/1 as declared.
+- Quality locks PASS: two radii families, two selected styles with separate meanings, one accent plus status colours, brand kept.
+
+## Status
+
+- Implementation, review and production build done. Push to `main` authorised and shipped; GitHub Pages serves the committed build.
+- Left alone: MIX notes are English-only source text in both languages; `SONG_FLOW_PRESETS` and `QUICK_PRACTICE_PACKS` in `catalog.ts` are unused.

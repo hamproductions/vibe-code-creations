@@ -1,69 +1,79 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Bookmark, HelpCircle, Moon, Sun } from 'lucide-react';
-import { CATALOG } from './data/catalog';
-import { getDict } from './data/i18n';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BIG3_SLUGS, findMix } from './data/families';
+import { getDict, mixTitle } from './data/i18n';
+import { DisplayProvider, type Display } from './display';
+import { audioEngine } from './utils/audioEngine';
 import { loadPrefs, savePrefs, type StoredPrefs } from './utils/storage';
 import { buildHash, parseRoute, type NavigateHow, type Route } from './utils/route';
-import type { AppView, Lang, MixItem, PracticeMode } from './types';
+import type { Lang, MixItem, PracticeMode, ScriptMode } from './types';
+import { AppFooter, AppHeader, TabBar, type Destination } from './components/AppChrome';
+import { BookmarksView } from './components/BookmarksView';
 import { CodexView } from './components/CodexView';
-import { PracticeView } from './components/PracticeView';
+import { GuideDialog } from './components/GuideDialog';
 import { MixDetailSheet } from './components/MixDetailSheet';
-import { BookmarksDrawer, GuideDrawer } from './components/Drawers';
+import type { MixActions } from './components/MixList';
+import { PracticeView } from './components/PracticeView';
+import { Toast, type ToastMessage } from './components/ui';
+
+const THEME_COLOR = { light: '#faf9f6', dark: '#0d0d11' };
+
+function scriptForLang(lang: Lang, script: ScriptMode): ScriptMode {
+  if (lang === 'ja' && script === 'romaji') return 'jp';
+  if (lang === 'en' && script === 'jp') return 'paired';
+  return script;
+}
 
 export default function App() {
   const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
   const routeRef = useRef(route);
   routeRef.current = route;
+  const closingRef = useRef(false);
 
   const [prefs, setPrefs] = useState<StoredPrefs>(() => {
     const initial = loadPrefs();
     return route.lang ? { ...initial, lang: route.lang } : initial;
   });
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
 
-  const { view, q: query, cat: category, mode: practiceMode } = route;
-  const selectedMix = route.mix ? CATALOG.find((m) => m.slug === route.mix) || null : null;
-  const bookmarksOpen = route.panel === 'bookmarks';
-  const guideOpen = route.panel === 'guide';
+  const { lang, theme, pinnedSlugs } = prefs;
+  const d = getDict(lang);
+  const patchPrefs = useCallback(
+    (patch: Partial<StoredPrefs>) => setPrefs((p) => ({ ...p, ...patch })),
+    []
+  );
 
-  const d = getDict(prefs.lang);
+  const selectedMix = route.mix ? findMix(route.mix) : undefined;
+  const destination: Destination =
+    route.view === 'practice' ? 'practice' : route.cat === 'saved' ? 'bookmarks' : 'codex';
 
-  // Sync Tailwind v4 .dark class on <html>
+  useEffect(() => savePrefs(prefs), [prefs]);
+
   useEffect(() => {
-    const root = document.documentElement;
-    if (prefs.theme === 'dark') root.classList.add('dark');
-    else root.classList.remove('dark');
-  }, [prefs.theme]);
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', THEME_COLOR[theme]);
+  }, [theme]);
 
-  // Persist lightweight prefs
   useEffect(() => {
-    savePrefs(prefs);
-  }, [prefs]);
+    document.documentElement.lang = lang;
+  }, [lang]);
 
-  // Sync HTML lang attribute
-  useEffect(() => {
-    document.documentElement.lang = prefs.lang;
-  }, [prefs.lang]);
+  useEffect(() => audioEngine.setMuted(prefs.muted), [prefs.muted]);
 
-  // Lock background page scroll whenever a sheet/drawer/modal is open (prevents double scrollbars & shift)
-  const hasOpenOverlay = Boolean(selectedMix || bookmarksOpen || guideOpen);
   useEffect(() => {
-    if (!hasOpenOverlay) return;
-    const html = document.documentElement;
-    const scrollbarWidth = window.innerWidth - html.clientWidth;
-    const prevOverflow = html.style.overflow;
-    const prevPaddingRight = html.style.paddingRight;
-    html.style.overflow = 'hidden';
-    if (scrollbarWidth > 0) {
-      html.style.paddingRight = `${scrollbarWidth}px`;
-    }
-    return () => {
-      html.style.overflow = prevOverflow;
-      html.style.paddingRight = prevPaddingRight;
+    const page = selectedMix
+      ? mixTitle(selectedMix, lang)
+      : { codex: d.codexTitle, practice: d.navPractice, bookmarks: d.navBookmarks }[destination];
+    document.title = `${page} | MIXDEX`;
+  }, [selectedMix, destination, lang, d]);
+
+  useEffect(() => {
+    const onPop = () => {
+      closingRef.current = false;
+      setRoute(parseRoute(window.location.hash));
     };
-  }, [hasOpenOverlay]);
-
-  useEffect(() => {
-    const onPop = () => setRoute(parseRoute(window.location.hash));
     window.addEventListener('popstate', onPop);
     window.addEventListener('hashchange', onPop);
     return () => {
@@ -86,8 +96,15 @@ export default function App() {
 
   const closeOverlay = useCallback(
     (patch: Partial<Route>) => {
-      if (window.history.state?.overlay) window.history.back();
-      else navigate(patch, 'commit');
+      if (closingRef.current) return;
+      if (window.history.state?.overlay) {
+        closingRef.current = true;
+        routeRef.current = { ...routeRef.current, ...patch };
+        setRoute(routeRef.current);
+        window.history.back();
+      } else {
+        navigate(patch, 'commit');
+      }
     },
     [navigate]
   );
@@ -109,272 +126,211 @@ export default function App() {
     }
   }, [route.view, route.set, prefs.practiceSlugs, navigate]);
 
-  const handleOpenMix = useCallback(
-    (mix: MixItem) => {
-      const r = routeRef.current;
-      navigate({ mix: mix.slug, panel: undefined }, r.mix || r.panel ? 'replace' : 'overlay');
-    },
-    [navigate]
-  );
-
-  const handleCloseMix = useCallback(() => closeOverlay({ mix: undefined }), [closeOverlay]);
-
-  const handleStartPracticeSlugs = useCallback(
-    (slugs: string[], mode: PracticeMode = 'fade') => {
-      if (slugs.length === 0) return;
+  const goTo = (to: Destination) => {
+    const overlay = { mix: undefined, panel: undefined };
+    if (to === 'practice') {
+      navigate({ view: 'practice', ...overlay });
+    } else if (to === 'bookmarks') {
+      navigate({ view: 'codex', cat: 'saved', q: '', ...overlay });
+    } else {
+      const leavingBookmarks = route.cat === 'saved';
       navigate({
-        view: 'practice',
-        set: slugs,
-        mode,
-        i: 0,
-        mix: undefined,
-        panel: undefined,
+        view: 'codex',
+        ...(leavingBookmarks ? { cat: 'all', q: '' } : {}),
+        ...overlay,
       });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    },
-    [navigate]
+    }
+    window.scrollTo(0, 0);
+  };
+
+  const startPractice = (slugs: string[], mode: PracticeMode = 'fade') => {
+    if (slugs.length === 0) return;
+    navigate({ view: 'practice', set: slugs, mode, i: 0, mix: undefined, panel: undefined });
+    window.scrollTo(0, 0);
+  };
+
+  const openMix = (mix: MixItem) => {
+    const { mix: openSlug, panel } = routeRef.current;
+    navigate({ mix: mix.slug, panel: undefined }, openSlug || panel ? 'replace' : 'overlay');
+  };
+
+  const openGuide = () => navigate({ panel: 'guide', mix: undefined }, 'overlay');
+  const closePanel = () => closeOverlay({ panel: undefined });
+
+  const toggleLang = () => {
+    const nextLang: Lang = lang === 'en' ? 'ja' : 'en';
+    setPrefs((p) => ({
+      ...p,
+      lang: nextLang,
+      langChosen: true,
+      scriptMode: scriptForLang(nextLang, p.scriptMode),
+    }));
+    navigate({ lang: nextLang }, 'replace');
+  };
+
+  const unpinWithUndo = (removed: string[], text: string) => {
+    const before = pinnedSlugs;
+    const restore = (current: string[]) => [
+      ...before.filter((s) => removed.includes(s) || current.includes(s)),
+      ...current.filter((s) => !before.includes(s)),
+    ];
+    const setPins = (update: (current: string[]) => string[]) =>
+      setPrefs((p) => ({ ...p, pinnedSlugs: update(p.pinnedSlugs) }));
+    setPins((current) => current.filter((s) => !removed.includes(s)));
+    setToast({ text, onUndo: () => setPins(restore) });
+  };
+
+  const togglePin = (slug: string) => {
+    const mix = findMix(slug);
+    if (destination === 'bookmarks' && !selectedMix && mix && pinnedSlugs.includes(slug)) {
+      unpinWithUndo([slug], d.bookmarkRemoved(mixTitle(mix, lang)));
+      return;
+    }
+    setPrefs((p) => ({
+      ...p,
+      pinnedSlugs: p.pinnedSlugs.includes(slug)
+        ? p.pinnedSlugs.filter((s) => s !== slug)
+        : [...p.pinnedSlugs, slug],
+    }));
+  };
+
+  const clearToast = useCallback(() => setToast(null), []);
+
+  const markPracticed = (slug: string) =>
+    setPrefs((p) =>
+      p.practicedSlugs.includes(slug)
+        ? p
+        : { ...p, practicedSlugs: [...p.practicedSlugs, slug] }
+    );
+
+  const changeSet = (set: string[]) =>
+    navigate({ set, i: 0, panel: undefined }, route.panel ? 'commit' : 'push');
+
+  const display = useMemo<Display>(
+    () => ({
+      lang,
+      d,
+      scriptMode: prefs.scriptMode,
+      setScriptMode: (scriptMode) => patchPrefs({ scriptMode }),
+      oshiName: prefs.oshiName,
+      setOshiName: (oshiName) => patchPrefs({ oshiName }),
+      muted: prefs.muted,
+      setMuted: (muted) => patchPrefs({ muted }),
+    }),
+    [lang, d, prefs.scriptMode, prefs.oshiName, prefs.muted, patchPrefs]
   );
 
-  const handleNavigate = (nextView: AppView) => {
-    navigate({ view: nextView, mix: undefined, panel: undefined });
+  const actions: MixActions = {
+    pinnedSlugs,
+    practicedSlugs: prefs.practicedSlugs,
+    onTogglePin: togglePin,
+    onOpenMix: openMix,
+    onQuickPractice: (mix) => startPractice([mix.slug]),
+  };
+  const filterLibrary = (patch: Partial<Route>) => {
+    navigate(patch, 'replace');
+    const searchTop = window.matchMedia('(width >= 48rem)').matches
+      ? 0
+      : (document.querySelector('header')?.offsetHeight ?? 0);
+    if (window.scrollY > searchTop) window.scrollTo(0, searchTop);
   };
 
-  const handleToggleLang = () => {
-    setPrefs((p) => {
-      const nextLang: Lang = p.lang === 'en' ? 'ja' : 'en';
-      const nextScript =
-        nextLang === 'ja' && p.scriptMode === 'romaji'
-          ? 'jp'
-          : nextLang === 'en' && p.scriptMode === 'jp'
-            ? 'paired'
-            : p.scriptMode;
-      return { ...p, lang: nextLang, langChosen: true, scriptMode: nextScript };
-    });
-    navigate({ lang: prefs.lang === 'en' ? 'ja' : 'en' }, 'replace');
+  const library = {
+    density: prefs.codexDensity,
+    onChangeDensity: (codexDensity: StoredPrefs['codexDensity']) => patchPrefs({ codexDensity }),
+    query: route.q,
+    onChangeQuery: (q: string) => filterLibrary({ q }),
+    actions,
   };
-
-  const handleTogglePin = (slug: string) => {
-    setPrefs((p) => {
-      const exists = p.pinnedSlugs.includes(slug);
-      return {
-        ...p,
-        pinnedSlugs: exists
-          ? p.pinnedSlugs.filter((s) => s !== slug)
-          : [...p.pinnedSlugs, slug],
-      };
-    });
-  };
-
-  const handleMarkPracticed = useCallback((slug: string) => {
-    setPrefs((p) => {
-      if (p.practicedSlugs.includes(slug)) return p;
-      return { ...p, practicedSlugs: [...p.practicedSlugs, slug] };
-    });
-  }, []);
+  const nav = { current: destination, bookmarkCount: pinnedSlugs.length, onNavigate: goTo };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#141418] transition-colors duration-150 dark:bg-[#0D0D11] dark:text-[#F3F2EE]">
-      {/* Compact 3-Zone Top Header: Wordmark | Codex / Practice | Utility Icons (Bookmarks, Guide, Theme, Lang) */}
-      <header className="sticky top-0 z-30 border-b border-[#E6E4DF] bg-[#FAF9F6]/95 backdrop-blur-sm dark:border-[#22222C] dark:bg-[#0D0D11]/95">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:gap-8 sm:px-6">
-          {/* Zone 1: Single text wordmark */}
-          <button
-            type="button"
-            onClick={() => handleNavigate('codex')}
-            className="text-lg font-extrabold tracking-tight text-[#141418] dark:text-[#F3F2EE] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded"
-          >
-            MIX<span className="text-rose-600 dark:text-rose-500">DEX</span>
-          </button>
+    <DisplayProvider value={display}>
+      <div className="flex min-h-dvh flex-col">
+        <a
+          href="#main"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById('main')?.focus();
+          }}
+          className="sr-only z-50 rounded-lg bg-ink px-4 py-3 font-semibold text-canvas focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        >
+          {d.skipToContent}
+        </a>
+        <AppHeader
+          {...nav}
+          theme={theme}
+          onToggleTheme={() =>
+            patchPrefs({ theme: theme === 'dark' ? 'light' : 'dark', themeChosen: true })
+          }
+          onToggleLang={toggleLang}
+          onOpenGuide={openGuide}
+        />
 
-          {/* Zone 2: Clean 2-tab navigation */}
-          <nav
-            aria-label="Primary navigation"
-            className="flex items-center gap-5 sm:gap-7 text-sm font-semibold"
-          >
-            <button
-              type="button"
-              onClick={() => handleNavigate('codex')}
-              aria-current={view === 'codex' ? 'page' : undefined}
-              className={[
-                'py-1 border-b-2 transition-colors whitespace-nowrap shrink-0',
-                view === 'codex'
-                  ? 'border-rose-600 text-[#141418] dark:border-rose-500 dark:text-white'
-                  : 'border-transparent text-[#66645E] hover:text-[#141418] dark:text-[#9A99A6] dark:hover:text-white',
-              ].join(' ')}
-            >
-              {d.navCodex}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNavigate('practice')}
-              aria-current={view === 'practice' ? 'page' : undefined}
-              className={[
-                'py-1 border-b-2 transition-colors whitespace-nowrap shrink-0',
-                view === 'practice'
-                  ? 'border-rose-600 text-[#141418] dark:border-rose-500 dark:text-white'
-                  : 'border-transparent text-[#66645E] hover:text-[#141418] dark:text-[#9A99A6] dark:hover:text-white',
-              ].join(' ')}
-            >
-              {d.navPractice}
-            </button>
-          </nav>
+        <main id="main" tabIndex={-1} className="flex-1 focus-visible:outline-none">
+          {destination === 'codex' && (
+            <CodexView
+              {...library}
+              category={route.cat}
+              onChangeCategory={(cat) => filterLibrary({ cat })}
+              onResetFilters={() => filterLibrary({ q: '', cat: 'all' })}
+              archiveOpen={archiveOpen}
+              onToggleArchive={() => setArchiveOpen((open) => !open)}
+              onPracticeBig3={() => startPractice(BIG3_SLUGS)}
+            />
+          )}
+          {destination === 'bookmarks' && (
+            <BookmarksView
+              {...library}
+              onBrowse={() => goTo('codex')}
+              onPracticeAll={() => startPractice(pinnedSlugs)}
+              onClear={() => unpinWithUndo(pinnedSlugs, d.bookmarksCleared(pinnedSlugs.length))}
+            />
+          )}
+          {destination === 'practice' && (
+            <PracticeView
+              mode={route.mode}
+              onChangeMode={(mode) => navigate({ mode })}
+              selectedSlugs={route.set?.length ? route.set : prefs.practiceSlugs}
+              onChangeSet={changeSet}
+              onApplyPicks={(set) => {
+                patchPrefs({ customSlugs: set });
+                changeSet(set);
+              }}
+              activeIndex={route.i}
+              onChangeActiveIndex={(i) => navigate({ i }, 'replace')}
+              includeExt={route.ext}
+              onChangeIncludeExt={(ext) => navigate({ ext }, 'replace')}
+              fadeLevel={prefs.fadeLevel}
+              onChangeFadeLevel={(fadeLevel) => patchPrefs({ fadeLevel })}
+              pickerOpen={route.panel === 'pick'}
+              onOpenPicker={() => navigate({ panel: 'pick' }, 'overlay')}
+              onClosePicker={closePanel}
+              pinnedSlugs={pinnedSlugs}
+              customSlugs={prefs.customSlugs}
+              onMarkPracticed={markPracticed}
+            />
+          )}
+        </main>
 
-          {/* Zone 3: Compact icon utility cluster (Bookmarks, Guide, Theme, EN/JA) */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => navigate({ panel: 'bookmarks', mix: undefined }, 'overlay')}
-              aria-label={d.navBookmarks}
-              title={d.navBookmarks}
-              className="relative flex h-9 w-9 items-center justify-center rounded-lg text-[#575550] transition-colors hover:bg-[#EFECE6] hover:text-[#141418] dark:text-[#A5A4B2] dark:hover:bg-[#1E1E28] dark:hover:text-white"
-            >
-              <Bookmark
-                className={`h-4 w-4 ${prefs.pinnedSlugs.length > 0 ? 'fill-rose-600 text-rose-600 dark:fill-rose-400 dark:text-rose-400' : ''}`}
-              />
-              {prefs.pinnedSlugs.length > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 font-mono-tabular text-[10px] font-bold text-white">
-                  {prefs.pinnedSlugs.length}
-                </span>
-              )}
-            </button>
+        <AppFooter onOpenGuide={openGuide} />
+        <TabBar {...nav} />
+        <Toast toast={toast} onDone={clearToast} />
+      </div>
 
-            <button
-              type="button"
-              onClick={() => navigate({ panel: 'guide', mix: undefined }, 'overlay')}
-              aria-label={d.navGuide}
-              title={d.navGuide}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#575550] transition-colors hover:bg-[#EFECE6] hover:text-[#141418] dark:text-[#A5A4B2] dark:hover:bg-[#1E1E28] dark:hover:text-white"
-            >
-              <HelpCircle className="h-4 w-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                setPrefs((p) => ({ ...p, theme: p.theme === 'dark' ? 'light' : 'dark' }))
-              }
-              aria-label={prefs.theme === 'dark' ? d.themeLight : d.themeDark}
-              title={prefs.theme === 'dark' ? d.themeLight : d.themeDark}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#575550] transition-colors hover:bg-[#EFECE6] hover:text-[#141418] dark:text-[#A5A4B2] dark:hover:bg-[#1E1E28] dark:hover:text-white"
-            >
-              {prefs.theme === 'dark' ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleToggleLang}
-              aria-label={prefs.lang === 'en' ? 'Switch to Japanese' : 'Switch to English'}
-              className="ml-0.5 rounded-lg border border-[#DCD9D0] bg-white px-2.5 py-1.5 text-xs font-bold text-[#141418] transition-colors hover:bg-[#F3F1EC] dark:border-[#282834] dark:bg-[#171720] dark:text-[#F3F2EE] dark:hover:bg-[#22222E] whitespace-nowrap shrink-0"
-            >
-              {d.langToggle}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main content */}
-      <main className="flex-1">
-        {view === 'codex' ? (
-          <CodexView
-            lang={prefs.lang}
-            scriptMode={prefs.scriptMode}
-            onChangeScriptMode={(scriptMode) => setPrefs((p) => ({ ...p, scriptMode }))}
-            density={prefs.codexDensity}
-            onChangeDensity={(codexDensity) => setPrefs((p) => ({ ...p, codexDensity }))}
-            oshiName={prefs.oshiName}
-            query={query}
-            onChangeQuery={(q) => navigate({ q }, 'replace')}
-            category={category}
-            onChangeCategory={(cat) => navigate({ cat }, 'replace')}
-            pinnedSlugs={prefs.pinnedSlugs}
-            practicedSlugs={prefs.practicedSlugs}
-            onTogglePin={handleTogglePin}
-            onOpenMix={handleOpenMix}
-            onQuickPractice={(mix) => handleStartPracticeSlugs([mix.slug], 'fade')}
-          />
-        ) : (
-          <PracticeView
-            lang={prefs.lang}
-            scriptMode={prefs.scriptMode}
-            onChangeScriptMode={(scriptMode) => setPrefs((p) => ({ ...p, scriptMode }))}
-            oshiName={prefs.oshiName}
-            practiceMode={practiceMode}
-            onChangePracticeMode={(mode) => navigate({ mode })}
-            selectedSlugs={prefs.practiceSlugs}
-            onChangeSelectedSlugs={(set) =>
-              navigate({ set, i: 0, panel: undefined }, route.panel ? 'commit' : 'push')
-            }
-            activeIdx={route.i}
-            onChangeActiveIdx={(i) => navigate({ i }, 'replace')}
-            includeExt={route.ext}
-            onChangeIncludeExt={(ext) => navigate({ ext }, 'replace')}
-            pickerOpen={route.panel === 'pick'}
-            onOpenPicker={() => navigate({ panel: 'pick' }, 'overlay')}
-            onClosePicker={() => closeOverlay({ panel: undefined })}
-            pinnedSlugs={prefs.pinnedSlugs}
-            onMarkPracticed={handleMarkPracticed}
-          />
-        )}
-      </main>
-
-      {/* Quiet footer */}
-      <footer className="mt-10 border-t border-[#E6E4DF] py-5 dark:border-[#1E1E28]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 text-xs text-[#7A7770] sm:px-6 dark:text-[#7E7D8C]">
-          <span>MIXDEX · {CATALOG.length} MIX &amp; Koujou</span>
-          <button
-            type="button"
-            onClick={() => navigate({ panel: 'guide', mix: undefined }, 'overlay')}
-            className="font-medium underline-offset-4 hover:text-[#141418] hover:underline dark:hover:text-[#F3F2EE]"
-          >
-            {d.navGuide}
-          </button>
-        </div>
-      </footer>
-
-      {/* MIX Detail Slide-Over Sheet */}
       {selectedMix && (
         <MixDetailSheet
           mix={selectedMix}
-          lang={prefs.lang}
-          scriptMode={prefs.scriptMode}
-          onChangeScriptMode={(scriptMode) => setPrefs((p) => ({ ...p, scriptMode }))}
-          oshiName={prefs.oshiName}
-          onChangeOshiName={(oshiName) => setPrefs((p) => ({ ...p, oshiName }))}
-          isPinned={prefs.pinnedSlugs.includes(selectedMix.slug)}
-          onTogglePin={handleTogglePin}
-          onSelectMix={handleOpenMix}
-          onStartPractice={(mix) => handleStartPracticeSlugs([mix.slug], 'fade')}
-          onClose={handleCloseMix}
+          isPinned={pinnedSlugs.includes(selectedMix.slug)}
+          onTogglePin={togglePin}
+          onSelectMix={openMix}
+          onStartPractice={(mix) => startPractice([mix.slug])}
+          onClose={() => closeOverlay({ mix: undefined })}
         />
       )}
-
-      {/* Bookmarks Drawer */}
-      {bookmarksOpen && (
-        <BookmarksDrawer
-          lang={prefs.lang}
-          pinnedSlugs={prefs.pinnedSlugs}
-          onOpenMix={handleOpenMix}
-          onRemovePin={handleTogglePin}
-          onClearPins={() => setPrefs((p) => ({ ...p, pinnedSlugs: [] }))}
-          onPracticePinned={() => handleStartPracticeSlugs(prefs.pinnedSlugs, 'fade')}
-          onClose={() => closeOverlay({ panel: undefined })}
-        />
+      {route.panel === 'guide' && (
+        <GuideDialog onStartBig3={() => startPractice(BIG3_SLUGS)} onClose={closePanel} />
       )}
-
-      {/* Optional What is a MIX? Guide */}
-      {guideOpen && (
-        <GuideDrawer
-          lang={prefs.lang}
-          onStartBig3={() =>
-            handleStartPracticeSlugs(['standard', 'japanese', 'ainu-zenkyou'], 'fade')
-          }
-          onClose={() => closeOverlay({ panel: undefined })}
-        />
-      )}
-    </div>
+    </DisplayProvider>
   );
 }

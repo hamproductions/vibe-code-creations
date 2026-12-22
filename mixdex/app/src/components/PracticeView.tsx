@@ -1,404 +1,252 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Bookmark,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  EyeOff,
-  ListChecks,
-  ListOrdered,
-  Shuffle,
-  SlidersHorizontal,
-  Zap,
-} from 'lucide-react';
-import { CATALOG } from '../data/catalog';
-import { getDict, mixTitle } from '../data/i18n';
-import type { Lang, MixItem, PracticeMode, ScriptMode } from '../types';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { EyeOff, ListOrdered, MessageCircleQuestion, RotateCcw } from 'lucide-react';
+import { BIG3, resolveMixes } from '../data/families';
+import { useDisplay } from '../display';
+import type { FadeLevel, PracticeMode } from '../types';
+import { ScriptToggle } from './controls';
+import { DrillCard, DrillResult, type QueueState } from './drill';
 import { FadeDrill } from './FadeDrill';
 import { OrderBuilder } from './OrderBuilder';
+import { PracticeSet } from './PracticeSet';
 import { QuickQuiz } from './QuickQuiz';
 import { SubsetPickerModal } from './SubsetPickerModal';
+import { Button, Segmented } from './ui';
 
 interface PracticeViewProps {
-  lang: Lang;
-  scriptMode: ScriptMode;
-  onChangeScriptMode: (mode: ScriptMode) => void;
-  oshiName: string;
-  practiceMode: PracticeMode;
-  onChangePracticeMode: (mode: PracticeMode) => void;
+  mode: PracticeMode;
+  onChangeMode: (mode: PracticeMode) => void;
   selectedSlugs: string[];
-  onChangeSelectedSlugs: (slugs: string[]) => void;
-  activeIdx: number;
-  onChangeActiveIdx: (idx: number) => void;
+  onChangeSet: (slugs: string[]) => void;
+  onApplyPicks: (slugs: string[]) => void;
+  activeIndex: number;
+  onChangeActiveIndex: (index: number) => void;
   includeExt: boolean;
   onChangeIncludeExt: (on: boolean) => void;
+  fadeLevel: FadeLevel;
+  onChangeFadeLevel: (level: FadeLevel) => void;
   pickerOpen: boolean;
   onOpenPicker: () => void;
   onClosePicker: () => void;
   pinnedSlugs: string[];
+  customSlugs: string[];
   onMarkPracticed: (slug: string) => void;
 }
 
+function shuffled<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 export function PracticeView({
-  lang,
-  scriptMode,
-  onChangeScriptMode,
-  oshiName,
-  practiceMode,
-  onChangePracticeMode,
+  mode,
+  onChangeMode,
   selectedSlugs,
-  onChangeSelectedSlugs,
-  activeIdx,
-  onChangeActiveIdx,
+  onChangeSet,
+  onApplyPicks,
+  activeIndex,
+  onChangeActiveIndex,
   includeExt,
   onChangeIncludeExt,
+  fadeLevel,
+  onChangeFadeLevel,
   pickerOpen,
   onOpenPicker,
   onClosePicker,
   pinnedSlugs,
+  customSlugs,
   onMarkPracticed,
 }: PracticeViewProps) {
-  const d = getDict(lang);
-  const [clearedInSession, setClearedInSession] = useState<Set<string>>(() => new Set());
+  const { d } = useDisplay();
+  const [learned, setLearned] = useState<Set<string>>(() => new Set());
+  const [finished, setFinished] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
-  const playableCatalog = useMemo(
-    () => CATALOG.filter((m) => m.sequence.length >= 2),
-    []
-  );
+  const mixes = useMemo(() => {
+    const resolved = resolveMixes([...new Set(selectedSlugs)]);
+    return resolved.length > 0 ? resolved : BIG3;
+  }, [selectedSlugs]);
+  const index = activeIndex < mixes.length ? activeIndex : 0;
+  const mix = mixes[index];
 
-  // Resolve selected slugs into valid MixItems (always at least 1)
-  const activeSubset = useMemo<MixItem[]>(() => {
-    const resolved = selectedSlugs
-      .map((s) => playableCatalog.find((m) => m.slug === s))
-      .filter((m): m is MixItem => !!m);
-    if (resolved.length > 0) return resolved;
-    return playableCatalog.slice(0, 3);
-  }, [playableCatalog, selectedSlugs]);
-
-  const subsetKey = activeSubset.map((m) => m.slug).join(',');
+  const setKey = mixes.map((m) => m.slug).sort().join(',');
   useEffect(() => {
-    setClearedInSession(new Set());
-  }, [subsetKey]);
+    setLearned(new Set());
+    setFinished(false);
+  }, [setKey, mode]);
 
-  const safeIdx = activeIdx < activeSubset.length ? activeIdx : 0;
-  const activeMix = activeSubset[safeIdx];
+  const drillRef = useRef<HTMLDivElement>(null);
+  const shownMix = useRef(mix.slug);
+  useEffect(() => {
+    if (shownMix.current === mix.slug) return;
+    shownMix.current = mix.slug;
+    const drill = drillRef.current;
+    if (drill && drill.getBoundingClientRect().top < 0) drill.scrollIntoView({ block: 'start' });
+  }, [mix.slug]);
+
   const hasExtension =
-    practiceMode === 'quiz'
-      ? activeSubset.some((m) => m.extension.length > 0)
-      : activeMix.extension.length > 0;
+    mode === 'quiz' ? mixes.some((m) => m.extension.length > 0) : mix.extension.length > 0;
+  const withExt = includeExt && hasExtension;
 
-  // Quick 1-click preset definitions
-  const presets = useMemo(() => {
-    const big3 = ['standard', 'japanese', 'ainu-zenkyou'];
-    const staples = playableCatalog
-      .filter((m) => m.tier <= 2 && !m.baseSlug)
-      .slice(0, 12)
-      .map((m) => m.slug);
-    const koujou = playableCatalog
-      .filter((m) => m.category === 'Koujou' && !m.baseSlug)
-      .slice(0, 8)
-      .map((m) => m.slug);
-    const kahen = playableCatalog
-      .filter((m) => m.category === 'Advanced' && !m.baseSlug)
-      .slice(0, 8)
-      .map((m) => m.slug);
+  const queue: QueueState = {
+    mixes,
+    index,
+    learned,
+    onSelect: (i) => {
+      setFinished(false);
+      onChangeActiveIndex(i);
+    },
+    onShuffle: () => onChangeSet(shuffled(mixes.map((m) => m.slug))),
+  };
 
-    const list: { id: string; label: string; slugs: string[]; icon?: 'bookmark' }[] = [
-      { id: 'big3', label: d.presetBig3, slugs: big3 },
-      { id: 'staples', label: d.presetStaples, slugs: staples },
-      { id: 'koujou', label: d.presetKoujou, slugs: koujou },
-      { id: 'kahen', label: d.presetKahen, slugs: kahen },
-    ];
-    if (pinnedSlugs.length > 0) {
-      const validPinned = pinnedSlugs.filter((s) =>
-        playableCatalog.some((m) => m.slug === s)
-      );
-      if (validPinned.length > 0) {
-        list.splice(1, 0, {
-          id: 'bookmarks',
-          label: `${d.presetBookmarks} (${validPinned.length})`,
-          slugs: validPinned,
-          icon: 'bookmark',
-        });
+  const markLearned = (slug: string): Set<string> => {
+    onMarkPracticed(slug);
+    const next = new Set(learned).add(slug);
+    setLearned(next);
+    return next;
+  };
+
+  const goToNextUnlearned = (done: Set<string>) => {
+    for (let step = 1; step <= mixes.length; step++) {
+      const i = (index + step) % mixes.length;
+      if (!done.has(mixes[i].slug)) {
+        onChangeActiveIndex(i);
+        return;
       }
     }
-    return list;
-  }, [d, pinnedSlugs, playableCatalog]);
-
-  const isPresetActive = (slugs: string[]) =>
-    slugs.length === activeSubset.length &&
-    slugs.every((s, i) => activeSubset[i]?.slug === s);
-
-  const handleShuffleSubset = () => {
-    if (activeSubset.length < 2) return;
-    const copy = activeSubset.map((m) => m.slug);
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    onChangeSelectedSlugs(copy);
+    setFinished(true);
   };
 
-  const handleNext = () => {
-    onChangeActiveIdx((safeIdx + 1) % activeSubset.length);
+  const startOver = () => {
+    setLearned(new Set());
+    setFinished(false);
+    setAttempt((n) => n + 1);
+    onChangeActiveIndex(0);
   };
 
-  const handlePrev = () => {
-    onChangeActiveIdx((safeIdx - 1 + activeSubset.length) % activeSubset.length);
+  const continueIn = (nextMode: PracticeMode) => {
+    onChangeMode(nextMode);
+    onChangeActiveIndex(0);
   };
 
-  const handleGotIt = (slug: string) => {
-    onMarkPracticed(slug);
-    setClearedInSession((prev) => {
-      const next = new Set(prev);
-      next.add(slug);
-      return next;
-    });
-    if (activeSubset.length > 1) {
-      handleNext();
-    }
-  };
+  const drillKey = `${mix.slug}:${withExt}:${attempt}`;
+  const drillHadFocus = useRef(false);
+  useEffect(() => {
+    const onFocus = (e: FocusEvent) => {
+      drillHadFocus.current = !!drillRef.current?.contains(e.target as Node);
+    };
+    document.addEventListener('focusin', onFocus);
+    return () => document.removeEventListener('focusin', onFocus);
+  }, []);
+  useEffect(() => {
+    if (!drillHadFocus.current || document.activeElement !== document.body) return;
+    drillRef.current
+      ?.querySelector<HTMLElement>('[data-drill-heading]')
+      ?.focus({ preventScroll: true });
+  }, [drillKey, finished, mode]);
+
+  const orderRemaining = mixes.some((m) => m.slug !== mix.slug && !learned.has(m.slug));
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 space-y-5">
-      {/* Row 1: Practice Set / Subset Picker Bar */}
-      <div className="rounded-2xl border border-[#E6E4DF] bg-white p-4 dark:border-[#24242E] dark:bg-[#14141B] space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2 min-w-0">
-            <ListChecks className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
-            <span className="text-xs font-bold text-[#141418] dark:text-[#F3F2EE]">
-              {d.practiceSet}
-            </span>
-            <span className="font-mono-tabular text-xs font-semibold text-rose-600 dark:text-rose-400">
-              {d.mixCount(activeSubset.length)}
-            </span>
-            {activeSubset.length === 1 && (
-              <span className="truncate text-xs text-[#66645E] dark:text-[#9A99A6]">
-                · {mixTitle(activeSubset[0], lang)}
-              </span>
-            )}
-          </div>
+    <div className="mx-auto grid w-full max-w-6xl gap-x-10 gap-y-4 px-4 pb-10 pt-4 sm:px-6 md:pt-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <h1 className="sr-only">{d.navPractice}</h1>
+      <PracticeSet
+        queue={queue}
+        showActive={mode !== 'quiz' && !finished}
+        canShuffle={mode !== 'quiz'}
+        pinnedSlugs={pinnedSlugs}
+        customSlugs={customSlugs}
+        onChangeSet={onChangeSet}
+        onOpenPicker={onOpenPicker}
+      />
 
-          <button
-            type="button"
-            onClick={onOpenPicker}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#141418] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#2B2B36] dark:bg-[#F3F2EE] dark:text-[#141418] dark:hover:bg-white whitespace-nowrap shrink-0"
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            {d.pickSubset}
-          </button>
+      <div className="min-w-0 max-w-3xl space-y-3">
+        <Segmented<PracticeMode>
+          label={d.modeLabel}
+          value={mode}
+          onChange={onChangeMode}
+          stretch
+          options={[
+            { value: 'fade', label: d.modeFade, icon: EyeOff },
+            { value: 'order', label: d.modeOrder, icon: ListOrdered },
+            { value: 'quiz', label: d.modeQuiz, icon: MessageCircleQuestion },
+          ]}
+        />
+        <div className="flex flex-wrap items-center justify-between gap-x-2">
+          <ScriptToggle />
+          {hasExtension && (
+            <label className="ctl inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-ink-2">
+              <input
+                type="checkbox"
+                checked={includeExt}
+                onChange={(e) => onChangeIncludeExt(e.target.checked)}
+                className="size-4 accent-accent-fill"
+              />
+              {d.includeExt}
+            </label>
+          )}
         </div>
 
-        {/* 1-click preset packs */}
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
-          {presets.map((p) => {
-            const active = isPresetActive(p.slugs);
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => onChangeSelectedSlugs(p.slugs)}
-                aria-pressed={active}
-                className={[
-                  'inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0',
-                  active
-                    ? 'bg-rose-600 text-white dark:bg-rose-500'
-                    : 'bg-[#F2F0EB] text-[#4A4842] hover:bg-[#E7E4DC] dark:bg-[#1C1C26] dark:text-[#BDBCC8] dark:hover:bg-[#252532]',
-                ].join(' ')}
-              >
-                {p.icon === 'bookmark' && <Bookmark className="h-3 w-3" />}
-                {p.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+        <div ref={drillRef} className="scroll-mt-2 md:scroll-mt-16">
+          {mode === 'fade' &&
+            (finished ? (
+              <DrillCard progress={{ value: learned.size, total: mixes.length }} header={null}>
+                <DrillResult title={d.setLearned} detail={d.learnedCount(learned.size, mixes.length)}>
+                  <Button icon={RotateCcw} onClick={startOver}>
+                    {d.startOver}
+                  </Button>
+                  <Button variant="primary" autoFocus onClick={() => continueIn('order')}>
+                    {d.tryMode(d.modeOrder)}
+                  </Button>
+                </DrillResult>
+              </DrillCard>
+            ) : (
+              <FadeDrill
+                key={drillKey}
+                mix={mix}
+                queue={queue}
+                includeExt={withExt}
+                fadeLevel={fadeLevel}
+                onChangeFadeLevel={onChangeFadeLevel}
+                onGotIt={() => goToNextUnlearned(markLearned(mix.slug))}
+              />
+            ))}
 
-      {/* Row 2: 3 Practice Mode Tabs + Script Mode */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div
-          className="inline-flex items-center rounded-xl bg-[#EFECE6] p-1 dark:bg-[#171720]"
-          role="tablist"
-          aria-label="Practice mode"
-        >
-          {(
-            [
-              ['fade', d.modeFade, EyeOff],
-              ['order', d.modeOrder, ListOrdered],
-              ['quiz', d.modeQuiz, Zap],
-            ] as const
-          ).map(([mode, label, Icon]) => {
-            const active = practiceMode === mode;
-            return (
-              <button
-                key={mode}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onChangePracticeMode(mode)}
-                className={[
-                  'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap',
-                  active
-                    ? 'bg-white text-[#141418] shadow-xs dark:bg-[#262634] dark:text-white'
-                    : 'text-[#5D5B55] hover:text-[#141418] dark:text-[#A1A0AE] dark:hover:text-white',
-                ].join(' ')}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
-        {hasExtension && (
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#575550] dark:text-[#A5A4B2]">
-            <input
-              type="checkbox"
-              checked={includeExt}
-              onChange={(e) => onChangeIncludeExt(e.target.checked)}
-              className="h-3.5 w-3.5 accent-rose-600 rounded"
+          {mode === 'order' && (
+            <OrderBuilder
+              key={drillKey}
+              mix={mix}
+              queue={queue}
+              includeExt={withExt}
+              onComplete={markLearned}
+              onRestart={() => setAttempt((n) => n + 1)}
+              next={
+                orderRemaining
+                  ? { label: d.nextMix, onClick: () => goToNextUnlearned(learned) }
+                  : { label: d.tryMode(d.modeQuiz), onClick: () => continueIn('quiz') }
+              }
             />
-            {d.includeExt}
-          </label>
-        )}
-        <div
-          className="inline-flex items-center rounded-lg bg-[#EFECE6] p-1 dark:bg-[#181820]"
-          role="group"
-          aria-label="Chant reading script"
-        >
-          {(
-            [
-              ['paired', d.scriptPaired],
-              ['romaji', d.scriptRomaji],
-              ['jp', d.scriptJp],
-            ] as [ScriptMode, string][]
-          ).map(([mode, label]) => (
-            <button
-              key={mode}
-              type="button"
-              onClick={() => onChangeScriptMode(mode)}
-              aria-pressed={scriptMode === mode}
-              className={[
-                'rounded-md px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap',
-                scriptMode === mode
-                  ? 'bg-white text-[#141418] shadow-xs dark:bg-[#262632] dark:text-white'
-                  : 'text-[#66645E] hover:text-[#141418] dark:text-[#9A99A6] dark:hover:text-white',
-              ].join(' ')}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+          )}
+
+          {mode === 'quiz' && (
+            <QuickQuiz
+              key={`${setKey}:${withExt}`}
+              subset={mixes}
+              includeExt={withExt}
+              onComplete={onMarkPracticed}
+            />
+          )}
         </div>
       </div>
 
-      {/* Subset Queue Stepper (for Fade & Order when practicing 2+ MIXes) */}
-      {practiceMode !== 'quiz' && activeSubset.length > 1 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E4DF] bg-white px-3 py-2 dark:border-[#24242E] dark:bg-[#14141B]">
-          <div className="no-scrollbar flex flex-1 items-center gap-1.5 overflow-x-auto">
-            {activeSubset.map((m, idx) => {
-              const active = idx === safeIdx;
-              const cleared = clearedInSession.has(m.slug);
-              return (
-                <button
-                  key={m.slug}
-                  type="button"
-                  onClick={() => onChangeActiveIdx(idx)}
-                  className={[
-                    'inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0',
-                    active
-                      ? 'bg-[#141418] text-white dark:bg-[#F3F2EE] dark:text-[#141418]'
-                      : cleared
-                        ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/35 dark:text-emerald-300'
-                        : 'text-[#5D5B55] hover:bg-[#F2F0EB] dark:text-[#A1A0AE] dark:hover:bg-[#1E1E28]',
-                  ].join(' ')}
-                >
-                  {cleared && <Check className="h-3 w-3" />}
-                  <span>{mixTitle(m, lang)}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-1 shrink-0 pl-2 border-l border-[#ECEAE3] dark:border-[#22222C]">
-            <button
-              type="button"
-              onClick={handlePrev}
-              aria-label={d.prevMix}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-[#575550] hover:bg-[#EFECE6] dark:text-[#A5A4B2] dark:hover:bg-[#22222C]"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <span className="px-1 font-mono-tabular text-xs text-[#66645E] dark:text-[#9A99A6]">
-              {safeIdx + 1}/{activeSubset.length}
-            </span>
-            <button
-              type="button"
-              onClick={handleNext}
-              aria-label={d.nextMix}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-[#575550] hover:bg-[#EFECE6] dark:text-[#A5A4B2] dark:hover:bg-[#22222C]"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={handleShuffleSubset}
-              aria-label={d.shuffleSet}
-              title={d.shuffleSet}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-[#575550] hover:bg-[#EFECE6] dark:text-[#A5A4B2] dark:hover:bg-[#22222C]"
-            >
-              <Shuffle className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Active Drill Stage */}
-      {practiceMode === 'fade' && (
-        <FadeDrill
-          mix={activeMix}
-          lang={lang}
-          scriptMode={scriptMode}
-          oshiName={oshiName}
-          includeExt={includeExt && activeMix.extension.length > 0}
-          hasNextInSet={activeSubset.length > 1}
-          isClearedInSession={clearedInSession.has(activeMix.slug)}
-          onGotIt={handleGotIt}
-        />
-      )}
-
-      {practiceMode === 'order' && (
-        <OrderBuilder
-          mix={activeMix}
-          lang={lang}
-          scriptMode={scriptMode}
-          oshiName={oshiName}
-          includeExt={includeExt && activeMix.extension.length > 0}
-          hasNextInSet={activeSubset.length > 1}
-          onComplete={onMarkPracticed}
-          onNextMix={handleNext}
-        />
-      )}
-
-      {practiceMode === 'quiz' && (
-        <QuickQuiz
-          subset={activeSubset}
-          lang={lang}
-          scriptMode={scriptMode}
-          oshiName={oshiName}
-          includeExt={includeExt}
-          onComplete={onMarkPracticed}
-        />
-      )}
-
-      {/* Custom Subset Picker Modal */}
       {pickerOpen && (
         <SubsetPickerModal
-          lang={lang}
-          initialSlugs={activeSubset.map((m) => m.slug)}
+          initialSlugs={mixes.map((m) => m.slug)}
           pinnedSlugs={pinnedSlugs}
-          onApply={onChangeSelectedSlugs}
+          onApply={onApplyPicks}
           onClose={onClosePicker}
         />
       )}

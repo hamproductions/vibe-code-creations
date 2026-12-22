@@ -1,6 +1,6 @@
 import type { AppView, CategoryFilter, Lang, PracticeMode } from '../types';
 
-export type Panel = 'bookmarks' | 'guide' | 'pick';
+export type Panel = 'guide' | 'pick';
 
 export interface Route {
   view: AppView;
@@ -17,7 +17,8 @@ export interface Route {
 
 export type NavigateHow = 'push' | 'replace' | 'overlay' | 'commit';
 
-const PANELS: Panel[] = ['bookmarks', 'guide', 'pick'];
+const PANELS: Panel[] = ['guide', 'pick'];
+const LEGACY_BOOKMARKS_PANEL = 'bookmarks';
 const MODES: PracticeMode[] = ['fade', 'order', 'quiz'];
 const CATEGORIES: CategoryFilter[] = [
   'all',
@@ -36,7 +37,7 @@ export function parseRoute(hash: string): Route {
   const [seg1, seg2] = decodeURIComponent(pathPart || '').split('/');
 
   const langParam = params.get('lang');
-  const panelParam = params.get('panel') as Panel | null;
+  const panelParam = params.get('panel');
   const modeParam = params.get('mode') as PracticeMode | null;
   const setParam = params.get('set');
   const catParam = params.get('cat') as CategoryFilter | null;
@@ -44,7 +45,7 @@ export function parseRoute(hash: string): Route {
   const route: Route = {
     view: seg1 === 'practice' ? 'practice' : 'codex',
     mix: params.get('mix') || undefined,
-    panel: panelParam && PANELS.includes(panelParam) ? panelParam : undefined,
+    panel: PANELS.find((p) => p === panelParam),
     lang: langParam === 'ja' || langParam === 'en' ? langParam : undefined,
     q: params.get('q') || '',
     cat: catParam && CATEGORIES.includes(catParam) ? catParam : 'all',
@@ -56,6 +57,10 @@ export function parseRoute(hash: string): Route {
 
   if (seg1 === 'mix' && seg2) route.mix = seg2;
   if (seg1 === 'practice' && seg2) route.set = [seg2];
+  if (panelParam === LEGACY_BOOKMARKS_PANEL) {
+    route.view = 'codex';
+    route.cat = 'saved';
+  }
   return route;
 }
 

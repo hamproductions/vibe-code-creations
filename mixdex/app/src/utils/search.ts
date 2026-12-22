@@ -99,58 +99,42 @@ function matchesItem(mix: MixItem, qNorm: string, qCompact: string, qRomaji: str
   return { matched: false };
 }
 
+interface PreparedQuery {
+  norm: string;
+  compact: string;
+  romaji: string;
+}
+
+function prepareQuery(query: string): PreparedQuery {
+  return {
+    norm: normalizeQuery(query),
+    compact: compactKey(query),
+    romaji: /[ぁ-ゟァ-ヶ]/.test(query) ? compactKey(toRomaji(query)) : '',
+  };
+}
+
 export function filterFamilyGroups(
   groups: MixFamilyGroup[],
   query: string,
-  category: CategoryFilter,
-  savedSlugs: string[] = []
+  category: CategoryFilter
 ): SearchHit[] {
-  const qNorm = normalizeQuery(query);
-  const qCompact = compactKey(query);
-  const qRomaji = /[ぁ-ゟァ-ヶ]/.test(query) ? compactKey(toRomaji(query)) : '';
-  const savedSet = new Set(savedSlugs);
-
+  const q = prepareQuery(query);
   const results: SearchHit[] = [];
 
   for (const group of groups) {
-    const catMatches =
-      category === 'all' ||
-      (category === 'saved'
-        ? group.variants.some((v) => savedSet.has(v.slug))
-        : group.variants.some((v) => v.category === category));
-    if (!catMatches) continue;
+    const candidates =
+      category === 'all' ? group.variants : group.variants.filter((v) => v.category === category);
+    if (candidates.length === 0) continue;
 
-    const preferredPrimary =
-      category === 'saved'
-        ? group.variants.find((v) => savedSet.has(v.slug)) || group.primary
-        : group.primary;
-
-    if (!qNorm) {
-      results.push({ group, matchedMix: preferredPrimary });
+    if (!q.norm) {
+      results.push({ group, matchedMix: candidates[0] });
       continue;
     }
 
-    const primaryRes = matchesItem(preferredPrimary, qNorm, qCompact, qRomaji);
-    if (primaryRes.matched) {
-      results.push({
-        group,
-        matchedMix: preferredPrimary,
-        matchedSnippet: primaryRes.snippet,
-      });
-      continue;
-    }
-
-    for (const v of group.variants) {
-      if (v.id === preferredPrimary.id) continue;
-      if (category === 'saved' && !savedSet.has(v.slug)) continue;
-      if (category !== 'all' && category !== 'saved' && v.category !== category) continue;
-      const vRes = matchesItem(v, qNorm, qCompact, qRomaji);
-      if (vRes.matched) {
-        results.push({
-          group,
-          matchedMix: v,
-          matchedSnippet: vRes.snippet,
-        });
+    for (const mix of candidates) {
+      const res = matchesItem(mix, q.norm, q.compact, q.romaji);
+      if (res.matched) {
+        results.push({ group, matchedMix: mix, matchedSnippet: res.snippet });
         break;
       }
     }
@@ -159,22 +143,30 @@ export function filterFamilyGroups(
   return results;
 }
 
+export function searchMixes(
+  items: MixItem[],
+  query: string
+): { mix: MixItem; snippet?: { jp: string; ro: string } }[] {
+  const q = prepareQuery(query);
+  if (!q.norm) return items.map((mix) => ({ mix }));
+  return items.flatMap((mix) => {
+    const res = matchesItem(mix, q.norm, q.compact, q.romaji);
+    return res.matched ? [{ mix, snippet: res.snippet }] : [];
+  });
+}
+
 export function filterMixItems(
   items: MixItem[],
   query: string,
   category: CategoryFilter,
   savedSlugs: string[] = []
 ): MixItem[] {
-  const qNorm = normalizeQuery(query);
-  const qCompact = compactKey(query);
-  const qRomaji = /[ぁ-ゟァ-ヶ]/.test(query) ? compactKey(toRomaji(query)) : '';
-  const savedSet = new Set(savedSlugs);
-
-  return items.filter((mix) => {
-    if (category === 'saved' && !savedSet.has(mix.slug)) return false;
-    if (category !== 'all' && category !== 'saved' && mix.category !== category) return false;
-    if (!qNorm) return true;
-    return matchesItem(mix, qNorm, qCompact, qRomaji).matched;
-  });
+  const inCategory = items.filter((mix) =>
+    category === 'all'
+      ? true
+      : category === 'saved'
+        ? savedSlugs.includes(mix.slug)
+        : mix.category === category
+  );
+  return searchMixes(inCategory, query).map(({ mix }) => mix);
 }
-

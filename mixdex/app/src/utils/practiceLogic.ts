@@ -67,6 +67,27 @@ export function buildGapIndices(tokens: string[], seed = 1): Set<number> {
   return new Set(copy.slice(0, targetCount));
 }
 
+export function collapseRepeats(tokens: string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < tokens.length; ) {
+    let run = 1;
+    while (tokens[i + run] === tokens[i]) run++;
+    if (run >= 3) out.push(`${tokens[i]}×${run}`);
+    else out.push(...tokens.slice(i, i + run));
+    i += run;
+  }
+  return out;
+}
+
+export function previewLines(mix: MixItem, oshiName: string): { jp: string; ro: string } {
+  const take = mix.tokenization === 'phrases' ? 2 : 5;
+  const line = (tokens: string[], separator: string) => {
+    const collapsed = collapseRepeats(tokens).map((t) => applyOshiName(t, oshiName));
+    return collapsed.slice(0, take).join(separator) + (collapsed.length > take ? '…' : '');
+  };
+  return { jp: line(mix.sequence, '　'), ro: line(mix.reading, ', ') };
+}
+
 export interface OrderChoice {
   tokenIndex: number;
   jp: string;
@@ -75,8 +96,8 @@ export interface OrderChoice {
 
 /**
  * Build a sliding shuffled window of upcoming chant tokens for Order Builder.
- * Always contains the exact next required token plus up to `windowSize - 1` upcoming tokens
- * (so even long 25-token MIXes stay fast, clean, and keyboard 1-6 friendly).
+ * Always contains the exact next required token plus up to `windowSize - 1` distinct upcoming
+ * tokens (so even long 25-token MIXes stay fast, clean, and keyboard 1-6 friendly).
  */
 export function buildOrderWindow(
   tokensJp: string[],
@@ -87,9 +108,11 @@ export function buildOrderWindow(
 ): OrderChoice[] {
   if (completedCount >= tokensJp.length) return [];
 
-  const end = Math.min(tokensJp.length, completedCount + windowSize);
   const choices: OrderChoice[] = [];
-  for (let i = completedCount; i < end; i++) {
+  const seen = new Set<string>();
+  for (let i = completedCount; i < tokensJp.length && choices.length < windowSize; i++) {
+    if (seen.has(tokensJp[i])) continue;
+    seen.add(tokensJp[i]);
     choices.push({
       tokenIndex: i,
       jp: tokensJp[i],
@@ -110,24 +133,38 @@ export interface PhraseChunk {
   ro: string;
 }
 
+const LONG_ROW = 6;
+const LONG_ROW_PART = 4;
+
+function splitEvery<T>(items: T[], size: number): T[][] {
+  const parts: T[][] = [];
+  for (let i = 0; i < items.length; i += size) parts.push(items.slice(i, i + size));
+  return parts;
+}
+
 export function extractPhraseChunks(mix: MixItem, includeExt = false): PhraseChunk[] {
   const parts: [string[], string[], number[]][] = [[mix.sequence, mix.reading, mix.layout]];
   if (includeExt && mix.extension.length > 0) {
     parts.push([mix.extension, mix.extReading, mix.extLayout]);
   }
-  const chunks: PhraseChunk[] = [];
-  let rowIdx = 0;
-  for (const [tokens, readings, layout] of parts) {
-    for (const stanza of rowsOf(tokens.length, layout)) {
-      for (const row of stanza) {
-        const jp = row.map((i) => tokens[i]).join('・');
-        const ro = row.map((i) => readings[i] || tokens[i]).join(' · ');
-        chunks.push({ id: `${mix.slug}:r${rowIdx}`, jp, ro });
-        rowIdx++;
-      }
-    }
-  }
-  return chunks;
+  const rows = parts.flatMap(([tokens, readings, layout]) =>
+    rowsOf(tokens.length, layout)
+      .flat()
+      .map((row) => {
+        const jp = collapseRepeats(row.map((i) => tokens[i]));
+        const ro = collapseRepeats(row.map((i) => readings[i] || tokens[i]));
+        return jp.map((word, i) => ({ jp: word, ro: ro[i] ?? word }));
+      })
+  );
+  const size = rows.length === 1 && rows[0].length <= LONG_ROW ? 1 : LONG_ROW_PART;
+  const phrases = rows.flatMap((row) =>
+    size === 1 || row.length > LONG_ROW ? splitEvery(row, size) : [row]
+  );
+  return phrases.map((phrase, i) => ({
+    id: `${mix.slug}:r${i}`,
+    jp: phrase.map((w) => w.jp).join('・'),
+    ro: phrase.map((w) => w.ro).join(' · '),
+  }));
 }
 
 export type QuizQuestionKind = 'next-phrase' | 'which-mix' | 'mix-opener';
@@ -149,6 +186,8 @@ export interface QuizQuestion {
   answer: QuizOption;
   options: QuizOption[];
 }
+
+const compactRo = (ro: string) => ro.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
 function shuffleWithRng<T>(arr: T[], rng: () => number): T[] {
   const copy = [...arr];
@@ -202,21 +241,27 @@ export function buildQuizQuestions(
             rng
           ).slice(0, perMixLimit);
 
+    const promptOf = (i: number) =>
+      i === 0 ? mix.initiatorJp || mix.jp || mix.name : chunks[i - 1].jp;
+
     for (const i of stepIndices) {
       const answerChunk = chunks[i];
+      const promptJp = promptOf(i);
+      const promptRo = i === 0 ? mix.initiator || mix.name : chunks[i - 1].ro;
+      const followers = chunks.filter((_, j) => promptOf(j) === promptJp);
+      const seenJp = new Set([promptJp, ...followers.map((c) => c.jp)]);
+      const seenRo = new Set([promptRo, ...followers.map((c) => c.ro)].map(compactRo));
       const distractors: QuizOption[] = [];
-      const seen = new Set<string>([answerChunk.jp]);
       for (const cand of shuffleWithRng(localPool, rng)) {
-        if (seen.has(cand.jp)) continue;
-        seen.add(cand.jp);
+        if (seenJp.has(cand.jp) || seenRo.has(compactRo(cand.ro))) continue;
+        seenJp.add(cand.jp);
+        seenRo.add(compactRo(cand.ro));
         distractors.push({ id: cand.id, jp: cand.jp, ro: cand.ro });
         if (distractors.length === 3) break;
       }
       if (distractors.length < 3) continue;
 
       const answer: QuizOption = { id: answerChunk.id, jp: answerChunk.jp, ro: answerChunk.ro };
-      const promptJp = i === 0 ? mix.initiatorJp || mix.jp || mix.name : chunks[i - 1].jp;
-      const promptRo = i === 0 ? mix.initiator || mix.name : chunks[i - 1].ro;
 
       allQuestions.push({
         id: `${mix.slug}:next:${i}`,
@@ -249,6 +294,7 @@ export function buildQuizQuestions(
       const seenNames = new Set<string>([mix.name]);
       for (const cand of shuffleWithRng(namePool, rng)) {
         if (seenNames.has(cand.name)) continue;
+        if (extractPhraseChunks(cand)[0]?.jp === opener.jp) continue;
         seenNames.add(cand.name);
         nameDistractors.push({
           id: cand.slug,
@@ -349,7 +395,7 @@ export function formatChantPlainText(
   lines.push(renderStanzas(mix.sequence, mix.reading, mix.layout));
   if (includeExt && mix.extension.length > 0) {
     lines.push('');
-    lines.push('[+ Extension]');
+    lines.push('【延長】');
     lines.push(renderStanzas(mix.extension, mix.extReading, mix.extLayout));
   }
 

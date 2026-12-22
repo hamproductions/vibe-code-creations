@@ -87,7 +87,7 @@ export const SEED_TEXT: string = String.raw`
 光のごとく駆け巡る
 好きじゃねぇ 愛してる
 
-# Ginga Koujou — Cancel Italian / 銀河口上キャンセルイタリア | Advanced | 0 |  | phrases | id=ginga-italian
+# Ginga Koujou (Cancel Italian) / 銀河口上キャンセルイタリア | Advanced | 0 |  | phrases | id=ginga-italian
 > The final 愛してる is swapped for the Italian MIX start call (アンディアモ), the usual way Ginga is cancelled into another MIX.
 銀河に轟く歌声と
 地球に花咲くその笑顔
