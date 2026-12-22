@@ -57,7 +57,8 @@ function figure(answers) {
   const filters = Object.entries(FAMILIES).map(([key, fam]) =>
     `<button type="button" class="chip ${key}" data-family="${key}" aria-pressed="${view.family === key}">${fam[lang][0]}</button>`).join('');
   const scrub = answers ? `<div class="scrub"><label for="step">${u.scrub}</label><input type="range" id="step" min="0" max="${QUESTIONS.length}" value="${view.step ?? QUESTIONS.length}"><p id="step-text" class="note">${stepText(answers)}</p></div>` : '';
-  return `<figure class="map"><div id="map-svg">${svg}</div><figcaption>${u.caption}</figcaption>
+  const key = TYPES.map((t, i) => `<li class="${t.f}"${mine === i ? ' data-mine' : ''}><span class="dot">${i + 1}</span>${t[lang][0]}</li>`).join('');
+  return `<figure class="map"><div id="map-svg">${svg}</div><ol class="key narrow" aria-hidden="true">${key}</ol><figcaption>${u.caption}</figcaption>
     <div class="panel" id="panel" aria-live="polite">${panel(answers)}</div>${scrub}
     <div class="chips" role="group" aria-label="${u.filter}">${filters}</div></figure>`;
 }
