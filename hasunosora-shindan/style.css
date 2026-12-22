@@ -63,10 +63,6 @@ main.wrap { padding: 32px 20px 48px; }
 .map svg { display: block; width: 100%; height: auto; font-weight: 800; }
 .map figcaption { color: var(--dim); font-size: 13px; text-align: center; margin-top: 6px; }
 .map .wide { display: none; }
-.map .key { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin: 10px 0; padding: 0; list-style: none; font-size: 12px; font-weight: 700; line-height: 1.35; }
-.key li { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 2px; border-radius: 13px; }
-.key .dot { width: 22px; height: 22px; font-size: 12px; }
-.key [data-mine] { outline: 2px solid var(--ink); }
 @container (min-width: 620px) {
   .map .wide { display: inline; }
   .map .narrow { display: none; }
@@ -91,7 +87,7 @@ main.wrap { padding: 32px 20px 48px; }
 @media (hover: none) {
   .options .btn:hover { background: none; }
 }
-.dot { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--c); color: #000; font-weight: 800; font-size: 14px; }
+.dot { flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--c); }
 .person { --c: var(--person); }
 .succession { --c: var(--succession); }
 .enjoy { --c: var(--enjoy); }
@@ -117,7 +113,7 @@ summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; margin-left: auto; font-size: 22px; padding: 0 6px; }
 details[open] summary::after { content: "−"; }
 summary:hover { background: #17171b; }
-details div { padding: 0 0 14px 42px; }
+details div { padding: 0 0 14px 28px; }
 details div p + p { color: var(--dim); font-size: 14px; margin-top: 6px; }
 .tag { border: 1px solid var(--ink); border-radius: 4px; padding: 0 6px; font-size: 12px; flex: none; }
 footer { border-top: 2px solid var(--ink); padding: 24px 0 40px; font-size: 14px; }

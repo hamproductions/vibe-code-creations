@@ -7,6 +7,27 @@ function axisBox(x, y, text, size) {
   return `<rect x="${left}" y="${y - size * .8}" width="${width}" height="${size * 1.6}" rx="12" fill="#000" stroke="#fff" stroke-width="4"/><text x="${left + width / 2}" y="${y}" dy=".36em" font-size="${size}">${text}</text>`;
 }
 
+const splits = words => words.length < 2 ? [[words.join('')]] : words.flatMap((_, i) =>
+  i + 1 === words.length ? [[words.join('').trim()]] : splits(words.slice(i + 1)).map(rest => [words.slice(0, i + 1).join('').trim(), ...rest]));
+
+function fits(lines, size, rx, ry) {
+  return lines.every((line, n) => {
+    const edge = (Math.abs(n - (lines.length - 1) / 2) + .4) * size * 1.15;
+    return edge < ry && textWidth(line, size) / 2 < rx * Math.sqrt(1 - (edge / ry) ** 2) * .97;
+  });
+}
+
+function narrowLabel(lines, lang, [cx, cy, rx, ry]) {
+  const layouts = lang === 'ja' ? [lines] : splits(lines.join(' ').split(/(?<=[ -])/)).filter(l => l.length < 4);
+  let size = lang === 'ja' ? 34 : 32;
+  let best;
+  while (!(best = layouts.find(l => fits(l, size, rx, ry))) && size > 20) size--;
+  return labelLines(best || lines, cx, cy, size, 1.15);
+}
+
+const labelLines = (lines, cx, cy, size, leading) => lines.map((line, n) =>
+  `<text x="${cx}" y="${cy + (n - (lines.length - 1) / 2) * size * leading}" dy=".36em" font-size="${size}">${line}</text>`).join('');
+
 const rawPoint = r => [PLOT.x + r.x * PLOT.rx, PLOT.y - r.y * PLOT.ry];
 
 function finalPoint(r) {
@@ -29,14 +50,14 @@ const isDimmed = (i, { picked, family }) =>
 
 function mapSvg({ lang, answers, mine, interactive, picked, family, step, fixed }) {
   const u = UI[lang];
-  const shown = kind => fixed ? (kind === fixed ? '' : ' display="none"') : ` class="${kind}"`;
+  const only = (kind, content) => !fixed ? `<g class="${kind}">${content}</g>` : kind === fixed ? content : '';
   const defs = Object.entries(FAMILIES).map(([k, { color }]) => `<radialGradient id="g-${k}"><stop offset="0" stop-color="${color}" stop-opacity=".2"/><stop offset=".65" stop-color="${color}" stop-opacity=".32"/><stop offset="1" stop-color="${color}" stop-opacity=".75"/></radialGradient>`).join('');
   const size = lang === 'ja' ? 26 : 21;
   const circles = TYPES.map((t, i) => {
     const [cx, cy, rx, ry] = t.c;
     const strong = mine === i || picked === i;
     const control = interactive
-      ? ` role="button" tabindex="${(picked ?? mine ?? 0) === i ? 0 : -1}" aria-pressed="${picked === i}" aria-label="${esc(`${i + 1}. ${t[lang][0]}${mine === i ? ` (${u.mine})` : ''}`)}"`
+      ? ` role="button" tabindex="${(picked ?? mine ?? 0) === i ? 0 : -1}" aria-pressed="${picked === i}" aria-label="${esc(`${t[lang][0]}${mine === i ? ` (${u.mine})` : ''}`)}"`
       : '';
     return `<g class="type" data-node="${i}"${control}${isDimmed(i, { picked, family }) ? ' opacity=".28"' : ''}>
       <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#g-${t.f})" stroke="${strong ? '#fff' : FAMILIES[t.f].color}" stroke-width="${strong ? 9 : 3}"/></g>`;
@@ -44,8 +65,7 @@ function mapSvg({ lang, answers, mine, interactive, picked, family, step, fixed 
   const labels = TYPES.map((t, i) => {
     const lines = t[lang][1];
     const [cx, cy] = t.c;
-    const name = lines.map((line, n) => `<text x="${cx}" y="${cy + (n - (lines.length - 1) / 2) * size * 1.25}" dy=".36em" font-size="${size}">${line}</text>`).join('');
-    return `<g data-label="${i}"${isDimmed(i, { picked, family }) ? ' opacity=".45"' : ''}><g${shown('wide')}>${name}</g><text${shown('narrow')} x="${cx}" y="${cy}" dy=".36em" font-size="46">${i + 1}</text></g>`;
+    return `<g data-label="${i}"${isDimmed(i, { picked, family }) ? ' opacity=".45"' : ''}>${only('wide', labelLines(lines, cx, cy, size, 1.25))}${only('narrow', narrowLabel(lines, lang, t.c))}</g>`;
   }).join('');
   const axes = (names, s) => axisBox(PLOT.x, 36, names[0], s) + axisBox(PLOT.x, 866, names[1], s) + axisBox(0, PLOT.y, names[2], s) + axisBox(1199, PLOT.y, names[3], s);
   let you = '';
@@ -67,7 +87,7 @@ function mapSvg({ lang, answers, mine, interactive, picked, family, step, fixed 
       <path d="M362 290C300 370 225 470 210 575S215 735 252 772M925 425C962 505 965 580 940 642" stroke="#fff" stroke-width="3" stroke-dasharray="12 10" fill="none"/>
       ${you}
       <g paint-order="stroke" stroke="#000" stroke-width="5" stroke-linejoin="round">${labels}</g>
-      <g${shown('wide')}>${axes(u.axes, 30)}</g><g${shown('narrow')}>${axes(u.short, lang === 'ja' ? 40 : 38)}</g>
+      ${only('wide', axes(u.axes, 30))}${only('narrow', axes(u.short, lang === 'ja' ? 40 : 38))}
     </g>
   </svg>`;
 }

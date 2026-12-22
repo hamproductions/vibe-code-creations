@@ -45,7 +45,7 @@ function panel(answers) {
   if (view.picked == null) return `<p class="note">${view.family ? FAMILIES[view.family][lang][1] : u.mapHint}</p>`;
   const t = TYPES[view.picked];
   const rank = isResult(answers) ? `<p class="note">${u.rank(score(answers).order.indexOf(view.picked) + 1)}</p>` : '';
-  return `<div class="${t.f}"><h3 class="family"><span class="dot">${view.picked + 1}</span>${t[lang][0]}</h3><p>${t[lang][2]}</p>${rank}</div>`;
+  return `<div class="${t.f}"><h3 class="family"><span class="dot"></span>${t[lang][0]}</h3><p>${t[lang][2]}</p>${rank}</div>`;
 }
 
 function figure(answers) {
@@ -57,8 +57,7 @@ function figure(answers) {
   const filters = Object.entries(FAMILIES).map(([key, fam]) =>
     `<button type="button" class="chip ${key}" data-family="${key}" aria-pressed="${view.family === key}">${fam[lang][0]}</button>`).join('');
   const scrub = answers ? `<div class="scrub"><label for="step">${u.scrub}</label><input type="range" id="step" min="0" max="${QUESTIONS.length}" value="${view.step ?? QUESTIONS.length}"><p id="step-text" class="note">${stepText(answers)}</p></div>` : '';
-  const key = TYPES.map((t, i) => `<li class="${t.f}"${mine === i ? ' data-mine' : ''}><span class="dot">${i + 1}</span>${t[lang][0]}</li>`).join('');
-  return `<figure class="map"><div id="map-svg">${svg}</div><ol class="key narrow" aria-hidden="true">${key}</ol><figcaption>${u.caption}</figcaption>
+  return `<figure class="map"><div id="map-svg">${svg}</div><figcaption>${u.caption}</figcaption>
     <div class="panel" id="panel" aria-live="polite">${panel(answers)}</div>${scrub}
     <div class="chips" role="group" aria-label="${u.filter}">${filters}</div></figure>`;
 }
@@ -90,7 +89,7 @@ function browse(mine) {
   const groups = Object.entries(FAMILIES).map(([key, fam]) => {
     const items = TYPES.map((t, i) => [t, i]).filter(([t]) => t.f === key).map(([t, i]) => `
       <details data-type="${t.id}"${openTypes.has(t.id) ? ' open' : ''}>
-        <summary><span class="dot">${i + 1}</span>${t[lang][0]}${mine === i ? `<span class="tag">${u.mine}</span>` : ''}</summary>
+        <summary><span class="dot"></span>${t[lang][0]}${mine === i ? `<span class="tag">${u.mine}</span>` : ''}</summary>
         <div><p>${t[lang][2]}</p><p>${t[lang][3]}</p></div>
       </details>`).join('');
     return `<section class="group ${key}"><h3 class="family">${fam[lang][0]}</h3><p>${fam[lang][1]}</p>${items}</section>`;
