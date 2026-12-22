@@ -1,4 +1,12 @@
-import type { CodexDensity, FadeLevel, Lang, ScriptMode, ThemeMode } from '../types';
+import type {
+  CodexDensity,
+  FadeLevel,
+  Lang,
+  LearnStatus,
+  Progress,
+  ScriptMode,
+  ThemeMode,
+} from '../types';
 
 export interface StoredPrefs {
   lang: Lang;
@@ -8,12 +16,16 @@ export interface StoredPrefs {
   themeChosen: boolean;
   codexDensity: CodexDensity;
   oshiName: string;
-  pinnedSlugs: string[];
+  progress: Progress;
   practiceSlugs: string[];
-  practicedSlugs: string[];
   customSlugs: string[];
   fadeLevel: FadeLevel;
   muted: boolean;
+}
+
+interface LegacyPrefs {
+  pinnedSlugs?: unknown;
+  practicedSlugs?: unknown;
 }
 
 const STORAGE_KEY = 'mixdex:v3:prefs';
@@ -34,6 +46,19 @@ function stringList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((x) => typeof x === 'string') : [];
 }
 
+function readProgress(parsed: Partial<StoredPrefs> & LegacyPrefs): Progress {
+  if (parsed.progress && typeof parsed.progress === 'object') {
+    return Object.fromEntries(
+      Object.entries(parsed.progress).filter(
+        (entry): entry is [string, LearnStatus] =>
+          entry[1] === 'learning' || entry[1] === 'learned'
+      )
+    );
+  }
+  const started = [...stringList(parsed.pinnedSlugs), ...stringList(parsed.practicedSlugs)];
+  return Object.fromEntries(started.map((slug) => [slug, 'learning']));
+}
+
 const DEFAULT_PREFS: StoredPrefs = {
   lang: 'ja',
   langChosen: false,
@@ -42,9 +67,8 @@ const DEFAULT_PREFS: StoredPrefs = {
   themeChosen: false,
   codexDensity: 'cards',
   oshiName: '',
-  pinnedSlugs: [],
+  progress: {},
   practiceSlugs: ['standard', 'japanese', 'ainu-zenkyou'],
-  practicedSlugs: [],
   customSlugs: [],
   fadeLevel: 'hints',
   muted: false,
@@ -58,7 +82,7 @@ export function loadPrefs(): StoredPrefs {
       window.localStorage.getItem(STORAGE_KEY) ||
       window.localStorage.getItem('mixdex:v2:prefs');
     if (!raw) return detected;
-    const parsed = JSON.parse(raw) as Partial<StoredPrefs>;
+    const parsed = JSON.parse(raw) as Partial<StoredPrefs> & LegacyPrefs;
     const practiceSlugs = stringList(parsed.practiceSlugs);
     const themeChosen = parsed.themeChosen ?? parsed.theme === 'dark';
     return {
@@ -74,9 +98,8 @@ export function loadPrefs(): StoredPrefs {
       themeChosen,
       codexDensity: parsed.codexDensity === 'compact' ? 'compact' : 'cards',
       oshiName: typeof parsed.oshiName === 'string' ? parsed.oshiName : '',
-      pinnedSlugs: stringList(parsed.pinnedSlugs),
+      progress: readProgress(parsed),
       practiceSlugs: practiceSlugs.length > 0 ? practiceSlugs : DEFAULT_PREFS.practiceSlugs,
-      practicedSlugs: stringList(parsed.practicedSlugs),
       customSlugs: stringList(parsed.customSlugs),
       fadeLevel: FADE_LEVELS.includes(parsed.fadeLevel as FadeLevel)
         ? (parsed.fadeLevel as FadeLevel)

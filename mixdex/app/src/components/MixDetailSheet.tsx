@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Bookmark,
   Check,
   ChevronDown,
   Copy,
@@ -20,12 +19,11 @@ import { ChantLines, StarterCall } from './chant';
 import { ScriptToggle } from './controls';
 import { timingLabel } from './MixList';
 import { QrModal } from './QrModal';
-import { Button, Chip, cx, Dialog, ScrollRow } from './ui';
+import { StatusPicker } from './status';
+import { Button, Chip, Dialog, ScrollRow } from './ui';
 
 interface MixDetailSheetProps {
   mix: MixItem;
-  isPinned: boolean;
-  onTogglePin: (slug: string) => void;
   onSelectMix: (mix: MixItem) => void;
   onStartPractice: (mix: MixItem) => void;
   onClose: () => void;
@@ -33,8 +31,6 @@ interface MixDetailSheetProps {
 
 export function MixDetailSheet({
   mix,
-  isPinned,
-  onTogglePin,
   onSelectMix,
   onStartPractice,
   onClose,
@@ -78,14 +74,6 @@ export function MixDetailSheet({
             {d.practiceThis}
           </Button>
           <Button
-            icon={Bookmark}
-            aria-pressed={isPinned}
-            onClick={() => onTogglePin(mix.slug)}
-            className={cx(isPinned && 'text-accent [&>svg]:fill-current')}
-          >
-            <span className={labelClass}>{isPinned ? d.pinnedToList : d.pinToList}</span>
-          </Button>
-          <Button
             icon={copyIcon}
             onClick={() => void copy(formatChantPlainText(mix, scriptMode, oshiName, true))}
           >
@@ -110,13 +98,14 @@ export function MixDetailSheet({
               ))}
             </ScrollRow>
           )}
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            {trigger && (
-              <p className="text-sm">
-                <span className="block text-xs font-semibold text-ink-3">{d.whenItHits}</span>
-                {trigger}
-              </p>
-            )}
+          {trigger && (
+            <p className="text-sm">
+              <span className="block text-xs font-semibold text-ink-3">{d.whenItHits}</span>
+              {trigger}
+            </p>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <StatusPicker mix={mix} />
             <ScriptToggle />
           </div>
           {hasOshiSlot(mix) && (

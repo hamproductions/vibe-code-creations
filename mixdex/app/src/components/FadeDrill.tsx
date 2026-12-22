@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Check, Eye, EyeOff, Shuffle } from 'lucide-react';
+import { Check, Eye, EyeOff, ScanEye, Shuffle } from 'lucide-react';
 import { CLAP_TOKEN } from '../data/parse';
 import { useDisplay } from '../display';
 import { lastInputWasPointer } from '../hooks/lastInput';
 import { useHotkeys } from '../hooks/useHotkeys';
 import { buildGapIndices } from '../utils/practiceLogic';
-import type { FadeLevel, MixItem } from '../types';
+import type { FadeLevel, LearnStatus, MixItem } from '../types';
 import { ChantStage, StarterCall } from './chant';
 import { DrillCard, KeyTip, MixHeader, type QueueState } from './drill';
 import { Button, IconButton, Segmented } from './ui';
@@ -16,7 +16,7 @@ interface FadeDrillProps {
   includeExt: boolean;
   fadeLevel: FadeLevel;
   onChangeFadeLevel: (level: FadeLevel) => void;
-  onGotIt: () => void;
+  onAnswer: (status: LearnStatus) => void;
 }
 
 export function FadeDrill({
@@ -25,7 +25,7 @@ export function FadeDrill({
   includeExt,
   fadeLevel,
   onChangeFadeLevel,
-  onGotIt,
+  onAnswer,
 }: FadeDrillProps) {
   const { d } = useDisplay();
   const [gapSeed, setGapSeed] = useState(1);
@@ -71,7 +71,7 @@ export function FadeDrill({
 
   return (
     <DrillCard
-      progress={{ value: queue.learned.size, total: queue.mixes.length }}
+      progress={{ value: queue.done.size, total: queue.mixes.length }}
       header={
         <>
           <MixHeader mix={mix} queue={queue} />
@@ -95,39 +95,54 @@ export function FadeDrill({
       dock={
         <div className="flex items-center gap-2">
           {hidden.length > 0 && (
-            <>
-              <Button
-                icon={allRevealed ? EyeOff : undefined}
-                onClick={revealNext}
-                className="max-sm:flex-1"
-              >
-                {allRevealed ? d.hideAgain : d.revealNext}
-              </Button>
-              <IconButton
-                label={d.revealAll}
-                icon={Eye}
-                aria-disabled={allRevealed}
-                onClick={() => setPeeked(new Set(hidden))}
-              />
-              {fadeLevel === 'gaps' && (
-                <IconButton
-                  label={d.reshuffleGaps}
-                  icon={Shuffle}
-                  onClick={() => {
-                    setGapSeed((s) => s + 1);
-                    setPeeked(new Set());
-                  }}
-                />
-              )}
-            </>
+            <Button
+              icon={allRevealed ? EyeOff : Eye}
+              onClick={revealNext}
+              className="max-sm:flex-auto max-sm:px-2 max-sm:[&>svg]:hidden"
+            >
+              {allRevealed ? d.hideAgain : d.revealNext}
+            </Button>
           )}
-          <Button variant="primary" icon={Check} onClick={onGotIt} className="ml-auto max-sm:flex-1">
-            {queue.mixes.length > 1 ? d.gotItNext : d.gotItDone}
+          <Button
+            onClick={() => onAnswer('learning')}
+            className="ml-auto max-sm:flex-auto max-sm:px-2"
+          >
+            {d.stillLearning}
+          </Button>
+          <Button
+            variant="primary"
+            icon={Check}
+            onClick={() => onAnswer('learned')}
+            className="max-sm:flex-auto max-sm:px-2"
+          >
+            {d.learned}
           </Button>
         </div>
       }
     >
-      <StarterCall mix={mix} inline />
+      <div className="flex min-h-11 items-start justify-between gap-2">
+        <StarterCall mix={mix} inline />
+        {hidden.length > 0 && (
+          <div className="-mr-2 ml-auto flex shrink-0">
+            {fadeLevel === 'gaps' && (
+              <IconButton
+                label={d.reshuffleGaps}
+                icon={Shuffle}
+                onClick={() => {
+                  setGapSeed((s) => s + 1);
+                  setPeeked(new Set());
+                }}
+              />
+            )}
+            <IconButton
+              label={d.revealAll}
+              icon={ScanEye}
+              aria-disabled={allRevealed}
+              onClick={() => setPeeked(new Set(hidden))}
+            />
+          </div>
+        )}
+      </div>
       <ChantStage
         mix={mix}
         includeExtension={includeExt}

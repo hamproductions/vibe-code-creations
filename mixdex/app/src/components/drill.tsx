@@ -8,13 +8,14 @@ import { cx, IconButton, ProgressBar } from './ui';
 export interface QueueState {
   mixes: MixItem[];
   index: number;
-  learned: Set<string>;
+  done: Set<string>;
   onSelect: (index: number) => void;
   onShuffle: () => void;
 }
 
-export function QueueNav({ mixes, index, learned, onSelect }: QueueState) {
-  const { d, lang } = useDisplay();
+export function QueueNav({ mixes, index, onSelect }: QueueState) {
+  const { d, lang, progress } = useDisplay();
+  const statusText = (slug: string) => (progress[slug] ? ` (${d[progress[slug]]})` : '');
   const total = mixes.length;
   const step = (delta: number) => onSelect((index + delta + total) % total);
   return (
@@ -33,7 +34,7 @@ export function QueueNav({ mixes, index, learned, onSelect }: QueueState) {
         >
           {mixes.map((mix, i) => (
             <option key={mix.slug} value={i}>
-              {`${i + 1}. ${mixTitle(mix, lang)}${learned.has(mix.slug) ? ` (${d.learned})` : ''}`}
+              {`${i + 1}. ${mixTitle(mix, lang)}${statusText(mix.slug)}`}
             </option>
           ))}
         </select>
@@ -108,19 +109,24 @@ export function MixHeader({
 export function DrillResult({
   title,
   detail,
+  status,
   children,
 }: {
   title: string;
   detail: string;
+  status?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-1 py-6 text-center" role="status">
+    <div className="flex flex-col items-center gap-1 py-6 text-center">
       <span className="mb-2 flex size-10 items-center justify-center rounded-full bg-ok-tint text-ok">
         <Check className="size-5 stroke-[3]" aria-hidden="true" />
       </span>
-      <h2 className="text-xl font-extrabold tracking-tight">{title}</h2>
-      <p className="text-sm tabular-nums text-ink-2">{detail}</p>
+      <div role="status">
+        <h2 className="text-xl font-extrabold tracking-tight">{title}</h2>
+        <p className="mt-1 text-sm tabular-nums text-ink-2">{detail}</p>
+      </div>
+      {status && <div className="mt-3">{status}</div>}
       <div className="mt-4 flex flex-wrap justify-center gap-2">{children}</div>
     </div>
   );

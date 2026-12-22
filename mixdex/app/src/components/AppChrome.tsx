@@ -1,30 +1,28 @@
-import { BookOpen, Bookmark, CircleHelp, Megaphone, Moon, Sun, type LucideIcon } from 'lucide-react';
+import { BookOpen, CircleHelp, ListChecks, Megaphone, Moon, Sun, type LucideIcon } from 'lucide-react';
 import { CATALOG } from '../data/catalog';
 import { FAMILY_GROUPS } from '../data/families';
 import { useDisplay } from '../display';
-import type { ThemeMode } from '../types';
+import type { AppView, ThemeMode } from '../types';
 import { cx, IconButton } from './ui';
 
-export type Destination = 'codex' | 'practice' | 'bookmarks';
-
 interface NavProps {
-  current: Destination;
-  bookmarkCount: number;
-  onNavigate: (to: Destination) => void;
+  current: AppView;
+  learningCount: number;
+  onNavigate: (to: AppView) => void;
 }
 
-function useDestinations(): { to: Destination; label: string; icon: LucideIcon }[] {
+function useDestinations(): { to: AppView; label: string; icon: LucideIcon }[] {
   const { d } = useDisplay();
   return [
     { to: 'codex', label: d.navCodex, icon: BookOpen },
     { to: 'practice', label: d.navPractice, icon: Megaphone },
-    { to: 'bookmarks', label: d.navBookmarks, icon: Bookmark },
+    { to: 'mine', label: d.navMine, icon: ListChecks },
   ];
 }
 
 export function AppHeader({
   current,
-  bookmarkCount,
+  learningCount,
   onNavigate,
   theme,
   onToggleTheme,
@@ -64,8 +62,8 @@ export function AppHeader({
               )}
             >
               {label}
-              {to === 'bookmarks' && bookmarkCount > 0 && (
-                <span className="text-xs tabular-nums text-ink-3">{bookmarkCount}</span>
+              {to === 'mine' && learningCount > 0 && (
+                <span className="text-xs tabular-nums text-ink-3"> {learningCount}</span>
               )}
             </button>
           ))}
@@ -93,7 +91,7 @@ export function AppHeader({
   );
 }
 
-export function TabBar({ current, bookmarkCount, onNavigate }: NavProps) {
+export function TabBar({ current, learningCount, onNavigate }: NavProps) {
   const { d } = useDisplay();
   return (
     <nav
@@ -116,8 +114,8 @@ export function TabBar({ current, bookmarkCount, onNavigate }: NavProps) {
             <Icon className="size-5" aria-hidden="true" />
             <span>
               {label}
-              {to === 'bookmarks' && bookmarkCount > 0 && (
-                <span className="ml-1 tabular-nums">{bookmarkCount}</span>
+              {to === 'mine' && learningCount > 0 && (
+                <span className="tabular-nums"> {learningCount}</span>
               )}
             </span>
           </button>

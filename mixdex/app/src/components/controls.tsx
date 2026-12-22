@@ -1,7 +1,6 @@
-import { Bookmark, LayoutGrid, List, Volume2, VolumeX } from 'lucide-react';
-import { mixTitle } from '../data/i18n';
+import { LayoutGrid, List, Volume2, VolumeX } from 'lucide-react';
 import { useDisplay } from '../display';
-import type { CodexDensity, MixItem, ScriptMode } from '../types';
+import type { CodexDensity, ScriptMode } from '../types';
 import { IconButton, Segmented } from './ui';
 
 export function ScriptToggle() {
@@ -48,29 +47,6 @@ export function SoundToggle() {
       label={muted ? d.unmute : d.mute}
       icon={muted ? VolumeX : Volume2}
       onClick={() => setMuted(!muted)}
-    />
-  );
-}
-
-export function BookmarkButton({
-  mix,
-  pinned,
-  onToggle,
-  className,
-}: {
-  mix: MixItem;
-  pinned: boolean;
-  onToggle: (slug: string) => void;
-  className?: string;
-}) {
-  const { d, lang } = useDisplay();
-  return (
-    <IconButton
-      label={`${pinned ? d.removePin : d.pinToList}: ${mixTitle(mix, lang)}`}
-      icon={Bookmark}
-      filled={pinned}
-      className={className}
-      onClick={() => onToggle(mix.slug)}
     />
   );
 }

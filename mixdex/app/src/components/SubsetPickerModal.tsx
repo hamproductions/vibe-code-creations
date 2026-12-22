@@ -1,15 +1,19 @@
 import { useMemo, useState } from 'react';
-import { Bookmark, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { CATALOG } from '../data/catalog';
 import { categoryLabel, mixSubtitle, mixTitle } from '../data/i18n';
 import { useDisplay } from '../display';
-import { filterMixItems } from '../utils/search';
-import type { CategoryFilter } from '../types';
+import { searchMixes } from '../utils/search';
+import type { CategoryFilter, LearnStatus, MixItem } from '../types';
+import { STATUS_ICON, StatusIcon } from './status';
 import { Button, Chip, cx, Dialog, EmptyState, ScrollRow, SearchField } from './ui';
 
-const CATEGORIES: CategoryFilter[] = [
+type PickerFilter = CategoryFilter | LearnStatus;
+
+const FILTERS: PickerFilter[] = [
   'all',
-  'saved',
+  'learning',
+  'learned',
   'Basic',
   'Advanced',
   'Koujou',
@@ -17,28 +21,30 @@ const CATEGORIES: CategoryFilter[] = [
   'Theme',
 ];
 
+const isStatus = (filter: PickerFilter): filter is LearnStatus =>
+  filter === 'learning' || filter === 'learned';
+
 interface SubsetPickerModalProps {
   initialSlugs: string[];
-  pinnedSlugs: string[];
   onApply: (slugs: string[]) => void;
   onClose: () => void;
 }
 
 export function SubsetPickerModal({
   initialSlugs,
-  pinnedSlugs,
   onApply,
   onClose,
 }: SubsetPickerModalProps) {
-  const { d, lang } = useDisplay();
+  const { d, lang, progress } = useDisplay();
   const [draft, setDraft] = useState<Set<string>>(() => new Set(initialSlugs));
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<CategoryFilter>('all');
+  const [filter, setFilter] = useState<PickerFilter>('all');
 
-  const visible = useMemo(
-    () => filterMixItems(CATALOG, query, category, pinnedSlugs),
-    [query, category, pinnedSlugs]
-  );
+  const visible = useMemo(() => {
+    const matches = (m: MixItem) =>
+      filter === 'all' || (isStatus(filter) ? progress[m.slug] === filter : m.category === filter);
+    return searchMixes(CATALOG.filter(matches), query).map(({ mix }) => mix);
+  }, [query, filter, progress]);
   const allVisibleSelected = visible.length > 0 && visible.every((m) => draft.has(m.slug));
 
   const setSelected = (slugs: string[], selected: boolean) => {
@@ -80,14 +86,14 @@ export function SubsetPickerModal({
       <div className="sticky top-0 z-10 border-b border-line bg-canvas px-4 pt-3 sm:px-6">
         <SearchField label={d.pickerSearchPlaceholder} value={query} onChange={setQuery} />
         <ScrollRow label={d.catLabel} className="mt-1.5 sm:-mx-6 sm:px-6">
-          {CATEGORIES.map((cat) => (
+          {FILTERS.map((f) => (
             <Chip
-              key={cat}
-              active={category === cat}
-              icon={cat === 'saved' ? Bookmark : undefined}
-              onClick={() => setCategory(cat)}
+              key={f}
+              active={filter === f}
+              icon={isStatus(f) ? STATUS_ICON[f] : undefined}
+              onClick={() => setFilter(f)}
             >
-              {categoryLabel(cat, lang)}
+              {isStatus(f) ? d[f] : categoryLabel(f, lang)}
             </Chip>
           ))}
         </ScrollRow>
@@ -113,8 +119,8 @@ export function SubsetPickerModal({
 
       {visible.length === 0 ? (
         <div className="px-4 sm:px-6">
-          {category === 'saved' && pinnedSlugs.length === 0 ? (
-            <EmptyState title={d.bookmarksEmptyTitle} body={d.bookmarksEmpty} />
+          {isStatus(filter) && !query.trim() ? (
+            <EmptyState title={d.mineEmptyTitle} body={d.mineEmpty} />
           ) : (
             <EmptyState title={d.noResultsTitle} body={d.noResultsSub} />
           )}
@@ -146,7 +152,7 @@ export function SubsetPickerModal({
                   >
                     {checked && <Check className="size-3.5 stroke-[3]" />}
                   </span>
-                  <span className="min-w-0">
+                  <span className="min-w-0 flex-1">
                     <span className="block text-sm font-bold leading-snug">
                       {mixTitle(mix, lang)}
                     </span>
@@ -157,6 +163,7 @@ export function SubsetPickerModal({
                       {mixSubtitle(mix, lang)}
                     </span>
                   </span>
+                  <StatusIcon slug={mix.slug} />
                 </label>
               </li>
             );

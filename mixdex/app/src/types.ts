@@ -13,9 +13,13 @@ export type MixCategory =
   | 'Language Variant'
   | 'Theme';
 
-export type CategoryFilter = 'all' | 'saved' | MixCategory;
+export type CategoryFilter = 'all' | MixCategory;
 
-export type AppView = 'codex' | 'practice';
+export type LearnStatus = 'learning' | 'learned';
+
+export type Progress = Record<string, LearnStatus>;
+
+export type AppView = 'codex' | 'practice' | 'mine';
 
 export type PracticeMode = 'fade' | 'order' | 'quiz';
 

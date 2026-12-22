@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { EyeOff, ListOrdered, MessageCircleQuestion, RotateCcw } from 'lucide-react';
 import { BIG3, resolveMixes } from '../data/families';
 import { useDisplay } from '../display';
-import type { FadeLevel, PracticeMode } from '../types';
+import type { FadeLevel, LearnStatus, PracticeMode } from '../types';
 import { ScriptToggle } from './controls';
 import { DrillCard, DrillResult, type QueueState } from './drill';
 import { FadeDrill } from './FadeDrill';
@@ -27,9 +27,7 @@ interface PracticeViewProps {
   pickerOpen: boolean;
   onOpenPicker: () => void;
   onClosePicker: () => void;
-  pinnedSlugs: string[];
   customSlugs: string[];
-  onMarkPracticed: (slug: string) => void;
 }
 
 function shuffled<T>(items: T[]): T[] {
@@ -56,12 +54,10 @@ export function PracticeView({
   pickerOpen,
   onOpenPicker,
   onClosePicker,
-  pinnedSlugs,
   customSlugs,
-  onMarkPracticed,
 }: PracticeViewProps) {
-  const { d } = useDisplay();
-  const [learned, setLearned] = useState<Set<string>>(() => new Set());
+  const { d, progress, setStatus } = useDisplay();
+  const [done, setDone] = useState<Set<string>>(() => new Set());
   const [finished, setFinished] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -74,7 +70,7 @@ export function PracticeView({
 
   const setKey = mixes.map((m) => m.slug).sort().join(',');
   useEffect(() => {
-    setLearned(new Set());
+    setDone(new Set());
     setFinished(false);
   }, [setKey, mode]);
 
@@ -94,7 +90,7 @@ export function PracticeView({
   const queue: QueueState = {
     mixes,
     index,
-    learned,
+    done,
     onSelect: (i) => {
       setFinished(false);
       onChangeActiveIndex(i);
@@ -102,14 +98,22 @@ export function PracticeView({
     onShuffle: () => onChangeSet(shuffled(mixes.map((m) => m.slug))),
   };
 
-  const markLearned = (slug: string): Set<string> => {
-    onMarkPracticed(slug);
-    const next = new Set(learned).add(slug);
-    setLearned(next);
+  const markStarted = (slug: string) => {
+    if (!progress[slug]) setStatus(slug, 'learning');
+  };
+
+  const markDone = (slug: string): Set<string> => {
+    const next = new Set(done).add(slug);
+    setDone(next);
     return next;
   };
 
-  const goToNextUnlearned = (done: Set<string>) => {
+  const answer = (status: LearnStatus) => {
+    setStatus(mix.slug, status);
+    goToNext(markDone(mix.slug));
+  };
+
+  const goToNext = (done: Set<string>) => {
     for (let step = 1; step <= mixes.length; step++) {
       const i = (index + step) % mixes.length;
       if (!done.has(mixes[i].slug)) {
@@ -121,7 +125,7 @@ export function PracticeView({
   };
 
   const startOver = () => {
-    setLearned(new Set());
+    setDone(new Set());
     setFinished(false);
     setAttempt((n) => n + 1);
     onChangeActiveIndex(0);
@@ -148,7 +152,9 @@ export function PracticeView({
       ?.focus({ preventScroll: true });
   }, [drillKey, finished, mode]);
 
-  const orderRemaining = mixes.some((m) => m.slug !== mix.slug && !learned.has(m.slug));
+  const orderRemaining = mixes.some((m) => m.slug !== mix.slug && !done.has(m.slug));
+  const unlearned = mixes.filter((m) => progress[m.slug] !== 'learned').map((m) => m.slug);
+  const canNarrow = unlearned.length > 0 && unlearned.length < mixes.length;
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-x-10 gap-y-4 px-4 pb-10 pt-4 sm:px-6 md:pt-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -157,7 +163,6 @@ export function PracticeView({
         queue={queue}
         showActive={mode !== 'quiz' && !finished}
         canShuffle={mode !== 'quiz'}
-        pinnedSlugs={pinnedSlugs}
         customSlugs={customSlugs}
         onChangeSet={onChangeSet}
         onOpenPicker={onOpenPicker}
@@ -193,14 +198,23 @@ export function PracticeView({
         <div ref={drillRef} className="scroll-mt-2 md:scroll-mt-16">
           {mode === 'fade' &&
             (finished ? (
-              <DrillCard progress={{ value: learned.size, total: mixes.length }} header={null}>
-                <DrillResult title={d.setLearned} detail={d.learnedCount(learned.size, mixes.length)}>
+              <DrillCard progress={{ value: done.size, total: mixes.length }} header={null}>
+                <DrillResult
+                  title={d.setDone}
+                  detail={d.setSummary(mixes.length - unlearned.length, unlearned.length)}
+                >
                   <Button icon={RotateCcw} onClick={startOver}>
                     {d.startOver}
                   </Button>
-                  <Button variant="primary" autoFocus onClick={() => continueIn('order')}>
-                    {d.tryMode(d.modeOrder)}
-                  </Button>
+                  {canNarrow ? (
+                    <Button variant="primary" autoFocus onClick={() => onChangeSet(unlearned)}>
+                      {d.practiceRemaining(unlearned.length)}
+                    </Button>
+                  ) : (
+                    <Button variant="primary" autoFocus onClick={() => continueIn('order')}>
+                      {d.tryMode(d.modeOrder)}
+                    </Button>
+                  )}
                 </DrillResult>
               </DrillCard>
             ) : (
@@ -211,7 +225,7 @@ export function PracticeView({
                 includeExt={withExt}
                 fadeLevel={fadeLevel}
                 onChangeFadeLevel={onChangeFadeLevel}
-                onGotIt={() => goToNextUnlearned(markLearned(mix.slug))}
+                onAnswer={answer}
               />
             ))}
 
@@ -221,11 +235,14 @@ export function PracticeView({
               mix={mix}
               queue={queue}
               includeExt={withExt}
-              onComplete={markLearned}
+              onComplete={(slug) => {
+                markStarted(slug);
+                markDone(slug);
+              }}
               onRestart={() => setAttempt((n) => n + 1)}
               next={
                 orderRemaining
-                  ? { label: d.nextMix, onClick: () => goToNextUnlearned(learned) }
+                  ? { label: d.nextMix, onClick: () => goToNext(done) }
                   : { label: d.tryMode(d.modeQuiz), onClick: () => continueIn('quiz') }
               }
             />
@@ -236,7 +253,7 @@ export function PracticeView({
               key={`${setKey}:${withExt}`}
               subset={mixes}
               includeExt={withExt}
-              onComplete={onMarkPracticed}
+              onComplete={markStarted}
             />
           )}
         </div>
@@ -245,7 +262,6 @@ export function PracticeView({
       {pickerOpen && (
         <SubsetPickerModal
           initialSlugs={mixes.map((m) => m.slug)}
-          pinnedSlugs={pinnedSlugs}
           onApply={onApplyPicks}
           onClose={onClosePicker}
         />

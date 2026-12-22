@@ -18,11 +18,9 @@ export interface Route {
 export type NavigateHow = 'push' | 'replace' | 'overlay' | 'commit';
 
 const PANELS: Panel[] = ['guide', 'pick'];
-const LEGACY_BOOKMARKS_PANEL = 'bookmarks';
 const MODES: PracticeMode[] = ['fade', 'order', 'quiz'];
 const CATEGORIES: CategoryFilter[] = [
   'all',
-  'saved',
   'Basic',
   'Advanced',
   'Koujou',
@@ -34,6 +32,7 @@ export function parseRoute(hash: string): Route {
   const raw = hash.replace(/^#\/?/, '');
   const [pathPart, queryPart] = raw.split('?');
   const params = new URLSearchParams(queryPart || '');
+  const isOldBookmarksLink = params.get('panel') === 'bookmarks' || params.get('cat') === 'saved';
   const [seg1, seg2] = decodeURIComponent(pathPart || '').split('/');
 
   const langParam = params.get('lang');
@@ -43,7 +42,7 @@ export function parseRoute(hash: string): Route {
   const catParam = params.get('cat') as CategoryFilter | null;
 
   const route: Route = {
-    view: seg1 === 'practice' ? 'practice' : 'codex',
+    view: isOldBookmarksLink || seg1 === 'mine' ? 'mine' : seg1 === 'practice' ? 'practice' : 'codex',
     mix: params.get('mix') || undefined,
     panel: PANELS.find((p) => p === panelParam),
     lang: langParam === 'ja' || langParam === 'en' ? langParam : undefined,
@@ -57,18 +56,14 @@ export function parseRoute(hash: string): Route {
 
   if (seg1 === 'mix' && seg2) route.mix = seg2;
   if (seg1 === 'practice' && seg2) route.set = [seg2];
-  if (panelParam === LEGACY_BOOKMARKS_PANEL) {
-    route.view = 'codex';
-    route.cat = 'saved';
-  }
   return route;
 }
 
 export function buildHash(route: Route): string {
   const params = new URLSearchParams();
-  if (route.view === 'codex') {
+  if (route.view !== 'practice') {
     if (route.q) params.set('q', route.q);
-    if (route.cat !== 'all') params.set('cat', route.cat);
+    if (route.view === 'codex' && route.cat !== 'all') params.set('cat', route.cat);
   } else {
     if (route.set?.length) params.set('set', route.set.join(','));
     if (route.mode !== 'fade') params.set('mode', route.mode);

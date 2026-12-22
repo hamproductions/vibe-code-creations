@@ -2,12 +2,13 @@
 
 ## Request
 
-Update the MIXDEX UI and fix every UX inconsistency. Direction is delegated. Scope: `mixdex/` only.
+1. Update the MIXDEX UI and fix every UX inconsistency. Direction is delegated. Scope: `mixdex/` only.
+2. Replace bookmarks with a learning status: Learning and Learned.
 
 ## Constraints
 
 - Keep the brand: ink, rose #E11D48, off-white, MIXDEX wordmark, Plus Jakarta Sans and Noto Sans JP.
-- Keep every feature: search, categories, script toggle, cards/list, archive, detail sheet, versions, oshi name, copy, QR, bookmarks, guide, practice presets, picker, three modes, endings, shuffle, sound, theme, language, deep links.
+- Keep every feature: search, categories, script toggle, cards/list, archive, detail sheet, versions, oshi name, copy, QR, learning status, guide, practice presets, picker, three modes, endings, shuffle, sound, theme, language, deep links.
 - Old links keep working, including `panel=bookmarks` and `cat=saved`.
 - No invented facts, no new assets, no new dependencies.
 - Pushing to `main` publishes the live site.
@@ -21,8 +22,10 @@ Bilingual call reference and drill tool for idol fans, mostly on a phone before 
 | Chant set as large lines, no box per word when reading | Chant sat three boxes deep, small | The thing people came for is the focal point |
 | Row hairlines in the chant | Long rows wrap on phones and lose their edges | Call lines stay readable |
 | Big 3 shown in full, in song order | They are the first thing to learn | Usable without opening a sheet |
-| Phone tab bar: Codex, Practice, Bookmarks | Header was 409px wide on a 390px screen | Nothing cut off, labelled destinations |
-| One Bookmarks page | Drawer and Saved filter disagreed on name and contents | One place, one name |
+| Phone tab bar: Codex, Practice, My MIXes | Header was 409px wide on a 390px screen | Nothing cut off, labelled destinations |
+| Learning status instead of bookmarks | A bookmark says nothing about whether you know the call | Learn, Learning, Learned in one tap, on every card |
+| My MIXes page, Learning above Learned | Replaces Bookmarks; what is left to learn comes first | Practice what is left, review what is known |
+| Memory Fade ends in Still learning or Learned | The drill is where people find out | Status stays true without extra steps |
 | Docked actions on phones | Mango Languages screen docks Back/Next under one phrase | Repeated taps stay under the thumb |
 | Segmented for settings, chips for content, rose for the main action | Four different selected styles | One meaning per style |
 | Colour tokens in CSS variables | Hex pairs repeated per element, three greys below 4.5:1 | AA text in both themes |
@@ -44,9 +47,15 @@ UIZZE: https://uizze.com/apps/8b973e68-6484-43ad-8b8c-71ef94113536 (one phrase, 
 - Sound setting reset when switching modes. Shuffle wiped learned progress.
 - One tap on Practice replaced a hand-picked set with no way back; it is now kept as My picks.
 
+## Learning status rules
+
+- No status, `learning` or `learned`, stored per MIX in `progress`. Old bookmarks and practiced marks load as Learning.
+- Finishing Order Builder or a right quiz answer starts Learning. Only the user sets Learned. A replay never lowers it.
+- Clearing a status, one MIX or all, can be undone. `panel=bookmarks` and `cat=saved` links open `#/mine`.
+
 ## Verification
 
-- Built site: 91/91 browser checks (Codex and Bookmarks 31, practice 25, review rounds 24 and 11).
+- Built site after the status change: 109/109 browser checks (Codex 23, practice 29, status 27, review rounds 22 and 8).
 - Every MIX opened in the sheet, Memory Fade, Order Builder (played to the end) and Quick Quiz: 135/135 each at 390px and 1280px, no page overflow.
 - Quiz fairness: 36,140 generated questions over 135 MIXes, 0 ambiguous, 0 identical-sounding options, 0 empty rounds.
 - Layout scan of 10 screens at 360, 390, 820 and 1280px, both themes and languages: 0 overflow, 0 contrast failures, phone targets at least 44px (card titles stretch over the card).
@@ -55,7 +64,7 @@ UIZZE: https://uizze.com/apps/8b973e68-6484-43ad-8b8c-71ef94113536 (one phrase, 
 
 ## Independent review
 
-- Round 1: 9 findings, all confirmed and fixed. Round 2: 7 findings, all confirmed and fixed. Two-round cap reached, so the round 2 fixes were checked by the author with the scripts above, not by a third reviewer.
+- Round 1: 9 findings, all confirmed and fixed. Round 2: 7 findings, all confirmed and fixed. Two-round cap reached, so the round 2 fixes and the later status change were checked by the author with the scripts above, not by another reviewer.
 
 ## Skills applied
 

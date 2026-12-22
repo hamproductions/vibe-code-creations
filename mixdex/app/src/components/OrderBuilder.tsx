@@ -7,6 +7,7 @@ import { buildOrderWindow, type OrderChoice } from '../utils/practiceLogic';
 import type { MixItem } from '../types';
 import { StarterCall, TokenText } from './chant';
 import { SoundToggle } from './controls';
+import { StatusPicker } from './status';
 import { AnswerButton, DrillCard, DrillResult, KeyTip, MixHeader, type QueueState } from './drill';
 import { Button, IconButton } from './ui';
 
@@ -125,6 +126,7 @@ export function OrderBuilder({
         <DrillResult
           title={mistakes === 0 ? d.orderPerfect : d.orderComplete}
           detail={d.orderMistakes(mistakes)}
+          status={<StatusPicker mix={mix} />}
         >
           <Button icon={RotateCcw} onClick={onRestart}>
             {d.orderAgain}

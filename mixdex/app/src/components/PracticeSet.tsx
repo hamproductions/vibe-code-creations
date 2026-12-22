@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
-import { Bookmark, Check, Shuffle, SlidersHorizontal } from 'lucide-react';
+import { Shuffle, SlidersHorizontal } from 'lucide-react';
 import { CATALOG } from '../data/catalog';
 import { BIG3_SLUGS, resolveMixes } from '../data/families';
 import { mixTitle } from '../data/i18n';
 import { useDisplay } from '../display';
-import type { MixCategory } from '../types';
+import type { LearnStatus, MixCategory } from '../types';
 import type { QueueState } from './drill';
+import { STATUS_ICON, StatusIcon } from './status';
 import { Chip, cx, IconButton, ScrollRow } from './ui';
 
 const slugsOf = (category: MixCategory) =>
@@ -25,7 +26,6 @@ interface PracticeSetProps {
   queue: QueueState;
   showActive: boolean;
   canShuffle: boolean;
-  pinnedSlugs: string[];
   customSlugs: string[];
   onChangeSet: (slugs: string[]) => void;
   onOpenPicker: () => void;
@@ -35,27 +35,28 @@ export function PracticeSet({
   queue,
   showActive,
   canShuffle,
-  pinnedSlugs,
   customSlugs,
   onChangeSet,
   onOpenPicker,
 }: PracticeSetProps) {
-  const { d, lang } = useDisplay();
+  const { d, lang, progress } = useDisplay();
   const current = queue.mixes.map((m) => m.slug);
 
   const presets = useMemo(() => {
-    const pinned = resolveMixes(pinnedSlugs).map((m) => m.slug);
+    const withStatus = (status: LearnStatus) =>
+      CATALOG.filter((m) => progress[m.slug] === status).map((m) => m.slug);
     const base = [
+      { id: 'learning', label: d.learning, slugs: withStatus('learning'), icon: STATUS_ICON.learning },
       { id: 'big3', label: d.presetBig3, slugs: BIG3_SLUGS, icon: undefined },
-      { id: 'bookmarks', label: d.navBookmarks, slugs: pinned, icon: Bookmark },
       { id: 'staples', label: d.presetStaples, slugs: STAPLES, icon: undefined },
       { id: 'koujou', label: d.catKoujou, slugs: KOUJOU, icon: undefined },
       { id: 'kahen', label: d.catAdvanced, slugs: KAHEN, icon: undefined },
+      { id: 'learned', label: d.learned, slugs: withStatus('learned'), icon: STATUS_ICON.learned },
     ].filter((p) => p.slugs.length > 0);
     const mine = resolveMixes(customSlugs).map((m) => m.slug);
     if (mine.length === 0 || base.some((p) => sameSet(p.slugs, mine))) return base;
     return [{ id: 'mine', label: d.presetMine, slugs: mine, icon: undefined }, ...base];
-  }, [d, pinnedSlugs, customSlugs]);
+  }, [d, progress, customSlugs]);
 
   const showShuffle = canShuffle && queue.mixes.length > 1;
   const shuffle = (className: string) =>
@@ -109,9 +110,7 @@ export function PracticeSet({
             <>
               <span className="w-5 shrink-0 text-xs tabular-nums text-ink-3">{i + 1}</span>
               <span className="min-w-0 flex-1 text-sm">{mixTitle(mix, lang)}</span>
-              {queue.learned.has(mix.slug) && (
-                <Check className="size-4 shrink-0 text-ok" aria-label={d.learned} />
-              )}
+              <StatusIcon slug={mix.slug} />
             </>
           );
           const row = 'flex min-h-9 w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-left';

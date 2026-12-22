@@ -1,17 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BIG3_SLUGS, findMix } from './data/families';
 import { getDict, mixTitle } from './data/i18n';
 import { DisplayProvider, type Display } from './display';
 import { audioEngine } from './utils/audioEngine';
 import { loadPrefs, savePrefs, type StoredPrefs } from './utils/storage';
 import { buildHash, parseRoute, type NavigateHow, type Route } from './utils/route';
-import type { Lang, MixItem, PracticeMode, ScriptMode } from './types';
-import { AppFooter, AppHeader, TabBar, type Destination } from './components/AppChrome';
-import { BookmarksView } from './components/BookmarksView';
+import type { AppView, Lang, LearnStatus, MixItem, PracticeMode, ScriptMode } from './types';
+import { AppFooter, AppHeader, TabBar } from './components/AppChrome';
 import { CodexView } from './components/CodexView';
 import { GuideDialog } from './components/GuideDialog';
 import { MixDetailSheet } from './components/MixDetailSheet';
 import type { MixActions } from './components/MixList';
+import { MyMixesView } from './components/MyMixesView';
 import { PracticeView } from './components/PracticeView';
 import { Toast, type ToastMessage } from './components/ui';
 
@@ -36,7 +36,7 @@ export default function App() {
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
-  const { lang, theme, pinnedSlugs } = prefs;
+  const { lang, theme, progress } = prefs;
   const d = getDict(lang);
   const patchPrefs = useCallback(
     (patch: Partial<StoredPrefs>) => setPrefs((p) => ({ ...p, ...patch })),
@@ -44,8 +44,6 @@ export default function App() {
   );
 
   const selectedMix = route.mix ? findMix(route.mix) : undefined;
-  const destination: Destination =
-    route.view === 'practice' ? 'practice' : route.cat === 'saved' ? 'bookmarks' : 'codex';
 
   useEffect(() => savePrefs(prefs), [prefs]);
 
@@ -65,9 +63,9 @@ export default function App() {
   useEffect(() => {
     const page = selectedMix
       ? mixTitle(selectedMix, lang)
-      : { codex: d.codexTitle, practice: d.navPractice, bookmarks: d.navBookmarks }[destination];
+      : { codex: d.codexTitle, practice: d.navPractice, mine: d.navMine }[route.view];
     document.title = `${page} | MIXDEX`;
-  }, [selectedMix, destination, lang, d]);
+  }, [selectedMix, route.view, lang, d]);
 
   useEffect(() => {
     const onPop = () => {
@@ -126,20 +124,9 @@ export default function App() {
     }
   }, [route.view, route.set, prefs.practiceSlugs, navigate]);
 
-  const goTo = (to: Destination) => {
-    const overlay = { mix: undefined, panel: undefined };
-    if (to === 'practice') {
-      navigate({ view: 'practice', ...overlay });
-    } else if (to === 'bookmarks') {
-      navigate({ view: 'codex', cat: 'saved', q: '', ...overlay });
-    } else {
-      const leavingBookmarks = route.cat === 'saved';
-      navigate({
-        view: 'codex',
-        ...(leavingBookmarks ? { cat: 'all', q: '' } : {}),
-        ...overlay,
-      });
-    }
+  const goTo = (view: AppView) => {
+    const changesLibrary = (view === 'mine') !== (route.view === 'mine');
+    navigate({ view, mix: undefined, panel: undefined, ...(changesLibrary ? { q: '' } : {}) });
     window.scrollTo(0, 0);
   };
 
@@ -168,62 +155,50 @@ export default function App() {
     navigate({ lang: nextLang }, 'replace');
   };
 
-  const unpinWithUndo = (removed: string[], text: string) => {
-    const before = pinnedSlugs;
-    const restore = (current: string[]) => [
-      ...before.filter((s) => removed.includes(s) || current.includes(s)),
-      ...current.filter((s) => !before.includes(s)),
-    ];
-    const setPins = (update: (current: string[]) => string[]) =>
-      setPrefs((p) => ({ ...p, pinnedSlugs: update(p.pinnedSlugs) }));
-    setPins((current) => current.filter((s) => !removed.includes(s)));
-    setToast({ text, onUndo: () => setPins(restore) });
-  };
-
-  const togglePin = (slug: string) => {
-    const mix = findMix(slug);
-    if (destination === 'bookmarks' && !selectedMix && mix && pinnedSlugs.includes(slug)) {
-      unpinWithUndo([slug], d.bookmarkRemoved(mixTitle(mix, lang)));
-      return;
-    }
+  const clearProgress = (slugs: string[], text: string) => {
+    const cleared = Object.entries(progress).filter(([slug]) => slugs.includes(slug));
+    if (cleared.length === 0) return;
     setPrefs((p) => ({
       ...p,
-      pinnedSlugs: p.pinnedSlugs.includes(slug)
-        ? p.pinnedSlugs.filter((s) => s !== slug)
-        : [...p.pinnedSlugs, slug],
+      progress: Object.fromEntries(
+        Object.entries(p.progress).filter(([slug]) => !slugs.includes(slug))
+      ),
     }));
+    setToast({
+      text,
+      onUndo: () =>
+        setPrefs((p) => ({ ...p, progress: { ...Object.fromEntries(cleared), ...p.progress } })),
+    });
+  };
+
+  const setStatus = (slug: string, status: LearnStatus | undefined) => {
+    if (status) {
+      setPrefs((p) => ({ ...p, progress: { ...p.progress, [slug]: status } }));
+      return;
+    }
+    const mix = findMix(slug);
+    if (mix) clearProgress([slug], d.progressRemoved(mixTitle(mix, lang)));
   };
 
   const clearToast = useCallback(() => setToast(null), []);
 
-  const markPracticed = (slug: string) =>
-    setPrefs((p) =>
-      p.practicedSlugs.includes(slug)
-        ? p
-        : { ...p, practicedSlugs: [...p.practicedSlugs, slug] }
-    );
-
   const changeSet = (set: string[]) =>
     navigate({ set, i: 0, panel: undefined }, route.panel ? 'commit' : 'push');
 
-  const display = useMemo<Display>(
-    () => ({
-      lang,
-      d,
-      scriptMode: prefs.scriptMode,
-      setScriptMode: (scriptMode) => patchPrefs({ scriptMode }),
-      oshiName: prefs.oshiName,
-      setOshiName: (oshiName) => patchPrefs({ oshiName }),
-      muted: prefs.muted,
-      setMuted: (muted) => patchPrefs({ muted }),
-    }),
-    [lang, d, prefs.scriptMode, prefs.oshiName, prefs.muted, patchPrefs]
-  );
+  const display: Display = {
+    lang,
+    d,
+    scriptMode: prefs.scriptMode,
+    setScriptMode: (scriptMode) => patchPrefs({ scriptMode }),
+    oshiName: prefs.oshiName,
+    setOshiName: (oshiName) => patchPrefs({ oshiName }),
+    progress,
+    setStatus,
+    muted: prefs.muted,
+    setMuted: (muted) => patchPrefs({ muted }),
+  };
 
   const actions: MixActions = {
-    pinnedSlugs,
-    practicedSlugs: prefs.practicedSlugs,
-    onTogglePin: togglePin,
     onOpenMix: openMix,
     onQuickPractice: (mix) => startPractice([mix.slug]),
   };
@@ -242,7 +217,11 @@ export default function App() {
     onChangeQuery: (q: string) => filterLibrary({ q }),
     actions,
   };
-  const nav = { current: destination, bookmarkCount: pinnedSlugs.length, onNavigate: goTo };
+  const nav = {
+    current: route.view,
+    learningCount: Object.values(progress).filter((status) => status === 'learning').length,
+    onNavigate: goTo,
+  };
 
   return (
     <DisplayProvider value={display}>
@@ -268,7 +247,7 @@ export default function App() {
         />
 
         <main id="main" tabIndex={-1} className="flex-1 focus-visible:outline-none">
-          {destination === 'codex' && (
+          {route.view === 'codex' && (
             <CodexView
               {...library}
               category={route.cat}
@@ -279,15 +258,18 @@ export default function App() {
               onPracticeBig3={() => startPractice(BIG3_SLUGS)}
             />
           )}
-          {destination === 'bookmarks' && (
-            <BookmarksView
+          {route.view === 'mine' && (
+            <MyMixesView
               {...library}
               onBrowse={() => goTo('codex')}
-              onPracticeAll={() => startPractice(pinnedSlugs)}
-              onClear={() => unpinWithUndo(pinnedSlugs, d.bookmarksCleared(pinnedSlugs.length))}
+              onPractice={startPractice}
+              onClear={() => {
+                const slugs = Object.keys(progress);
+                clearProgress(slugs, d.progressCleared(slugs.length));
+              }}
             />
           )}
-          {destination === 'practice' && (
+          {route.view === 'practice' && (
             <PracticeView
               mode={route.mode}
               onChangeMode={(mode) => navigate({ mode })}
@@ -306,9 +288,7 @@ export default function App() {
               pickerOpen={route.panel === 'pick'}
               onOpenPicker={() => navigate({ panel: 'pick' }, 'overlay')}
               onClosePicker={closePanel}
-              pinnedSlugs={pinnedSlugs}
               customSlugs={prefs.customSlugs}
-              onMarkPracticed={markPracticed}
             />
           )}
         </main>
@@ -321,8 +301,6 @@ export default function App() {
       {selectedMix && (
         <MixDetailSheet
           mix={selectedMix}
-          isPinned={pinnedSlugs.includes(selectedMix.slug)}
-          onTogglePin={togglePin}
           onSelectMix={openMix}
           onStartPractice={(mix) => startPractice([mix.slug])}
           onClose={() => closeOverlay({ mix: undefined })}

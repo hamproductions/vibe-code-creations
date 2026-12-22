@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { I18nDict } from './data/i18n';
-import type { Lang, ScriptMode } from './types';
+import type { Lang, LearnStatus, Progress, ScriptMode } from './types';
 
 export interface Display {
   lang: Lang;
@@ -9,6 +9,8 @@ export interface Display {
   setScriptMode: (mode: ScriptMode) => void;
   oshiName: string;
   setOshiName: (name: string) => void;
+  progress: Progress;
+  setStatus: (slug: string, status: LearnStatus | undefined) => void;
   muted: boolean;
   setMuted: (muted: boolean) => void;
 }

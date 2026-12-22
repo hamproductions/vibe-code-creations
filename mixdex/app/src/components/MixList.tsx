@@ -1,11 +1,11 @@
-import { Check, Play } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { dexNumber, versionCount } from '../data/families';
 import { categoryLabel, mixSubtitle, mixTitle, type I18nDict } from '../data/i18n';
 import { useDisplay } from '../display';
 import { CLAP_TOKEN } from '../data/parse';
 import { applyOshiName, previewLines } from '../utils/practiceLogic';
 import type { CodexDensity, MixItem } from '../types';
-import { BookmarkButton } from './controls';
+import { StatusButton } from './status';
 import { cx, IconButton } from './ui';
 
 export interface MixListItem {
@@ -14,9 +14,6 @@ export interface MixListItem {
 }
 
 export interface MixActions {
-  pinnedSlugs: string[];
-  practicedSlugs: string[];
-  onTogglePin: (slug: string) => void;
   onOpenMix: (mix: MixItem) => void;
   onQuickPractice: (mix: MixItem) => void;
 }
@@ -53,7 +50,7 @@ function PreviewText({ mix, snippet }: MixListItem) {
   );
 }
 
-function MixMeta({ mix, practiced }: { mix: MixItem; practiced: boolean }) {
+function MixMeta({ mix }: { mix: MixItem }) {
   const { d, lang } = useDisplay();
   const timing = timingLabel(mix, d);
   const versions = versionCount(mix);
@@ -63,12 +60,6 @@ function MixMeta({ mix, practiced }: { mix: MixItem; practiced: boolean }) {
       <span>{categoryLabel(mix.category, lang)}</span>
       {timing && <span>{timing}</span>}
       {versions > 1 && <span>{d.versions(versions)}</span>}
-      {practiced && (
-        <span className="inline-flex items-center gap-1 font-semibold text-ok">
-          <Check className="size-3" aria-hidden="true" />
-          {d.practicedMark}
-        </span>
-      )}
     </div>
   );
 }
@@ -77,11 +68,7 @@ export function RowActions({ mix, actions }: { mix: MixItem; actions: MixActions
   const { d, lang } = useDisplay();
   return (
     <div className="relative z-10 flex shrink-0 items-center">
-      <BookmarkButton
-        mix={mix}
-        pinned={actions.pinnedSlugs.includes(mix.slug)}
-        onToggle={actions.onTogglePin}
-      />
+      <StatusButton mix={mix} />
       <IconButton
         label={`${d.practiceThis}: ${mixTitle(mix, lang)}`}
         icon={Play}
@@ -99,7 +86,7 @@ function MixCard({ mix, snippet, actions }: MixListItem & { actions: MixActions 
   const trigger = lang === 'ja' ? mix.triggerContextJa || mix.triggerContext : mix.triggerContext;
   return (
     <li className="relative flex flex-col rounded-xl border border-line bg-surface p-4 pb-2 transition-colors hover:border-edge">
-      <MixMeta mix={mix} practiced={actions.practicedSlugs.includes(mix.slug)} />
+      <MixMeta mix={mix} />
       <h3 className="mt-1.5 text-base font-extrabold leading-snug tracking-tight">
         <button type="button" onClick={() => actions.onOpenMix(mix)} className={OPEN_BUTTON}>
           {mixTitle(mix, lang)}
@@ -114,7 +101,7 @@ function MixCard({ mix, snippet, actions }: MixListItem & { actions: MixActions 
         <PreviewText mix={mix} snippet={snippet} />
       </div>
       <div className="-mr-2 mt-auto flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-xs text-ink-2">{trigger}</span>
+        <span className="line-clamp-2 min-w-0 text-xs text-ink-2">{trigger}</span>
         <RowActions mix={mix} actions={actions} />
       </div>
     </li>
@@ -132,7 +119,7 @@ function MixRow({ mix, snippet, actions }: MixListItem & { actions: MixActions }
               {mixTitle(mix, lang)}
             </button>
           </h3>
-          <MixMeta mix={mix} practiced={actions.practicedSlugs.includes(mix.slug)} />
+          <MixMeta mix={mix} />
         </div>
         <PreviewText mix={mix} snippet={snippet} />
       </div>

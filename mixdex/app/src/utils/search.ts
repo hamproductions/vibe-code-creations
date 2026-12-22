@@ -154,19 +154,3 @@ export function searchMixes(
     return res.matched ? [{ mix, snippet: res.snippet }] : [];
   });
 }
-
-export function filterMixItems(
-  items: MixItem[],
-  query: string,
-  category: CategoryFilter,
-  savedSlugs: string[] = []
-): MixItem[] {
-  const inCategory = items.filter((mix) =>
-    category === 'all'
-      ? true
-      : category === 'saved'
-        ? savedSlugs.includes(mix.slug)
-        : mix.category === category
-  );
-  return searchMixes(inCategory, query).map(({ mix }) => mix);
-}
