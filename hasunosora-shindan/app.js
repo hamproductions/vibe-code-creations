@@ -10,14 +10,15 @@ function readAnswers() {
   if (!m) return null;
   const out = [];
   for (const [i, ch] of [...m[1]].entries()) {
-    if (!QUESTIONS[i]?.options[+ch]) break;
+    if (!QUESTIONS[i] || !optionAt(i, +ch)) break;
     out.push(+ch);
   }
   return out;
 }
 
 const resetView = () => Object.assign(view, { picked: null, family: null, step: null });
-const isResult = answers => answers?.length === QUESTIONS.length;
+const isFinished = answers => answers?.length === QUESTIONS.length;
+const isResult = answers => isFinished(answers) && score(answers).enough;
 
 function go(answers) {
   history.pushState({ app: true }, '', answers ? `#b=${answers.join('')}` : location.pathname + location.search);
@@ -36,7 +37,7 @@ function stepText(answers) {
   const u = UI[lang];
   const step = view.step ?? answers.length;
   if (!step) return u.stepStart;
-  return `Q${step} ${QUESTIONS[step - 1][lang]} ${u.quote(QUESTIONS[step - 1].options[answers[step - 1]][lang])}`;
+  return `Q${step} ${QUESTIONS[step - 1][lang]} ${u.quote(optionAt(step - 1, answers[step - 1])[lang])}`;
 }
 
 function panel(answers) {
@@ -49,7 +50,7 @@ function panel(answers) {
 
 function figure(answers) {
   const u = UI[lang];
-  const quiz = answers && !isResult(answers);
+  const quiz = answers && !isFinished(answers);
   const mine = isResult(answers) ? score(answers).best : undefined;
   const svg = mapSvg({ lang, answers, mine, interactive: !quiz, ...view });
   if (quiz) return `<figure class="map">${svg}<figcaption>${u.caption}</figcaption></figure>`;
@@ -118,7 +119,7 @@ function quizView(answers) {
     <div class="stack">
       <div class="progress"><span>${u.progress(n + 1)}</span><progress max="${QUESTIONS.length}" value="${n}" aria-label="${u.progress(n + 1)}"></progress></div>
       <h1 class="question" tabindex="-1">${q[lang]}</h1>
-      <div class="options">${q.options.map((a, i) => `<button type="button" class="btn" data-choice="${i}">${a[lang]}</button>`).join('')}</div>
+      <div class="options">${q.options.map((a, i) => `<button type="button" class="btn" data-choice="${i}">${a[lang]}</button>`).join('')}<button type="button" class="btn skip" data-choice="${SKIP}">${SKIPPED[lang]}</button></div>
       <button type="button" class="btn" data-act="${n ? 'back' : 'home'}">${n ? u.back : u.quit}</button>
     </div>
   </div>`;
@@ -162,6 +163,22 @@ function resultView(answers) {
   </div>${browse(r.best)}`;
 }
 
+function offMapView(answers) {
+  const u = UI[lang];
+  return `<div class="split result">
+    <div class="stack">
+      <h1 class="typename" tabindex="-1">${u.offMap}</h1>
+      <p class="typedesc">${u.offMapText}</p>
+      <p class="reading">${u.offMapHint}</p>
+      <div class="actions">
+        <button type="button" class="btn primary" data-act="retake">${u.retake}</button>
+        <button type="button" class="btn" data-act="back">${u.back}</button>
+      </div>
+    </div>
+    ${figure(answers)}
+  </div>${browse()}`;
+}
+
 function render(moveFocus) {
   const u = UI[lang];
   const answers = readAnswers();
@@ -169,7 +186,7 @@ function render(moveFocus) {
   document.title = u.title;
   document.getElementById('brand').textContent = u.title;
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
-  app.innerHTML = !answers ? startView() : isResult(answers) ? resultView(answers) : quizView(answers);
+  app.innerHTML = !answers ? startView() : !isFinished(answers) ? quizView(answers) : isResult(answers) ? resultView(answers) : offMapView(answers);
   document.getElementById('foot').innerHTML = `<p><a href="${SOURCE}" target="_blank" rel="noopener">${u.source}</a></p><p>${u.unofficial}</p><ul>${u.caveats.map(c => `<li>${c}</li>`).join('')}</ul>`;
   if (moveFocus) {
     window.scrollTo(0, 0);

@@ -20,7 +20,7 @@ function finalPoint(r) {
 function journey(answers) {
   return answers.reduce((points, _, i) => {
     const r = score(answers.slice(0, i + 1));
-    return [...points, i + 1 === QUESTIONS.length ? finalPoint(r) : rawPoint(r)];
+    return [...points, i + 1 === QUESTIONS.length && r.enough ? finalPoint(r) : rawPoint(r)];
   }, [[PLOT.x, PLOT.y]]);
 }
 
