@@ -164,6 +164,7 @@ export default function App() {
         Object.entries(p.progress).filter(([slug]) => !slugs.includes(slug))
       ),
     }));
+    if (route.view !== 'mine' || selectedMix) return;
     setToast({
       text,
       onUndo: () =>
@@ -181,6 +182,7 @@ export default function App() {
   };
 
   const clearToast = useCallback(() => setToast(null), []);
+  useEffect(clearToast, [route.view, clearToast]);
 
   const changeSet = (set: string[]) =>
     navigate({ set, i: 0, panel: undefined }, route.panel ? 'commit' : 'push');

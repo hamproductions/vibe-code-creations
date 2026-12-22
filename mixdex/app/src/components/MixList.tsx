@@ -5,7 +5,7 @@ import { useDisplay } from '../display';
 import { CLAP_TOKEN } from '../data/parse';
 import { applyOshiName, previewLines } from '../utils/practiceLogic';
 import type { CodexDensity, MixItem } from '../types';
-import { StatusButton } from './status';
+import { StatusButtons } from './status';
 import { cx, IconButton } from './ui';
 
 export interface MixListItem {
@@ -64,11 +64,19 @@ function MixMeta({ mix }: { mix: MixItem }) {
   );
 }
 
-export function RowActions({ mix, actions }: { mix: MixItem; actions: MixActions }) {
+export function RowActions({
+  mix,
+  actions,
+  dense,
+}: {
+  mix: MixItem;
+  actions: MixActions;
+  dense?: boolean;
+}) {
   const { d, lang } = useDisplay();
   return (
-    <div className="relative z-10 flex shrink-0 items-center">
-      <StatusButton mix={mix} />
+    <div className="relative z-10 flex shrink-0 items-center justify-between gap-1">
+      <StatusButtons mix={mix} dense={dense} />
       <IconButton
         label={`${d.practiceThis}: ${mixTitle(mix, lang)}`}
         icon={Play}
@@ -97,11 +105,11 @@ function MixCard({ mix, snippet, actions }: MixListItem & { actions: MixActions 
           {mixSubtitle(mix, lang)}
         </p>
       )}
-      <div className="mb-2 mt-3">
+      <div className="mt-3">
         <PreviewText mix={mix} snippet={snippet} />
       </div>
-      <div className="-mr-2 mt-auto flex items-center justify-between gap-2">
-        <span className="line-clamp-2 min-w-0 text-xs text-ink-2">{trigger}</span>
+      {trigger && <p className="mt-2 text-xs text-ink-2">{trigger}</p>}
+      <div className="-mr-2 mt-auto pt-2">
         <RowActions mix={mix} actions={actions} />
       </div>
     </li>
@@ -123,7 +131,7 @@ function MixRow({ mix, snippet, actions }: MixListItem & { actions: MixActions }
         </div>
         <PreviewText mix={mix} snippet={snippet} />
       </div>
-      <RowActions mix={mix} actions={actions} />
+      <RowActions mix={mix} actions={actions} dense />
     </li>
   );
 }

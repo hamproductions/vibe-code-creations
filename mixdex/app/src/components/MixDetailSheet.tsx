@@ -19,7 +19,7 @@ import { ChantLines, StarterCall } from './chant';
 import { ScriptToggle } from './controls';
 import { timingLabel } from './MixList';
 import { QrModal } from './QrModal';
-import { StatusPicker } from './status';
+import { StatusButtons } from './status';
 import { Button, Chip, Dialog, ScrollRow } from './ui';
 
 interface MixDetailSheetProps {
@@ -105,7 +105,7 @@ export function MixDetailSheet({
             </p>
           )}
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-            <StatusPicker mix={mix} />
+            <StatusButtons mix={mix} />
             <ScriptToggle />
           </div>
           {hasOshiSlot(mix) && (

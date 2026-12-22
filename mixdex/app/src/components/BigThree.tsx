@@ -51,7 +51,7 @@ export function BigThree({
             <div className="mb-3 mt-4">
               <ChantLines tokens={mix.sequence} readings={mix.reading} layout={mix.layout} size="lg" />
             </div>
-            <div className="-mb-2 -mr-2 mt-auto flex justify-end md:-mb-3">
+            <div className="-mb-2 -mr-2 mt-auto md:-mb-3">
               <RowActions mix={mix} actions={actions} />
             </div>
           </li>

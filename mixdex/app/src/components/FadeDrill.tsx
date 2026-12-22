@@ -107,7 +107,7 @@ export function FadeDrill({
             onClick={() => onAnswer('learning')}
             className="ml-auto max-sm:flex-auto max-sm:px-2"
           >
-            {d.stillLearning}
+            {d.learning}
           </Button>
           <Button
             variant="primary"
