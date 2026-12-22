@@ -3,7 +3,7 @@ const app = document.getElementById('app');
 const stored = (() => { try { return localStorage.getItem('hasu-lang'); } catch { return null; } })();
 let lang = UI[stored] ? stored : (navigator.language || '').startsWith('ja') ? 'ja' : 'en';
 const openTypes = new Set();
-const view = { picked: null, family: null, step: null };
+const view = { picked: null, family: null };
 
 function readAnswers() {
   const m = location.hash.match(/^#b=(\d*)$/);
@@ -16,7 +16,7 @@ function readAnswers() {
   return out;
 }
 
-const resetView = () => Object.assign(view, { picked: null, family: null, step: null });
+const resetView = () => Object.assign(view, { picked: null, family: null });
 const isFinished = answers => answers?.length === QUESTIONS.length;
 const isResult = answers => isFinished(answers) && score(answers).enough;
 
@@ -33,13 +33,6 @@ function goBack(answers) {
   render(true);
 }
 
-function stepText(answers) {
-  const u = UI[lang];
-  const step = view.step ?? answers.length;
-  if (!step) return u.stepStart;
-  return `Q${step} ${QUESTIONS[step - 1][lang]} ${u.quote(optionAt(step - 1, answers[step - 1])[lang])}`;
-}
-
 function panel(answers) {
   const u = UI[lang];
   if (view.picked == null) return `<p class="note">${view.family ? FAMILIES[view.family][lang][1] : u.mapHint}</p>`;
@@ -50,31 +43,21 @@ function panel(answers) {
 
 function figure(answers) {
   const u = UI[lang];
-  const quiz = answers && !isFinished(answers);
   const mine = isResult(answers) ? score(answers).best : undefined;
-  const svg = mapSvg({ lang, answers, mine, interactive: !quiz, ...view });
-  if (quiz) return `<figure class="map">${svg}<figcaption>${u.caption}</figcaption></figure>`;
+  const svg = mapSvg({ lang, answers, mine, interactive: true, ...view });
   const filters = Object.entries(FAMILIES).map(([key, fam]) =>
     `<button type="button" class="chip ${key}" data-family="${key}" aria-pressed="${view.family === key}">${fam[lang][0]}</button>`).join('');
-  const scrub = answers ? `<div class="scrub"><label for="step">${u.scrub}</label><input type="range" id="step" min="0" max="${QUESTIONS.length}" value="${view.step ?? QUESTIONS.length}"><p id="step-text" class="note">${stepText(answers)}</p></div>` : '';
   return `<figure class="map"><div id="map-svg">${svg}</div><figcaption>${u.caption}</figcaption>
-    <div class="panel" id="panel" aria-live="polite">${panel(answers)}</div>${scrub}
+    <div class="panel" id="panel" aria-live="polite">${panel(answers)}</div>
     <div class="chips" role="group" aria-label="${u.filter}">${filters}</div></figure>`;
 }
 
 function refreshMap(focusNode) {
   const answers = readAnswers();
   const mine = isResult(answers) ? score(answers).best : undefined;
-  const from = app.querySelector('.you')?.style.transform;
   document.getElementById('map-svg').innerHTML = mapSvg({ lang, answers, mine, interactive: true, ...view });
   document.getElementById('panel').innerHTML = panel(answers);
   app.querySelectorAll('[data-family]').forEach(b => b.setAttribute('aria-pressed', b.dataset.family === view.family));
-  const text = document.getElementById('step-text');
-  if (text) {
-    text.textContent = stepText(answers);
-    document.getElementById('step').setAttribute('aria-valuetext', text.textContent);
-  }
-  animatePoint(from);
   if (focusNode != null) app.querySelector(`[data-node="${focusNode}"]`).focus({ preventScroll: true });
 }
 
@@ -115,7 +98,6 @@ function quizView(answers) {
   const n = answers.length;
   const q = QUESTIONS[n];
   return `<div class="quiz">
-    ${figure(answers)}
     <div class="stack">
       <div class="progress"><span>${u.progress(n + 1)}</span><progress max="${QUESTIONS.length}" value="${n}" aria-label="${u.progress(n + 1)}"></progress></div>
       <h1 class="question" tabindex="-1">${q[lang]}</h1>
@@ -194,17 +176,6 @@ function render(moveFocus) {
   }
 }
 
-function animatePoint(from) {
-  const dot = app.querySelector('.you');
-  if (!dot || !from) return;
-  const to = dot.style.transform;
-  dot.style.transition = 'none';
-  dot.style.transform = from;
-  dot.getBoundingClientRect();
-  dot.style.transition = '';
-  dot.style.transform = to;
-}
-
 async function copyResult() {
   const { text, url } = shareText(score(readAnswers()));
   const full = url ? `${text}\n${url}` : text;
@@ -261,9 +232,7 @@ document.addEventListener('click', e => {
     refreshMap();
   } else if (choice != null) {
     if (e.detail > 1) return;
-    const from = app.querySelector('.you')?.style.transform;
     go([...readAnswers(), +choice]);
-    animatePoint(from);
   } else ACTIONS[act]?.();
 });
 
@@ -283,22 +252,14 @@ app.addEventListener('keydown', e => {
   } else if (e.key === 'Escape' && view.picked != null) pick(view.picked, true);
 });
 
-app.addEventListener('input', e => {
-  if (e.target.id !== 'step') return;
-  view.step = +e.target.value;
-  refreshMap();
-});
-
 app.addEventListener('toggle', e => {
   const id = e.target.dataset?.type;
   if (id) openTypes[e.target.open ? 'add' : 'delete'](id);
 }, true);
 
 addEventListener('popstate', () => {
-  const from = app.querySelector('.you')?.style.transform;
   resetView();
   render(true);
-  animatePoint(from);
 });
 
 render(false);

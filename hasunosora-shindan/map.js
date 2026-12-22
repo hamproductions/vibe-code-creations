@@ -38,17 +38,10 @@ function finalPoint(r) {
   return [cx + dx / length * rx * .86, cy + dy / length * ry * .86];
 }
 
-function journey(answers) {
-  return answers.reduce((points, _, i) => {
-    const r = score(answers.slice(0, i + 1));
-    return [...points, i + 1 === QUESTIONS.length && r.enough ? finalPoint(r) : rawPoint(r)];
-  }, [[PLOT.x, PLOT.y]]);
-}
-
 const isDimmed = (i, { picked, family }) =>
   picked != null ? picked !== i : family ? TYPES[i].f !== family : false;
 
-function mapSvg({ lang, answers, mine, interactive, picked, family, step, fixed }) {
+function mapSvg({ lang, answers, mine, interactive, picked, family, fixed }) {
   const u = UI[lang];
   const only = (kind, content) => !fixed ? `<g class="${kind}">${content}</g>` : kind === fixed ? content : '';
   const defs = Object.entries(FAMILIES).map(([k, { color }]) => `<radialGradient id="g-${k}"><stop offset="0" stop-color="${color}" stop-opacity=".2"/><stop offset=".65" stop-color="${color}" stop-opacity=".32"/><stop offset="1" stop-color="${color}" stop-opacity=".75"/></radialGradient>`).join('');
@@ -69,12 +62,9 @@ function mapSvg({ lang, answers, mine, interactive, picked, family, step, fixed 
   }).join('');
   const axes = (names, s) => axisBox(PLOT.x, 36, names[0], s) + axisBox(PLOT.x, 866, names[1], s) + axisBox(0, PLOT.y, names[2], s) + axisBox(1199, PLOT.y, names[3], s);
   let you = '';
-  if (answers) {
-    const points = journey(answers).slice(0, (step ?? answers.length) + 1);
-    const [px, py] = points.at(-1);
-    you = `<polyline class="trail" points="${points.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" opacity=".8"/>
-      ${points.slice(0, -1).map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#fff"/>`).join('')}
-      <g class="you" style="transform: translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)"${fixed ? ` transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"` : ''}>
+  if (mine != null) {
+    const [px, py] = finalPoint(score(answers));
+    you = `<g class="you" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})">
       <circle r="24" fill="none" stroke="#000" stroke-width="14"/><circle r="24" fill="none" stroke="#fff" stroke-width="7"/><circle r="10" fill="#fff" stroke="#000" stroke-width="4"/></g>`;
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1199 902" ${interactive ? 'role="group"' : 'role="img"'} aria-label="${esc(u.mapLabel + (mine != null ? ` ${u.mapYou(TYPES[mine][lang][0])}` : ''))}">
