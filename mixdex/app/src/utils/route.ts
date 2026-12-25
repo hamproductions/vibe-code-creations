@@ -1,4 +1,4 @@
-import type { AppView, CategoryFilter, Lang, PracticeMode } from '../types';
+import type { AppView, CategoryFilter, Lang, PracticeMode, RhythmSpeed } from '../types';
 
 export type Panel = 'guide' | 'pick';
 
@@ -13,12 +13,15 @@ export interface Route {
   mode: PracticeMode;
   i: number;
   ext: boolean;
+  speed: RhythmSpeed;
+  line?: number;
 }
 
 export type NavigateHow = 'push' | 'replace' | 'overlay' | 'commit';
 
 const PANELS: Panel[] = ['guide', 'pick'];
 const MODES: PracticeMode[] = ['fade', 'order', 'quiz'];
+const SPEEDS: RhythmSpeed[] = ['50', '75', '100'];
 const CATEGORIES: CategoryFilter[] = [
   'all',
   'Basic',
@@ -27,6 +30,11 @@ const CATEGORIES: CategoryFilter[] = [
   'Language Variant',
   'Theme',
 ];
+
+function parseLine(value: string | null): number | undefined {
+  const line = Number.parseInt(value || '', 10);
+  return line > 0 ? line - 1 : undefined;
+}
 
 export function parseRoute(hash: string): Route {
   const raw = hash.replace(/^#\/?/, '');
@@ -52,6 +60,8 @@ export function parseRoute(hash: string): Route {
     mode: modeParam && MODES.includes(modeParam) ? modeParam : 'fade',
     i: Math.max(0, Number.parseInt(params.get('i') || '0', 10) || 0),
     ext: params.get('ext') === '1',
+    speed: SPEEDS.find((speed) => speed === params.get('speed')) ?? '100',
+    line: parseLine(params.get('line')),
   };
 
   if (seg1 === 'mix' && seg2) route.mix = seg2;
@@ -70,7 +80,11 @@ export function buildHash(route: Route): string {
     if (route.i > 0) params.set('i', String(route.i));
     if (route.ext) params.set('ext', '1');
   }
-  if (route.mix) params.set('mix', route.mix);
+  if (route.mix) {
+    params.set('mix', route.mix);
+    if (route.line !== undefined) params.set('line', String(route.line + 1));
+  }
+  if (route.speed !== '100') params.set('speed', route.speed);
   if (route.panel) params.set('panel', route.panel);
   if (route.lang) params.set('lang', route.lang);
   const query = params.toString().replace(/%2C/g, ',');

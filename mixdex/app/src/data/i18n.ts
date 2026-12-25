@@ -1,5 +1,7 @@
 import type { CategoryFilter, Lang, MixCategory } from '../types';
 
+const VOICE_CREDIT = 'VOICEVOX:玄野武宏、VOICEVOX:白上虎太郎、VOICEVOX:麒ヶ島宗麟';
+
 const DICT = {
   en: {
     navLabel: 'Main',
@@ -71,6 +73,24 @@ const DICT = {
     sourcesAndNotes: 'Notes and sources',
     variantsHeading: 'Versions',
     clap: 'Clap',
+    // Rhythm
+    rhythmPlay: 'Play',
+    rhythmStop: 'Stop',
+    rhythmTip: 'Dots are the syllables, long marks are bars. Tap a line to repeat it.',
+    speedLabel: 'Speed',
+    bpm: (n: number) => `${n} BPM`,
+    loopLine: (text: string) => `Repeat this line: ${text}`,
+    videoExample: 'Hear it for real',
+    videoLive: 'Live',
+    videoGuide: 'How-to',
+    videoPlay: 'Play the video',
+    videoNotice: 'Loads a player from YouTube.',
+    videoAgain: 'Play again',
+    videoFailed: 'YouTube would not play this here. The link below opens it on YouTube.',
+    voiceCredit: `Voices: ${VOICE_CREDIT}`,
+    rhythmNotMeasured: 'Rhythm not measured yet.',
+    rhythmSource: (takes: number, bars: number, [low, high]: [number, number]) =>
+      `Rhythm measured from ${takes} ${takes === 1 ? 'recording' : 'recordings'}: ${bars} bars from the first beat, ${low === high ? low : `${low} to ${high}`} BPM.`,
     close: 'Close',
     cancel: 'Cancel',
     undo: 'Undo',
@@ -243,6 +263,24 @@ const DICT = {
     sourcesAndNotes: 'メモ・出典',
     variantsHeading: 'バージョン',
     clap: 'クラップ',
+    // Rhythm
+    rhythmPlay: 'リズム再生',
+    rhythmStop: '止める',
+    rhythmTip: '点は1音ずつの位置、長い線は小節の頭です。行を押すと、そこだけ繰り返します。',
+    speedLabel: '速さ',
+    bpm: (n: number) => `${n} BPM`,
+    loopLine: (text: string) => `この行を繰り返す：${text}`,
+    videoExample: '実際のコールを聴く',
+    videoLive: 'ライブ',
+    videoGuide: '解説',
+    videoPlay: '動画を再生',
+    videoNotice: 'YouTubeのプレーヤーを読み込みます。',
+    videoAgain: 'もう一度',
+    videoFailed: 'ここではYouTubeを再生できません。下のリンクから開いてください。',
+    voiceCredit: `音声：${VOICE_CREDIT}`,
+    rhythmNotMeasured: 'リズムは未計測です。',
+    rhythmSource: (takes: number, bars: number, [low, high]: [number, number]) =>
+      `${takes}本の録音から測ったリズムです（本体${bars}小節、${low === high ? low : `${low}〜${high}`} BPM）。`,
     close: '閉じる',
     cancel: 'キャンセル',
     undo: '元に戻す',

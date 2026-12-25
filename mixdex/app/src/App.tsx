@@ -138,7 +138,7 @@ export default function App() {
 
   const openMix = (mix: MixItem) => {
     const { mix: openSlug, panel } = routeRef.current;
-    navigate({ mix: mix.slug, panel: undefined }, openSlug || panel ? 'replace' : 'overlay');
+    navigate({ mix: mix.slug, line: undefined, panel: undefined }, openSlug || panel ? 'replace' : 'overlay');
   };
 
   const openGuide = () => navigate({ panel: 'guide', mix: undefined }, 'overlay');
@@ -291,6 +291,8 @@ export default function App() {
               onOpenPicker={() => navigate({ panel: 'pick' }, 'overlay')}
               onClosePicker={closePanel}
               customSlugs={prefs.customSlugs}
+              speed={route.speed}
+              onChangeSpeed={(speed) => navigate({ speed }, 'replace')}
             />
           )}
         </main>
@@ -305,7 +307,12 @@ export default function App() {
           mix={selectedMix}
           onSelectMix={openMix}
           onStartPractice={(mix) => startPractice([mix.slug])}
-          onClose={() => closeOverlay({ mix: undefined })}
+          onClose={() => closeOverlay({ mix: undefined, line: undefined })}
+          rhythmSettings={{
+            speed: route.speed,
+            line: route.line,
+            onChange: (patch) => navigate(patch, 'replace'),
+          }}
         />
       )}
       {route.panel === 'guide' && (

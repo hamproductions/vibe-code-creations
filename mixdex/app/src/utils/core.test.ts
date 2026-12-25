@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CATALOG, groupFamilies, getFamilyVariants } from '../data/catalog';
 import { parseBody, rowsOf } from '../data/parse';
+import { RHYTHMS, rhythmRows } from '../data/rhythm';
 import { filterFamilyGroups } from './search';
 import {
   applyOshiName,
@@ -131,4 +132,21 @@ test('Order Builder window and multi-MIX Quick Quiz produce valid drills for any
   const plain = formatChantPlainText(std, 'paired', '', true);
   assert.ok(plain.includes('タイガー'));
   assert.ok(plain.includes('Tiger'));
+});
+
+test('measured rhythms name real words, run forward in time and cover the whole MIX', () => {
+  for (const [slug, rhythm] of Object.entries(RHYTHMS)) {
+    const mix = CATALOG.find((m) => m.slug === slug);
+    assert.ok(mix, `${slug} is not in the catalog`);
+    const beats = rhythm.words.flatMap((word) => word.at);
+    assert.deepEqual(beats, [...beats].sort((a, b) => a - b), `${slug} runs backwards`);
+    assert.equal(new Set(beats).size, beats.length, `${slug} has two syllables on one beat`);
+    const spoken = [...new Set(rhythm.words.map((word) => word.token))].filter((t) => t >= 0);
+    const expected = mix.sequence.flatMap((token, i) => (token.trim() === '👏' ? [] : [i]));
+    assert.deepEqual(spoken, expected, `${slug} misses a word`);
+    const rows = rhythmRows(mix, rhythm);
+    rows.forEach((row, i) => i > 0 && assert.equal(row.start, rows[i - 1].end, `${slug} skips time`));
+    assert.equal(rows.flatMap((row) => row.words).length, rhythm.words.length);
+    assert.ok(rhythm.takes >= 1 && rhythm.clips.length >= 1, `${slug} has no recording behind it`);
+  }
 });

@@ -107,6 +107,7 @@ export function ChantStage({
   gapIndices,
   peeked,
   onTogglePeek,
+  calledIndex,
 }: {
   mix: MixItem;
   includeExtension: boolean;
@@ -114,6 +115,7 @@ export function ChantStage({
   gapIndices: Set<number>;
   peeked: Set<number>;
   onTogglePeek: (index: number) => void;
+  calledIndex?: number;
 }) {
   const { d, oshiName, scriptMode } = useDisplay();
 
@@ -127,11 +129,13 @@ export function ChantStage({
     const cell = cx(
       'flex min-h-16 flex-1 items-center justify-center rounded-lg border px-3 py-2.5 text-center transition-colors',
       rowLength <= 2 ? 'basis-[8rem]' : 'basis-[5.5rem]',
-      hidden
-        ? 'border-dashed border-edge bg-sunken hover:border-accent'
-        : isHideable
-          ? 'border-edge bg-surface'
-          : 'border-line bg-surface'
+      index === calledIndex
+        ? 'border-accent bg-accent-tint'
+        : hidden
+          ? 'border-dashed border-edge bg-sunken hover:border-accent'
+          : isHideable
+            ? 'border-edge bg-surface'
+            : 'border-line bg-surface'
     );
     const text = <TokenText jp={jp} ro={ro} size="lg" fade={fade} align="center" />;
 

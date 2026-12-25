@@ -23,6 +23,8 @@ export type AppView = 'codex' | 'practice' | 'mine';
 
 export type PracticeMode = 'fade' | 'order' | 'quiz';
 
+export type RhythmSpeed = '50' | '75' | '100';
+
 export type FadeLevel = 'read' | 'hints' | 'gaps' | 'blind';
 
 export interface MixReference {

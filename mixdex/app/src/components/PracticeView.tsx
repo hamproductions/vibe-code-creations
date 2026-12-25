@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { EyeOff, ListOrdered, MessageCircleQuestion, RotateCcw } from 'lucide-react';
 import { BIG3, resolveMixes } from '../data/families';
 import { useDisplay } from '../display';
-import type { FadeLevel, LearnStatus, PracticeMode } from '../types';
+import type { FadeLevel, LearnStatus, PracticeMode, RhythmSpeed } from '../types';
 import { ScriptToggle } from './controls';
 import { DrillCard, DrillResult, type QueueState } from './drill';
 import { FadeDrill } from './FadeDrill';
@@ -28,6 +28,8 @@ interface PracticeViewProps {
   onOpenPicker: () => void;
   onClosePicker: () => void;
   customSlugs: string[];
+  speed: RhythmSpeed;
+  onChangeSpeed: (speed: RhythmSpeed) => void;
 }
 
 function shuffled<T>(items: T[]): T[] {
@@ -55,6 +57,8 @@ export function PracticeView({
   onOpenPicker,
   onClosePicker,
   customSlugs,
+  speed,
+  onChangeSpeed,
 }: PracticeViewProps) {
   const { d, progress, setStatus } = useDisplay();
   const [done, setDone] = useState<Set<string>>(() => new Set());
@@ -226,6 +230,8 @@ export function PracticeView({
                 fadeLevel={fadeLevel}
                 onChangeFadeLevel={onChangeFadeLevel}
                 onAnswer={answer}
+                speed={speed}
+                onChangeSpeed={onChangeSpeed}
               />
             ))}
 

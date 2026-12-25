@@ -6,11 +6,13 @@ import {
   ExternalLink,
   Play,
   QrCode as QrIcon,
+  Square,
   TriangleAlert,
 } from 'lucide-react';
 import { getFamilyVariants } from '../data/catalog';
 import { dexNumber } from '../data/families';
 import { categoryLabel, mixSubtitle, mixTitle } from '../data/i18n';
+import { rhythmOf } from '../data/rhythm';
 import { useDisplay } from '../display';
 import { useCopy } from '../hooks/useCopy';
 import { formatChantPlainText, hasOshiSlot } from '../utils/practiceLogic';
@@ -19,6 +21,7 @@ import { ChantLines, StarterCall } from './chant';
 import { ScriptToggle } from './controls';
 import { timingLabel } from './MixList';
 import { QrModal } from './QrModal';
+import { RhythmSection, useMixRhythm, type RhythmSettings } from './RhythmSection';
 import { StatusButtons } from './status';
 import { Button, Chip, Dialog, ScrollRow } from './ui';
 
@@ -27,6 +30,11 @@ interface MixDetailSheetProps {
   onSelectMix: (mix: MixItem) => void;
   onStartPractice: (mix: MixItem) => void;
   onClose: () => void;
+  rhythmSettings: RhythmSettings;
+}
+
+function hasEnding(mix: MixItem, rhythm: ReturnType<typeof rhythmOf>): boolean {
+  return !!rhythm?.words.some((word) => word.token >= mix.sequence.length);
 }
 
 export function MixDetailSheet({
@@ -34,10 +42,15 @@ export function MixDetailSheet({
   onSelectMix,
   onStartPractice,
   onClose,
+  rhythmSettings,
 }: MixDetailSheetProps) {
   const { d, lang, scriptMode, oshiName, setOshiName } = useDisplay();
   const [copyState, copy] = useCopy();
   const [qrOpen, setQrOpen] = useState(false);
+
+  const rhythm = rhythmOf(mix);
+  const player = useMixRhythm(mix, rhythm, rhythmSettings);
+  const playing = player.source !== null;
 
   const variants = getFamilyVariants(mix.slug);
   const timing = timingLabel(mix, d);
@@ -65,9 +78,19 @@ export function MixDetailSheet({
       }
       footer={
         <div className="flex gap-2">
+          {rhythm && (
+            <Button
+              variant="primary"
+              icon={playing ? Square : Play}
+              onClick={playing ? player.stop : () => void player.play()}
+              className="max-sm:flex-1"
+            >
+              {playing ? d.rhythmStop : d.rhythmPlay}
+            </Button>
+          )}
           <Button
-            variant="primary"
-            icon={Play}
+            variant={rhythm ? 'secondary' : 'primary'}
+            icon={rhythm ? undefined : Play}
             onClick={() => onStartPractice(mix)}
             className="max-sm:flex-1"
           >
@@ -124,8 +147,20 @@ export function MixDetailSheet({
 
         <div className="space-y-5 border-t border-line pt-5">
           <StarterCall mix={mix} />
-          <ChantLines tokens={mix.sequence} readings={mix.reading} layout={mix.layout} />
-          {mix.extension.length > 0 && (
+          {rhythm ? (
+            <RhythmSection
+              mix={mix}
+              rhythm={rhythm}
+              settings={rhythmSettings}
+              player={player}
+            />
+          ) : (
+            <>
+              <ChantLines tokens={mix.sequence} readings={mix.reading} layout={mix.layout} />
+              <p className="text-xs text-ink-3">{d.rhythmNotMeasured}</p>
+            </>
+          )}
+          {mix.extension.length > 0 && !hasEnding(mix, rhythm) && (
             <div>
               <div className="mb-2 flex gap-3 text-xs font-bold text-accent">
                 {d.optionalEnding}

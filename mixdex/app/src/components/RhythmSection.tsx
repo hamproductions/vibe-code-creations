@@ -1,0 +1,108 @@
+import { useMemo } from 'react';
+import { rhythmRows, type MixRhythm } from '../data/rhythm';
+import { useDisplay } from '../display';
+import { useRhythm } from '../hooks/useRhythm';
+import type { MixItem, RhythmSpeed } from '../types';
+import { SoundToggle } from './controls';
+import { RhythmChant } from './RhythmChant';
+import { cx, Segmented } from './ui';
+import { VideoExample } from './VideoExample';
+
+export interface RhythmSettings {
+  speed: RhythmSpeed;
+  line: number | undefined;
+  onChange: (patch: { speed?: RhythmSpeed; line?: number | undefined }) => void;
+}
+
+const SPEEDS: RhythmSpeed[] = ['50', '75', '100'];
+
+export function useMixRhythm(
+  mix: MixItem,
+  rhythm: MixRhythm | undefined,
+  { speed, line }: Pick<RhythmSettings, 'speed' | 'line'>
+) {
+  const range = useMemo(() => {
+    if (!rhythm) return { start: 0, end: 0, loop: false };
+    const rows = rhythmRows(mix, rhythm);
+    const row = line === undefined ? undefined : rows[line];
+    return row
+      ? { start: row.start, end: row.end, loop: true }
+      : { start: rows[0].start, end: rows[rows.length - 1].end, loop: false };
+  }, [mix, rhythm, line]);
+  const voiceUrl = rhythm && `./voices/${mix.slug}-${speed}.m4a`;
+  return useRhythm(rhythm, range, Number(speed) / 100, voiceUrl);
+}
+
+export function SpeedControl({
+  bpm,
+  speed,
+  onChange,
+  compact = false,
+}: {
+  compact?: boolean;
+  bpm: number;
+  speed: RhythmSpeed;
+  onChange: (speed: RhythmSpeed) => void;
+}) {
+  const { d } = useDisplay();
+  return (
+    <div className="flex items-center gap-2">
+      <Segmented<RhythmSpeed>
+        label={d.speedLabel}
+        value={speed}
+        onChange={onChange}
+        options={SPEEDS.map((value) => ({ value, label: `${value}%` }))}
+      />
+      <span className={cx('text-xs tabular-nums text-ink-3', compact && 'max-sm:hidden')}>
+        {d.bpm(Math.round((bpm * Number(speed)) / 100))}
+      </span>
+    </div>
+  );
+}
+
+export function RhythmSection({
+  mix,
+  rhythm,
+  settings,
+  player,
+}: {
+  mix: MixItem;
+  rhythm: MixRhythm;
+  settings: RhythmSettings;
+  player: ReturnType<typeof useMixRhythm>;
+}) {
+  const { d } = useDisplay();
+  const { speed, line, onChange } = settings;
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <SpeedControl
+          bpm={rhythm.bpm}
+          speed={speed}
+          onChange={(next) => onChange({ speed: next })}
+        />
+        <SoundToggle />
+      </div>
+      <p className="text-xs text-ink-3">{d.rhythmTip}</p>
+      <RhythmChant
+        mix={mix}
+        rhythm={rhythm}
+        loopRow={line}
+        onLoopRow={(next) => onChange({ line: next })}
+        beat={player.beat}
+        playing={player.source !== null}
+      />
+      {rhythm.clips.length > 0 && (
+        <VideoExample
+          key={mix.slug}
+          clips={rhythm.clips}
+          clipRef={player.clipRef}
+          onPlaying={player.onVideo}
+        />
+      )}
+      <p className="text-xs leading-relaxed text-ink-3">
+        {d.rhythmSource(rhythm.takes, rhythm.beats / 4, rhythm.bpmRange)} {d.voiceCredit}
+      </p>
+    </div>
+  );
+}

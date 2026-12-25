@@ -1,13 +1,17 @@
-import { useMemo, useState } from 'react';
-import { Check, Eye, EyeOff, ScanEye, Shuffle } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Check, Eye, EyeOff, Play, ScanEye, Shuffle, Square } from 'lucide-react';
 import { CLAP_TOKEN } from '../data/parse';
+import { rhythmOf } from '../data/rhythm';
 import { useDisplay } from '../display';
 import { lastInputWasPointer } from '../hooks/lastInput';
 import { useHotkeys } from '../hooks/useHotkeys';
+import { useCalledToken } from '../hooks/useRhythm';
 import { buildGapIndices } from '../utils/practiceLogic';
-import type { FadeLevel, LearnStatus, MixItem } from '../types';
+import type { FadeLevel, LearnStatus, MixItem, RhythmSpeed } from '../types';
 import { ChantStage, StarterCall } from './chant';
 import { DrillCard, KeyTip, MixHeader, type QueueState } from './drill';
+import { SoundToggle } from './controls';
+import { SpeedControl, useMixRhythm } from './RhythmSection';
 import { Button, IconButton, Segmented } from './ui';
 
 interface FadeDrillProps {
@@ -17,6 +21,8 @@ interface FadeDrillProps {
   fadeLevel: FadeLevel;
   onChangeFadeLevel: (level: FadeLevel) => void;
   onAnswer: (status: LearnStatus) => void;
+  speed: RhythmSpeed;
+  onChangeSpeed: (speed: RhythmSpeed) => void;
 }
 
 export function FadeDrill({
@@ -26,6 +32,8 @@ export function FadeDrill({
   fadeLevel,
   onChangeFadeLevel,
   onAnswer,
+  speed,
+  onChangeSpeed,
 }: FadeDrillProps) {
   const { d } = useDisplay();
   const [gapSeed, setGapSeed] = useState(1);
@@ -47,6 +55,15 @@ export function FadeDrill({
   );
   const nextHidden = hidden.find((i) => !peeked.has(i));
   const allRevealed = hidden.length > 0 && nextHidden === undefined;
+
+  const rhythm = rhythmOf(mix);
+  const player = useMixRhythm(mix, rhythm, { speed, line: undefined });
+  const playing = player.source !== null;
+  const calledIndex = useCalledToken(rhythm, playing, player.beat);
+  useEffect(() => {
+    if (calledIndex === undefined) return;
+    setPeeked((prev) => (prev.has(calledIndex) ? prev : new Set(prev).add(calledIndex)));
+  }, [calledIndex]);
 
   const togglePeek = (index: number) =>
     setPeeked((prev) => {
@@ -143,6 +160,22 @@ export function FadeDrill({
           </div>
         )}
       </div>
+      {rhythm && (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Button
+            icon={playing ? Square : Play}
+            onClick={() => {
+              if (playing) return player.stop();
+              setPeeked(new Set());
+              void player.play();
+            }}
+          >
+            {playing ? d.rhythmStop : d.rhythmPlay}
+          </Button>
+          <SpeedControl compact bpm={rhythm.bpm} speed={speed} onChange={onChangeSpeed} />
+          <SoundToggle />
+        </div>
+      )}
       <ChantStage
         mix={mix}
         includeExtension={includeExt}
@@ -150,6 +183,7 @@ export function FadeDrill({
         gapIndices={gapIndices}
         peeked={peeked}
         onTogglePeek={togglePeek}
+        calledIndex={calledIndex}
       />
       {hidden.length > 0 && <KeyTip keys={d.fadeTipKey}>{d.fadeTip}</KeyTip>}
     </DrillCard>

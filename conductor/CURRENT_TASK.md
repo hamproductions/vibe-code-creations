@@ -1,4 +1,38 @@
-# MIXDEX UI and UX overhaul
+# MIXDEX measured rhythm
+
+## Request
+
+1. Measure the real rhythm of the most-called 30% of MIXes from recordings, prove it, and make it learnable in the MIX view, with video examples.
+2. Let VOICEVOX voices call the MIXes. Snap to the beat, and include the starter call (始動).
+3. Publish when finished and checked. No unmeasured rhythm may be shown as measured.
+
+## Result
+
+- 27 of 87 MIXes chosen by use, with evidence: `mixdex/research/ranking.md`.
+- 12 measured, 15 not: `mixdex/research/rhythms.md` has method, scores, recordings and the reason for each missing one.
+- MIX view: words on their beats, 4-beat count-in, 50, 75 and 100% speed, tap a line to repeat it, VOICEVOX crowd, YouTube example on the same clock. Links keep `speed` and `line`.
+- Memory Fade can play along and opens each hidden word on its beat.
+- Starter call measured and played for スタンダード and 日本語. The other MIXes start from the count-in.
+
+## Rules
+
+- Rhythm data comes only from `mixdex/research/scripts`. Never fill a missing MIX by guessing; it shows 「リズムは未計測です」.
+- No other people's audio or video in this public repository. Voices in `mixdex/voices/` are VOICEVOX and need the credit shown under each rhythm.
+- `mixdex/voices/` is served as is. The build does not touch it.
+
+## Verification
+
+- Every pattern scored against every recording, most also with a pattern learned without that recording.
+- One independent review of 15 patterns from pictures: 3 passed, 9 got fixes, 3 were rejected. All fixes were applied and scored again. アイヌ, アッチェレ and ホグワーツ were dropped. 混沌 was kept because a second recording shows the four ワ the reviewer could not see. The reviewer did not see the corrected versions.
+- Voices: each syllable heard by a speech model at its beat, at all three speeds.
+- Production build: 12 of 12 MIXes play with voice and moving words, no overlap or overflow at 390px. Video playback and its words checked on スタンダード. Types clean, unit tests 8 of 8. Not tested on a physical phone or in Safari.
+
+## Open
+
+- 15 MIXes need better recordings. YouTube refused most downloads on 2026-12-25; browser cookies were not used.
+- `REJECTED` in `readings.py` lists what each dropped MIX would need.
+
+# Earlier: UI and UX overhaul
 
 ## Request
 

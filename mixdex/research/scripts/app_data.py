@@ -7,8 +7,38 @@ APP = Path(__file__).parents[2] / "app/src/data/rhythm.json"
 CLIPS = 2
 STARTER = {"シャー": "しゃー", "イクゾー": "行くぞー"}
 
+# Blocks that are said as several words, cut in MIXDEX's own writing. A bar separates words, a space separates blocks.
+WRITTEN = {
+    "japanese": "化|繊",
+    "world-chaos": "ワールド|カオス 金剛|山 翔|襲|叉",
+    "kahen-3ren": "人造|ファイヤ|ファイボ|ワイパー タイガー|タイガー|タタタタ|タイガー チャペ|アペ|カラ|キナ チャペ|アペ|カラ|キナ ミョーホン|トゥスケ|👏|ワイパー ファイ|ヤー|ファイ|ヤー|虎|虎|カラ|キナ "
+                  "チャペ|アペ|ファーマー|海女|海女|ジャスパー 虎|タイガー 虎|タイガー 人造|繊維 イェッ|タイガー",
+    "ginga": "銀河に|轟く|歌声と 地球に|花咲く|その笑顔 お前が|好きだと|輝き|叫ぶ 行くぜ|全力|どこまでも 光の|ごとく|駆け巡る",
+    "myohon-square": "ミョーホン|トゥスケ 化繊|飛|除去 ジャー|ジャー",
+    "pan-short": "ポケモン|パン フレッシュ|ブレッド 伊藤|パン 松|たか子！ 松|たか子 ヤマザキ|春の|パン|まつり!",
+    "tanbo": "農|林|業 水|産|業 魚の|様子も 田んぼの|様子が",
+}
+
+
+def written(slug, words):
+    """Kana is only for the voices. On screen every word keeps the writing of the catalog."""
+    count = {}
+    for word in words:
+        count[word["token"]] = count.get(word["token"], 0) + 1
+    split = [token for token in count if token >= 0 and count[token] > 1]
+    blocks = [block.split("|") for block in WRITTEN.get(slug, "").split()]
+    assert len(split) == len(blocks), (slug, len(split), len(blocks))
+    for token, block in zip(split, blocks):
+        parts = [part for part in block if part != "👏"]
+        mine = [word for word in words if word["token"] == token]
+        assert len(parts) == len(mine), (slug, block)
+        for word, part in zip(mine, parts):
+            word["text"] = part
+    return {token: "".join(block) for token, block in zip(split, blocks)}
+
+
 rhythms, infos = json.loads(Path(sys.argv[1]).read_text()), Path(sys.argv[2])
-out = {}
+out, checks = {}, {}
 for slug, item in rhythms.items():
     if not item:
         continue
@@ -22,6 +52,12 @@ for slug, item in rhythms.items():
         clips.append({"video": proof["video"], "title": info["title"], "channel": info["uploader"], "kind": proof["kind"], "start": round(max(0, proof["zero"] - 8 * beat), 2),
                       "end": round(proof["zero"] + (item["beats"] + 1) * beat, 2), "beatZero": proof["zero"], "bpm": proof["bpm"]})
     words = [{**word, "text": STARTER[word["text"]] if word["token"] < 0 else word["text"], "at": [at for at in word["at"] if at is not None]} for word in item["words"]]
+    checks[slug] = written(slug, words)
     out[slug] = {key: item[key] for key in ("beats", "bpm", "bpmRange", "takes", "spread", "lead")} | {"words": words, "claps": item["claps"], "clips": clips}
 APP.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + "\n")
+if len(sys.argv) > 3:
+    catalog = {mix["slug"]: mix["sequence"] for mix in json.loads(Path(sys.argv[3]).read_text())}
+    for slug, blocks in checks.items():
+        for token, text in blocks.items():
+            assert text == catalog[slug][token], (slug, text, catalog[slug][token])
 print(len(out), "MIXes", APP.stat().st_size, "bytes", sorted(out))
