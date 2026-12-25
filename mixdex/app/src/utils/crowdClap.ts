@@ -1,8 +1,6 @@
 const PEOPLE = 14;
-const REFLECTIONS = 7;
 const SPREAD = 0.024;
-const ROOM = 0.2;
-const LENGTH = 0.34;
+const LENGTH = 0.1;
 const VARIANTS = 3;
 const LEVEL = 0.44;
 
@@ -36,7 +34,7 @@ function addHands(
   }
 }
 
-/** A small crowd: every pair of hands meets a little apart, and the room answers for a fifth of a second. */
+/** A small crowd: every pair of hands meets a little apart. Dry, so it has no echo. */
 export function crowdClap(rate: number): Float32Array<ArrayBuffer>[] {
   const channels = [0, 1].map(() => new Float32Array(Math.floor(LENGTH * rate)));
   for (let person = 0; person < PEOPLE; person++) {
@@ -45,11 +43,6 @@ export function crowdClap(rate: number): Float32Array<ArrayBuffer>[] {
     const decay = between(0.004, 0.009);
     const level = between(0.5, 1);
     addHands(channels, rate, time, pitch, decay, level, between(0.25, 0.75));
-    for (let k = 0; k < REFLECTIONS; k++) {
-      const delay = between(0.01, ROOM);
-      const faded = level * 0.4 * Math.exp(-delay / 0.055);
-      addHands(channels, rate, time + delay, pitch * 0.75, decay * 1.6, faded, Math.random());
-    }
   }
   const peak = Math.max(...channels.map((c) => c.reduce((top, v) => Math.max(top, Math.abs(v)), 0)));
   for (const channel of channels) {

@@ -1,7 +1,7 @@
-"""Run on Colab next to a VOICEVOX engine. A small crowd of Zundamons calls every MIX, each hit on its beat.
+"""Run on Colab next to a VOICEVOX engine. Zundamon calls every MIX, each hit on its beat.
 
 Whole words are said with the model's own melody and flow. Only the time between hits is changed: a little by length, the rest
-by silence, so nothing is stretched. The crowd is the same call in several styles and heights, slightly apart, in a small room.
+by silence, so nothing is stretched. One dry voice: no copies, no room, because both are heard as an echo.
 """
 import io
 import json
@@ -21,13 +21,12 @@ ENGINE = "http://127.0.0.1:50021"
 OUT = Path("/content/voices")
 RATE = 24000
 SPEEDS = (50, 75, 100)
-CROWD = ((3, 0, 1.15), (7, -60, 1.2), (1, 50, 1.0))
-TWINS = (-0.045, 0.03, 0.055)
-LIFT, FOLLOWERS, APART, ROOM = 0.06, 0.55, 0.035, 0.28
+STYLE, MELODY, LIFT = 3, 1.15, 0.06
 LONGEST, SHOUT, LAST = 1.6, 3.2, 1.15
 SHORT_PAUSE = 0.045
-TYPICAL, WEAK, TRIES, GROW = 0.05, 0.35, 4, 1.4
-PRE = 0.05
+TYPICAL, WEAK, WEAK_TO, TRIES, GROW = 0.05, 0.4, 0.7, 4, 1.3
+EVEN, MOST_GAIN = 0.75, 3.0
+PRE, RUN_UP = 0.05, 0.14
 
 
 def post(path, body=None, **query):
@@ -37,27 +36,34 @@ def post(path, body=None, **query):
         return response.read()
 
 
-def spoken(text, style):
+def spoken(text):
     """How the model says the word by itself. Unusual words are given to it sound by sound."""
-    query = json.loads(post("/audio_query", text=text, speaker=style))
+    query = json.loads(post("/audio_query", text=text, speaker=STYLE))
     if sum(len(phrase["moras"]) for phrase in query["accent_phrases"]) != len(morae(text)):
         kana, vowel = "", "ア"
         for sound, letters in morae(text):
             kana += vowel if sound == "ー" else sound
             vowel = {"a": "ア", "i": "イ", "u": "ウ", "e": "エ", "o": "オ"}.get(letters[-1:], vowel)
         first = 2 if kana[1:2] in tuple("ァィゥェォャュョ") else 1
-        query["accent_phrases"] = json.loads(post("/accent_phrases", text=kana[:first] + "'" + kana[first:], speaker=style, is_kana="true"))
+        query["accent_phrases"] = json.loads(post("/accent_phrases", text=kana[:first] + "'" + kana[first:], speaker=STYLE, is_kana="true"))
     return query
 
 
-def phrase(moras, gap):
-    pause = {"text": "、", "consonant": None, "consonant_length": None, "vowel": "pau", "vowel_length": gap, "pitch": 0} if gap > 0 else None
-    return {"moras": moras, "accent": 1, "pause_mora": pause, "is_interrogative": False}
+def faded(sound, rise, fall):
+    sound = sound.copy()
+    for size, part in ((int(rise * RATE), slice(None)), (int(fall * RATE), slice(None, None, -1))):
+        size = min(size, len(sound))
+        sound[part][:size] *= np.linspace(0, 1, size)
+    return sound
 
 
-def say(word, following, spb, style, cents, melody):
-    """One word with every hit in its place. Returns the sound and the second of its first vowel."""
-    query = spoken(word["text"], style)
+def say(word, following, spb):
+    """One word with every hit in its place. Returns the sound and the second of its first vowel.
+
+    The model says the word in one breath, and the pieces are moved apart afterwards. With a pause inside the word, or a vowel
+    at its start, the model swallows the vowel. So there is no pause, and a vowel or a weak sound at the start gets a run-up (マ) that is cut off.
+    """
+    query = spoken(word["text"])
     moras = [mora for part in query["accent_phrases"] for mora in part["moras"]]
     assert len(moras) == len(word["at"]), (word["text"], len(moras))
     heads = [i for i, at in enumerate(word["at"]) if at is not None]
@@ -65,10 +71,13 @@ def say(word, following, spb, style, cents, melody):
     middle = float(np.mean(heights)) if heights else math.log(300)
     for mora in moras:
         if mora["pitch"] > 0:
-            mora["pitch"] = middle + (mora["pitch"] - middle) * melody + cents * math.log(2) / 1200 + LIFT
+            mora["pitch"] = middle + (mora["pitch"] - middle) * MELODY + LIFT
+    ma = [{"text": "マ", "consonant": "m", "consonant_length": 0.06, "vowel": "a", "vowel_length": RUN_UP, "pitch": middle + LIFT}]
+    run_up = [] if moras[0]["consonant"] else ma
+    first = moras[0]["consonant_length"] or 0
     grown = [1.0] * len(heads)
     for _ in range(TRIES):
-        phrases, starts, clock = [], [], 0.0
+        said, cuts, clock, joined = [], [], PRE + (0.06 + RUN_UP) * len(run_up), False
         for k, head in enumerate(heads):
             last = k + 1 == len(heads)
             part = [dict(mora) for mora in moras[head:heads[k + 1] if not last else None]]
@@ -79,24 +88,47 @@ def say(word, following, spb, style, cents, melody):
             most = own * (SHOUT if word["text"] == "アー" else LONGEST) * grown[k]
             wanted = min(room - SHORT_PAUSE, max(own + inner, 0.24) * LAST * grown[k]) if last and word["text"] != "アー" else room - ahead - (SHORT_PAUSE if last else 0)
             length = max(0.05 * len(part), min(wanted - inner, most))
-            gap = 0 if last else wanted - inner - length
-            if 0 < gap <= SHORT_PAUSE:
-                length, gap = length + gap, 0
+            if not last and 0 < wanted - inner - length <= SHORT_PAUSE:
+                length = wanted - inner
             for mora in part:
                 mora["vowel_length"] *= length / own
-            starts.append((clock, clock + inner + length))
-            clock += inner + length + max(0, gap) + ahead
-            phrases.append(phrase(part, gap))
-        query |= {"accent_phrases": phrases, "prePhonemeLength": PRE, "postPhonemeLength": 0.08, "outputSamplingRate": RATE, "outputStereo": False}
-        sound, _ = soundfile.read(io.BytesIO(post("/synthesis", query, speaker=style)), dtype="float64")
-        vowel = PRE + (moras[0]["consonant_length"] or 0)
-        levels = [peak(sound[max(0, int((vowel + a - 0.04) * RATE)):int((vowel + b) * RATE)]) for a, b in starts]
+            opening = part[0]["consonant_length"] or 0
+            cuts.append({"from": clock, "vowel": clock + opening, "to": clock + opening + inner + length, "at": (word["at"][head] - word["at"][heads[0]]) * spb, "joined": joined})
+            joined = not last and wanted - inner - length < 0.001
+            clock = cuts[-1]["to"]
+            said += part
+        query |= {"accent_phrases": [{"moras": run_up + said, "accent": 1, "pause_mora": None, "is_interrogative": False}], "prePhonemeLength": PRE, "postPhonemeLength": 0.08, "outputSamplingRate": RATE, "outputStereo": False}
+        whole, _ = soundfile.read(io.BytesIO(post("/synthesis", query, speaker=STYLE)), dtype="float64")
+        levels = np.array([peak(whole[int((cut["vowel"] - 0.02) * RATE):int(cut["to"] * RATE)]) for cut in cuts])
         weak = [k for k, level in enumerate(levels) if level < WEAK * max(TYPICAL, float(np.median(levels)))]
         if not weak:
             break
+        if weak[0] == 0:
+            run_up = ma
         for k in weak:
             grown[k] *= GROW
-    return sound, vowel
+            mora = moras[heads[k]]
+            if mora["vowel"] in "AIUEO":
+                mora |= {"vowel": mora["vowel"].lower(), "pitch": middle + LIFT}
+    out = np.zeros(int((first + cuts[-1]["at"] + cuts[-1]["to"] - cuts[-1]["vowel"] + 0.1) * RATE))
+    target = max(TYPICAL, float(np.median(levels)))
+    lift = np.ones(len(whole))
+    for cut, level in zip(cuts, levels):
+        lift[int(cut["from"] * RATE):int(cut["to"] * RATE)] = np.clip(target * WEAK_TO / level, 1, MOST_GAIN)
+    whole = whole * np.convolve(np.pad(lift, 240, "edge"), np.ones(481) / 481, "valid")
+    groups = []
+    for k, cut in enumerate(cuts):
+        if cut["joined"]:
+            groups[-1].append(k)
+        else:
+            groups.append([k])
+    for group in groups:
+        start, end, final = cuts[group[0]], cuts[group[-1]], group[-1] + 1 == len(cuts)
+        piece = faded(whole[int(start["from"] * RATE):int((end["to"] + (0.08 if final else 0)) * RATE)], 0.006 if start["vowel"] > start["from"] else 0.02, 0.03)
+        a = max(0, int((first + start["at"] - (start["vowel"] - start["from"])) * RATE))
+        piece = piece[:len(out) - a]
+        out[a:a + len(piece)] += piece
+    return out, first
 
 
 def peak(sound):
@@ -108,43 +140,23 @@ def loudness(sound):
     return float(np.sqrt(np.mean(power[power > power.max() * 0.05]))) + 1e-9
 
 
-def in_room(sound):
-    noise = np.random.default_rng(3).normal(size=int(0.28 * RATE))
-    tail = noise * np.exp(-np.arange(len(noise)) / RATE / 0.055)
-    tail[:int(0.012 * RATE)] = 0
-    tail /= np.sqrt((tail ** 2).sum())
-    size = 1 << int(np.ceil(np.log2(len(sound) + len(tail))))
-    return sound + ROOM * np.fft.irfft(np.fft.rfft(sound, size) * np.fft.rfft(tail, size), size)[:len(sound)]
-
-
-def twin(sound, change):
-    """The same call by someone with a slightly lower or higher voice."""
-    return np.interp(np.arange(int(len(sound) / (1 + change))) * (1 + change), np.arange(len(sound)), sound)
-
-
 def render(slug, rhythm, speed):
     spb, words = 60 / (rhythm["bpm"] * speed / 100), rhythm["words"]
     beats = [[at for at in word["at"] if at is not None] for word in words]
     ends = [after[0] for after in beats[1:]] + [beats[-1][-1] + 3]
     total = int(((beats[-1][-1] + rhythm["lead"] + 1) * spb + 1.4) * RATE)
-    dice, made = np.random.default_rng(1), {}
     keys = [(word["text"], tuple(at and round(at - spot[0], 3) for at in word["at"]), round(end - spot[0], 3)) for word, spot, end in zip(words, beats, ends)]
-    jobs = [(n, who) for who in range(len(CROWD)) for n in {key: n for n, key in reversed(list(enumerate(keys)))}.values()]
+    jobs = {key: n for n, key in reversed(list(enumerate(keys)))}
     with ThreadPoolExecutor(4) as pool:
-        for (n, who), result in zip(jobs, pool.map(lambda job: say(words[job[0]], ends[job[0]], spb, *CROWD[job[1]]), jobs)):
-            made[keys[n], who] = result
-    tracks = np.zeros((len(CROWD) + len(TWINS), total))
-    for n, key in enumerate(keys):
-        for who in range(len(tracks)):
-            sound, vowel = made[key, who % len(CROWD)]
-            if who >= len(CROWD):
-                change = TWINS[who - len(CROWD)]
-                sound, vowel = twin(sound, change), vowel / (1 + change)
-            late = float(dice.uniform(0, APART)) if who else 0.0
-            a = int(round(((beats[n][0] + rhythm["lead"]) * spb - vowel + late) * RATE))
-            sound, a = (sound[-a:], 0) if a < 0 else (sound, a)
-            tracks[who, a:a + len(sound)] += sound[:max(0, total - a)]
-    track = in_room(sum(voice / loudness(voice) * (1 if who == 0 else FOLLOWERS) for who, voice in enumerate(tracks)))
+        made = dict(zip(jobs, pool.map(lambda n: say(words[n], ends[n], spb), jobs.values())))
+    usual = float(np.median([loudness(made[key][0]) for key in keys]))
+    track = np.zeros(total)
+    for key, spot in zip(keys, beats):
+        sound, vowel = made[key]
+        sound = sound * np.clip((usual / loudness(sound)) ** EVEN, 1 / MOST_GAIN, MOST_GAIN)
+        a = int(round(((spot[0] + rhythm["lead"]) * spb - vowel) * RATE))
+        sound, a = (sound[-a:], 0) if a < 0 else (sound, a)
+        track[a:a + len(sound)] += sound[:max(0, total - a)]
     track = np.tanh(track * 0.22 / loudness(track) / 0.95) * 0.95
     wav = OUT / f"{slug}-{speed}.wav"
     soundfile.write(wav, track, RATE, subtype="PCM_16")

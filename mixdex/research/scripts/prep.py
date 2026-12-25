@@ -41,6 +41,15 @@ def letters(mono16):
     return np.concatenate(parts)[:len(mono16) // 320].astype(np.float16)
 
 
+def notes(sound, low, high):
+    """How loud each of the twelve notes is, every 10 ms. Chord changes show where a bar starts (downbeat.py)."""
+    spec = torch.stft(torch.tensor(sound), 8192, RATE // 100, window=torch.hann_window(8192), return_complex=True).abs().numpy()
+    freqs = np.arange(spec.shape[0]) * RATE / 8192
+    inside = (freqs > low) & (freqs < high)
+    note = np.round(12 * np.log2(freqs[inside] / 440)).astype(int) % 12
+    return np.stack([np.sqrt(spec[inside][note == n]).sum(0) for n in range(12)], 1).astype(np.float32)
+
+
 def envelope(mono, rate, low, high):
     hop = rate // 200
     spec = torch.stft(torch.tensor(mono, dtype=torch.float32), 1024, hop, window=torch.hann_window(1024), return_complex=True).abs()
@@ -70,8 +79,11 @@ for name in wanted:
     voice, mono = down(stem["vocals"]), down(audio.mean(1))
     voice_flux, voice_level = envelope(stem["vocals"], RATE, 300, 6000)
     drum_flux, _ = envelope(stem["drums"], RATE, 30, 9000)
+    harmony = stem["bass"] + stem["other"]
+    kick, snare = envelope(stem["drums"], RATE, 30, 130)[0], envelope(stem["drums"], RATE, 1500, 7000)[0]
     np.savez_compressed(
         target, voice=letters(voice), mix=letters(mono), voice_flux=voice_flux, voice_level=voice_level, drum_flux=drum_flux,
+        chroma=notes(harmony, 50, 2000), bass=notes(harmony, 35, 260), kick=kick, snare=snare,
         seconds=len(audio) / RATE, **{f"{key}_{kind}": np.array(value) for key, pair in beats.items() for kind, value in zip(("beats", "downbeats"), pair)},
     )
     soundfile.write(OUT / f"{name}.voice.flac", voice, 16000)

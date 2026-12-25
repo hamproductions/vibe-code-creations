@@ -10,8 +10,8 @@
 
 - 24 MIXes have a measured rhythm: `mixdex/research/rhythms.md` has method, scores and recordings. On the opening page 20 of 23 have one.
 - Hits are the average over all videos of a MIX. The published places are in `mixdex/research/scripts/hits.py`.
-- MIX view: words on their beats, one dot per hit, 4-beat count-in, 50, 75 and 100% speed, tap a line to repeat it, VOICEVOX crowd, crowd clap, YouTube example on the same clock. Links keep `speed` and `line`.
-- Voice: ずんだもん only. Whole words in the natural speech of the model, never stretched. Six calls slightly apart make the crowd.
+- MIX view: words on their beats, one dot per hit, 4-beat count-in, 50, 75 and 100% speed, tap a line to repeat it, VOICEVOX voice, crowd clap, YouTube example on the same clock. Links keep `speed` and `line`.
+- Voice: ずんだもん only. Whole words in the natural speech of the model, never stretched. One dry voice: no copies and no room sound, because both are heard as an echo.
 
 ## Rules
 
@@ -21,14 +21,17 @@
 
 ## Verification
 
-- Every rhythm scored against every recording, and the tempo of every recording checked (`tempo.py`).
+- Every rhythm scored against every recording, and the tempo of every recording checked (`tempo.py`). Whole phrases tested for being off by up to two beats (`blocks.py`).
+- Beat 1 compared with the bar of the music in 64 recordings (`downbeat.py`): 23 of 24 agree. トーマス is open, its two recordings disagree.
+- Voices: every hit measured for loudness, because the model swallows a vowel before a pause or at the start of a word.
 - Production build: types clean, unit tests 8 of 8. Not tested on a physical phone or in Safari.
 - The one independent review was of the first 15 patterns. It has not seen the later ones.
 
 ## Open
 
 - アンコール, ヨルバ語mix and フィーバーコール: no readable recording found on YouTube.
-- One recording only: ビスマルク, スペイン, ドイツ, いつ行くの？.
+- One recording only: スペイン, ドイツ, いつ行くの？.
+- トーマス: a clearer recording is needed to settle beat 1.
 
 # Earlier: UI and UX overhaul
 

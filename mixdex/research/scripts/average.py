@@ -46,7 +46,7 @@ def judge(words, places, found, takes):
             print(f"   {word} {' '.join(f'{x:g}' for x in now)} -> {' '.join(f'{x:g}' for x in best[1])}  gain {gain:.2f}  {votes}/{len(takes)}", flush=True)
 
 
-for slug in sys.argv[1:]:
+for slug in sys.argv[1:] if __name__ == "__main__" else []:
     found, beats, names = [], [], []
     words = [(r, w, word) for r, row in enumerate(rows(slug)) for w, word in enumerate(row) if word not in "+@"]
     for (r, w, word), places in zip(words, hits(slug)):
