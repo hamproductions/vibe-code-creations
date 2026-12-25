@@ -23,7 +23,7 @@
 
 - Every rhythm scored against every recording, and the tempo of every recording checked (`tempo.py`). Whole phrases tested for being off by up to two beats (`blocks.py`).
 - Beat 1 compared with the bar of the music in 64 recordings (`downbeat.py`): 23 of 24 agree. トーマス is open, its two recordings disagree.
-- Voices: loudness of every hit, because the model swallows a vowel at the start of a word.
+- Voices: every word starts within 5 ms of its beat in all 72 files (`on_beat.py`). Run it, and `verify_voices.py` on the sound, after every change of `voices.py`. Loudness of every hit, because the model swallows a vowel at the start of a word.
 - Production build: types clean, unit tests 8 of 8. Not tested on a physical phone or in Safari.
 - The one independent review was of the first 15 patterns. It has not seen the later ones.
 

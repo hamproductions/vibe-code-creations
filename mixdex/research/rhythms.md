@@ -60,7 +60,7 @@ Only one recording: スペイン（1連で終わるやつ）、ドイツ、い�
 
 ## Voices
 
-`voices.py` makes the calls with VOICEVOX:ずんだもん. A word is said whole at the pace the model gives it, at most a quarter slower (half at full speed), and starts on its beat. Words without a gap are said in one breath. At slow speeds the pauses grow, not the words. Cutting words at every hit, drawing vowels out or stretching the finished sound were all measured as less natural (UTMOS22). The voice is dry: copies and room sound are heard as an echo.
+`voices.py` makes the calls with VOICEVOX:ずんだもん. A word is said whole at the pace the model gives it, at most a quarter slower (half at full speed), and starts within 5 ms of its beat (`on_beat.py`). Words without a gap are said in one breath. At slow speeds the pauses grow, not the words. Cutting words at every hit, drawing vowels out or stretching the finished sound were all measured as less natural (UTMOS22). The voice is dry: copies and room sound are heard as an echo.
 
 ## Not measured
 

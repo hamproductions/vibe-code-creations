@@ -1,8 +1,8 @@
 """Run on Colab next to a VOICEVOX engine. One voice calls every MIX.
 
-Words that follow each other without a gap are said in one breath, like the crowd does. A word is said whole, at the pace the model would say it, and starts on its beat. It may be a little slower or much faster to
-follow the hits, but it is never cut into pieces and never drawn out: both sound like a robot. At slow speeds the pauses grow,
-not the words. One dry voice: copies and room sound are heard as an echo.
+Words that follow each other without a gap are said in one breath, like the crowd does. Every word starts exactly on its beat.
+It is said whole, a little slower or much faster than the model would say it, but never cut into pieces and never drawn out:
+both sound like a robot. At slow speeds the pauses grow, not the words. One dry voice: copies and room sound are heard as an echo.
 """
 import io
 import json
@@ -22,13 +22,14 @@ from spoken import morae
 ENGINE = "http://127.0.0.1:50021"
 OUT = Path("/content/voices")
 RATE = 24000
+FRAME, SHORTEST = 256 / 24000, 3
 SPEEDS = (50, 75, 100)
 STYLE, MELODY, LIFT = 3, 1.2, 0.06
-FASTEST, SLOWEST, BEND, HOLD = 0.6, {100: 1.5, 75: 1.25, 50: 1.25}, 0.25, 1.6
+FASTEST, SLOWEST, HOLD = 0.6, {100: 1.5, 75: 1.25, 50: 1.25}, 1.6
 SHORT_PAUSE, TIGHT = 0.03, 0.95
 TYPICAL, WEAK_TO = 0.05, 0.6
 EVEN, MOST_GAIN = 0.75, 3.0
-PRE, RUN_UP = 0.05, 0.14
+PRE, RUN_UP = 5 * 256 / 24000, 13 * 256 / 24000
 
 
 def post(path, body=None, **query):
@@ -80,6 +81,27 @@ def breaths(words, beats, spb):
     return groups
 
 
+def settle(part, after, frames):
+    """Fit the sounds from one hit to the next into whole frames of the model, so that no error adds up over a breath.
+
+    The part starts with the vowel of the hit and ends with the consonant of the next one.
+    """
+    consonants = [mora for mora in [*part[1:], *([after] if after else [])] if mora["consonant"]]
+    own = sum(mora["vowel_length"] for mora in part) + sum(mora["consonant_length"] for mora in consonants)
+    pace = frames * FRAME / own
+    for mora in consonants:
+        mora["consonant_length"] = max(2, round(mora["consonant_length"] * min(max(pace, 0.5), 1.1) / FRAME)) * FRAME
+    free = frames - sum(round(mora["consonant_length"] / FRAME) for mora in consonants)
+    while free < SHORTEST * len(part) and any(mora["consonant_length"] > 1.5 * FRAME for mora in consonants):
+        longest = max(consonants, key=lambda mora: mora["consonant_length"])
+        longest["consonant_length"] -= FRAME
+        free += 1
+    vowels = np.array([mora["vowel_length"] for mora in part])
+    ends = np.round(np.cumsum(vowels) / vowels.sum() * free).astype(int)
+    for mora, size in zip(part, np.diff(ends, prepend=0)):
+        mora["vowel_length"] = int(size) * FRAME
+
+
 def say(words, following, spb, slowest):
     """The words of one breath. Returns the sound and the second of its first vowel.
 
@@ -99,24 +121,28 @@ def say(words, following, spb, slowest):
             mora["pitch"] = middle + (mora["pitch"] - middle) * MELODY + LIFT
     length = lambda some: sum((mora["consonant_length"] or 0) + mora["vowel_length"] for mora in some)
     natural = [length(moras[a:b]) - opening[a] + opening[b] for a, b in zip(heads, heads[1:])]
-    wanted = [(places[b] - places[a]) * spb for a, b in zip(heads, heads[1:])]
-    pace = np.clip(sum(wanted) / sum(natural), FASTEST, slowest) if natural else HOLD if words[0]["text"] == "アー" else 1.0
-    pace = min(pace, max(FASTEST, ((following - places[heads[0]]) * spb - SHORT_PAUSE) / (length(moras) - opening[0])))
-    for k, head in enumerate(heads):
-        bend = np.clip(wanted[k] / (natural[k] * pace), 1 - BEND, 1 + BEND) if k < len(natural) else 1
-        for mora in moras[head:heads[k + 1] if k < len(natural) else None]:
-            mora["vowel_length"] *= pace * bend
-            if mora["consonant_length"]:
-                mora["consonant_length"] *= np.clip(pace, 0.75, 1.1)
+    starts = set(np.cumsum([0] + [len(word["at"]) for word in words]).tolist())
+    clock, used, usual = 0, 0, 0.0
+    for a, b, own in zip(heads, heads[1:], natural):
+        left = round((places[b] - places[heads[0]]) * spb / FRAME) - clock
+        frames = left if b in starts else min(left, round(own * slowest / FRAME))
+        settle(moras[a:b], moras[b], frames)
+        clock, used, usual = clock + frames, used + frames, usual + own / FRAME
+    pace = float(np.clip(used / usual, FASTEST, slowest)) if usual else HOLD if words[0]["text"] == "アー" else 1.0
+    own = length(moras[heads[-1]:]) - (moras[heads[-1]]["consonant_length"] or 0)
+    room = (following - places[heads[0]]) * spb - SHORT_PAUSE - clock * FRAME
+    settle(moras[heads[-1]:], None, max(SHORTEST, round(min(own * pace, max(room, own * FASTEST)) / FRAME)))
+    if moras[0]["consonant"]:
+        moras[0]["consonant_length"] = round(moras[0]["consonant_length"] / FRAME) * FRAME
     first = moras[0]["consonant_length"] or 0
-    run_up = [] if moras[0]["consonant"] else [{"text": "マ", "consonant": "m", "consonant_length": 0.06, "vowel": "a", "vowel_length": RUN_UP, "pitch": moras[0]["pitch"] or middle}]
+    run_up = [] if moras[0]["consonant"] else [{"text": "マ", "consonant": "m", "consonant_length": 6 * FRAME, "vowel": "a", "vowel_length": RUN_UP, "pitch": moras[0]["pitch"] or middle}]
     phrases[0]["moras"] = run_up + phrases[0]["moras"]
     phrases[0]["accent"] += len(run_up)
     for part in phrases:
         part["pause_mora"] = None
     query |= {"accent_phrases": phrases, "prePhonemeLength": PRE, "postPhonemeLength": 0.12, "outputSamplingRate": RATE, "outputStereo": False}
     sound, _ = soundfile.read(io.BytesIO(post("/synthesis", query, speaker=STYLE)), dtype="float64")
-    before = 0 if not run_up else PRE + 0.06 + RUN_UP
+    before = 0 if not run_up else PRE + 6 * FRAME + RUN_UP
     sound = faded(sound[int(before * RATE):], 0.02 if run_up else 0.004, 0.04)
     vowel = first + (0 if run_up else PRE)
     edges = [vowel - first + length(moras[:head]) for head in heads] + [vowel - first + length(moras)]
