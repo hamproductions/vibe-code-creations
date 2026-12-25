@@ -4,11 +4,12 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from align import FINE, OUT, evidence, grid, search, sounds, support
+from readings import READINGS
+from align import FINE, OUT, evidence, grid, loudness, search, sounds, support
 
 SOFT = np.array([0.5, 0.85, 1.0, 0.85, 0.5])
 EVEN = (0.25, 1 / 3, 0.5, 2 / 3, 1.0)
-EXTRA = {2: ((0, 1.5), (0, 0.75)), 3: ((0, 0.25, 0.75), (0, 0.5, 0.75), (0, 0.5, 1.5), (0, 1, 1.5), (0, 0.75, 1), (0, 0.25, 1))}
+EXTRA = {2: ((0, 1.5), (0, 0.75)), 3: ((0, 0.25, 2 / 3), (0, 0.25, 0.75), (0, 0.5, 0.75), (0, 0.5, 1.5), (0, 1, 1.5), (0, 0.75, 1), (0, 0.25, 1))}
 NUDGES = (0, -0.25, 0.25, -0.5, 0.5, -1, 1)
 NUDGE_COST = 0.35
 SHAPE_COST = 0.3
@@ -17,7 +18,7 @@ SHAPE_COST = 0.3
 def load(take, found):
     data = np.load(OUT / f"{take['video']}.npz")
     beats = grid(data, take["window"], take.get("margin", 2.0))
-    gain = support(evidence(data, beats), found)
+    gain = support(evidence(data, beats), found, loudness(data, beats))
     soft = np.maximum.reduce([np.roll(gain, s, 1) + np.log(SOFT[s + 2]) for s in range(-2, 3)])
     return {**take, "beats": beats, "gain": gain, "soft": soft}
 
@@ -65,9 +66,15 @@ def starts(words):
         yield np.array([(r + part) * length for r, part in slot])
 
 
-def shapes(size):
-    yield from (np.arange(size) * step for step in EVEN)
-    yield from (np.array(shape, float) for shape in EXTRA.get(size, ()))
+def shapes(beatless):
+    """Spacings of a word. Silent morae (long marks, small tsu) take time, so spacing follows the mora numbers."""
+    numbers = np.asarray(beatless, float) - beatless[0]
+    yield from (numbers * step for step in EVEN)
+    yield from (np.array(shape, float) for shape in EXTRA.get(len(beatless), ()))
+
+
+def kind(ks, found):
+    return tuple(found[k][2] - found[ks[0]][2] for k in ks)
 
 
 def pile_up(takes, template, margin=2):
@@ -99,8 +106,8 @@ def settle(takes, begins, found, rounds=4):
     for _ in range(rounds):
         pile, shift = pile_up(takes, template)
         common = {}
-        for size in {len(ks) for *_, ks in words}:
-            group = [(start, ks) for start, (*_, ks) in zip(begins, words) if len(ks) == size]
+        for size in {kind(ks, found) for *_, ks in words}:
+            group = [(start, ks) for start, (*_, ks) in zip(begins, words) if kind(ks, found) == size]
             common[size] = max(shapes(size), key=lambda shape: sum(read(pile, ks, start + shape, shift) for start, ks in group))
         edge = -9.0
         fresh = template.copy()
@@ -108,11 +115,11 @@ def settle(takes, begins, found, rounds=4):
             ceiling = begins[n + 1] + 1 if n + 1 < len(words) else begins[n] + 8
             best, choice = -1e9, None
             for nudge in NUDGES:
-                for shape in shapes(len(ks)):
+                for shape in shapes(kind(ks, found)):
                     at = begins[n] + nudge + shape
                     if at[0] <= edge or at[-1] >= ceiling:
                         continue
-                    odd = not np.array_equal(shape, common[len(ks)])
+                    odd = not np.array_equal(shape, common[kind(ks, found)])
                     value = read(pile, ks, at, shift) - (NUDGE_COST * bool(nudge) + SHAPE_COST * odd) * len(ks) ** 0.5
                     if value > best:
                         best, choice = value, at
@@ -156,8 +163,7 @@ def refine(takes, template, found, reach=1.0):
 
 def learn(takes, found, seeds=()):
     words = words_of(found)
-    plain = [settle(takes, begins, found) for begins in starts(words)]
-    plain += [np.asarray(seed, float) for seed in seeds]
+    plain = [settle(takes, np.asarray(begins, float), found) for begins in [*starts(words), *seeds]]
     regular = max(plain, key=lambda t: total(takes, t))
     guesses = [search(take["gain"], found, shift=shift)[1] / FINE for take in takes for shift in range(3)]
     free = max((refine(takes, g, found, 0.6) for g in sorted(guesses, key=lambda g: -total(takes, g))[:3]), key=lambda t: total(takes, t))
@@ -236,6 +242,6 @@ def show(report):
 if __name__ == "__main__":
     plan = json.loads(Path(sys.argv[1]).read_text())
     for slug in sys.argv[2:] or plan:
-        report = study(slug, plan[slug])
+        report = study(slug, plan[slug], [READINGS[slug]] if slug in READINGS else ())
         show(report)
         (OUT / f"rhythm-{slug}.json").write_text(json.dumps(report, ensure_ascii=False))

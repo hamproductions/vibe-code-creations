@@ -33,31 +33,47 @@ def sounds(slug, only=None, name=None):
     return found
 
 
+def fit_tempo(beats, low=120.0, high=240.0, step=0.1):
+    """Tempo and phase of the steady grid that most of these beats lie on. Faster grids fit anything, so they pay a little."""
+    options = np.arange(low, high, step)
+    turns = np.exp(2j * np.pi * beats[None] * options[:, None] / 60).mean(1)
+    pick = int(np.argmax(np.abs(turns) - 0.0004 * options))
+    return float(options[pick]), float(abs(turns[pick])), float((np.angle(turns[pick]) / (2 * np.pi)) % 1 * 60 / options[pick])
+
+
+def song_tempo(beats, seconds):
+    """These songs run to a click, so the usual tempo of 12 second pieces is the tempo of the song."""
+    pieces = [beats[(beats >= t) & (beats < t + 12)] for t in np.arange(0, seconds, 12)]
+    found = [fit_tempo(piece) for piece in pieces if len(piece) > 20]
+    return float(np.median([bpm for bpm, focus, _ in found if focus > 0.9] or [bpm for bpm, *_ in found]))
+
+
 def grid(data, window, margin=2.0):
-    """Beats inside the window as a function beat number -> time, at 120 to 240 beats a minute."""
+    """Beats of the window on a steady tempo between 120 and 240, with the bar phase."""
     a, b = window
-    tracked = [data[f"final{i}_beats"] for i in range(3)]
-    near = [t[(t > a - margin) & (t < b + margin)] for t in tracked]
-    base = near[0]
-    step = np.median(np.diff(base))
-    index = np.concatenate([[0], np.cumsum(np.maximum(1, np.round(np.diff(base) / step)))]).astype(int)
-    agree = [np.mean([np.min(np.abs(other - t)) < 0.045 for t in base]) if len(other) else 0 for other in near[1:]]
-    close = [np.argsort(np.abs(index - i))[:max(5, int((np.abs(index - i) <= 6).sum()))] for i in index]
-    smooth = np.array([np.polyval(np.polyfit(index[k], base[k], 1), i) for i, k in zip(index, close)])
-    factor = 1
-    while 60 / step * factor < 120:
-        factor *= 2
-    numbers = np.arange(index[0] * factor, index[-1] * factor + 1)
-    times = np.interp(numbers / factor, index, smooth)
-    flux, lags = data["drum_flux"], np.arange(-10, 11)
+    whole = margin >= 1
+    reach = max(margin, 6.0) if whole else margin
+    everything = np.concatenate([data[f"final{i}_beats"] for i in range(3)])
+    near = everything[(everything > a - reach) & (everything < b + reach)]
+    if whole:
+        usual = song_tempo(everything, float(data["seconds"]))
+        bpm, focus, phase = fit_tempo(near, usual * 0.99, usual * 1.01, 0.02)
+    else:
+        bpm, _, _ = fit_tempo(near)
+        bpm, focus, phase = fit_tempo(near, bpm * 0.99, bpm * 1.01, 0.02)
+    period = 60 / bpm
+    first, last = int(np.ceil((a - margin - phase) / period)), int((b + margin - phase) / period)
+    times = phase + np.arange(first, last + 1) * period
+    flux, lags = data["drum_flux"], np.arange(-8, 9)
     inside = [t for t in times if 20 < t * 200 < len(flux) - 20]
     pulse = [np.mean([flux[int(round(t * 200)) + lag] for t in inside]) for lag in lags]
     times = times + lags[int(np.argmax(pulse))] / 200
     downs = np.concatenate([data[f"final{i}_downbeats"] for i in range(3)])
-    downs = downs[(downs > a - margin) & (downs < b + margin)]
-    votes = np.bincount(np.array([int(np.argmin(np.abs(times - d))) % 4 for d in downs], int), minlength=4)
-    return {"times": times, "bpm": 60 / (np.polyfit(np.arange(len(times)), times, 1)[0]), "phase": int(votes.argmax()), "phase_votes": votes.tolist(),
-            "agree": float(np.mean(agree)), "jitter_ms": float(np.median(np.abs(base - smooth)) * 1000)}
+    downs = downs[(downs > a - reach) & (downs < b + reach)]
+    votes = np.bincount(np.round((downs - times[0]) / period).astype(int) % 4, minlength=4)
+    off = (near - phase) / period
+    return {"times": times, "bpm": bpm, "phase": int(votes.argmax()), "phase_votes": votes.tolist(), "agree": focus,
+            "jitter_ms": float(np.median(np.abs(off - np.round(off))) * period * 1000)}
 
 
 def evidence(data, beats, blend=0.5):
@@ -75,8 +91,18 @@ def evidence(data, beats, blend=0.5):
     return np.clip(spread - usual, -2.5, 4.0)
 
 
-def support(proof, found):
-    """Evidence of every mora at every fine slot: its vowel, and its consonant just before."""
+def loudness(data, beats):
+    """For every 1/12 beat: how loud the voices are, and how sharply they start, against the rest of the window."""
+    times, level = beats["times"], data["voice_level"]
+    fine = np.interp(np.arange(0, (len(times) - 1) * FINE + 1) / FINE, np.arange(len(times)), times)
+    at = lambda shift: np.interp(fine + shift, np.arange(len(level)) / 200, level)
+    now, rise = (at(0.02) + at(0.06)) / 2, (at(0.03) + at(0.08)) / 2 - (at(-0.05) + at(-0.09)) / 2
+    scale = lambda x: np.clip((x - np.median(x)) / (np.percentile(x, 90) - np.percentile(x, 10) + 1e-6) * 2, -2, 1.5)
+    return scale(now), scale(rise)
+
+
+def support(proof, found, loud=None):
+    """Evidence of every mora at every fine slot: its vowel, its consonant just before, and a voice being there at all."""
     out = np.zeros((len(found), len(proof)))
     for k, (*_, letters) in enumerate(found):
         vowel = [c for c in letters if c in VOWELS] or [letters[-1]]
@@ -85,6 +111,9 @@ def support(proof, found):
         if consonant and consonant[0] != vowel[-1]:
             lead = np.maximum(proof[:, VOCAB[consonant[0]]], np.roll(proof[:, VOCAB[consonant[0]]], 1))
             out[k] += 0.6 * np.maximum(lead, np.roll(lead, 2))
+        if loud is not None:
+            fresh = k == 0 or found[k][:2] != found[k - 1][:2]
+            out[k] += 0.7 * loud[0] + (0.7 if fresh else 0.3) * loud[1]
     return out
 
 
@@ -123,7 +152,7 @@ def locate(name, slug, window, only=None, oshi=None, decoys=12, seed=0):
     data = np.load(OUT / f"{name}.npz")
     beats = grid(data, window)
     found = sounds(slug, only, oshi)
-    gain = support(evidence(data, beats), found)
+    gain = support(evidence(data, beats), found, loudness(data, beats))
     score, places = search(gain, found)
     rng, fake = np.random.default_rng(seed), []
     for _ in range(decoys):
