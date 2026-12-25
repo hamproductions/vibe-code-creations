@@ -311,7 +311,9 @@ export default function App() {
           rhythmSettings={{
             speed: route.speed,
             line: route.line,
-            onChange: (patch) => navigate(patch, 'replace'),
+            ending: route.ext,
+            onChange: ({ ending, ...patch }) =>
+              navigate(ending === undefined ? patch : { ...patch, ext: ending }, 'replace'),
           }}
         />
       )}

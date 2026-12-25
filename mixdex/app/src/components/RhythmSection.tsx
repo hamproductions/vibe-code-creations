@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { rhythmRows, type MixRhythm } from '../data/rhythm';
+import { endingStart, rhythmRows, voiceFile, type MixRhythm } from '../data/rhythm';
 import { useDisplay } from '../display';
 import { useRhythm } from '../hooks/useRhythm';
 import type { MixItem, RhythmSpeed } from '../types';
-import { SoundToggle } from './controls';
+import { EndingToggle, SoundToggle } from './controls';
 import { RhythmChant } from './RhythmChant';
 import { cx, Segmented } from './ui';
 import { VideoExample } from './VideoExample';
@@ -11,7 +11,8 @@ import { VideoExample } from './VideoExample';
 export interface RhythmSettings {
   speed: RhythmSpeed;
   line: number | undefined;
-  onChange: (patch: { speed?: RhythmSpeed; line?: number | undefined }) => void;
+  ending: boolean;
+  onChange: (patch: { speed?: RhythmSpeed; line?: number | undefined; ending?: boolean }) => void;
 }
 
 const SPEEDS: RhythmSpeed[] = ['50', '75', '100'];
@@ -27,9 +28,16 @@ export function useMixRhythm(
     const row = line === undefined ? undefined : rows[line];
     const [first, last] = row ? [row, row] : [rows[0], rows[rows.length - 1]];
     const tail = rows[rows.indexOf(last) + 1]?.head ?? 0;
-    return { start: first.start, end: last.end, head: first.head, tail, loop: row !== undefined };
+    return {
+      start: first.start,
+      end: last.end,
+      head: first.head,
+      tail,
+      silentFrom: endingStart(rhythm),
+      loop: row !== undefined,
+    };
   }, [mix, rhythm, line]);
-  const voiceUrl = rhythm && `./voices/${mix.slug}-${speed}.m4a`;
+  const voiceUrl = rhythm && voiceFile(mix, speed);
   return useRhythm(rhythm, range, Number(speed) / 100, voiceUrl);
 }
 
@@ -72,7 +80,8 @@ export function RhythmSection({
   player: ReturnType<typeof useMixRhythm>;
 }) {
   const { d } = useDisplay();
-  const { speed, line, onChange } = settings;
+  const { speed, line, ending, onChange } = settings;
+  const measuredEnding = !mix.baseSlug && rhythm.ending;
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
@@ -81,7 +90,15 @@ export function RhythmSection({
           speed={speed}
           onChange={(next) => onChange({ speed: next })}
         />
-        <SoundToggle />
+        <div className="flex items-center gap-2">
+          {measuredEnding && (
+            <EndingToggle
+              checked={ending}
+              onChange={(on) => onChange({ ending: on, line: undefined })}
+            />
+          )}
+          <SoundToggle />
+        </div>
       </div>
       <p className="text-xs text-ink-3">{d.rhythmTip}</p>
       <RhythmChant

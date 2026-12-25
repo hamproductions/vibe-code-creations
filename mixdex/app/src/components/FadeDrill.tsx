@@ -56,7 +56,7 @@ export function FadeDrill({
   const nextHidden = hidden.find((i) => !peeked.has(i));
   const allRevealed = hidden.length > 0 && nextHidden === undefined;
 
-  const rhythm = rhythmOf(mix);
+  const rhythm = rhythmOf(mix, includeExt);
   const player = useMixRhythm(mix, rhythm, { speed, line: undefined });
   const playing = player.source !== null;
   const calledIndex = useCalledToken(rhythm, playing, player.beat);

@@ -40,11 +40,39 @@ HITS_AT = {
     "itsuikuno": "0 1, 2 3, 4 5, 6 7, 8, 12 12.5, 13 13.5 14, 16 17, 18 19, 20 21, 22 23, 24, 28 28.5, 29 29.5 30, 31.5 32 32.5 33, 36 36.5 37 37.5, 40, 44, 46 46.5 47",
 }
 
+# What is called before beat 0: the words, their hits, and the claps. Two bars, as the guides describe it.
+CALL_CLAPS = [-8, -7, -6.5, -6, -5]
+STARTS = {
+    **dict.fromkeys(("standard", "japanese", "ainu-zenkyou"), ("シャー イクゾー", "-4, -2 -1.5 -1", CALL_CLAPS)),
+    "thomas": ("アー シュッパツシンコー", "-8, -4 -3.5 -3 -2.5", []),
+    "spanish-1": ("アー バーモス", "-8, -4 -2", []),
+    "german": ("アー ゲーエンヴィアー", "-8, -4 -3 -2 -1", []),
+    "kahen-starter": ("ハイ セーノ", "-3, -2 -1", []),
+}
+
+# The same chant listed twice, once with its start.
+SAME = {"kahen-starter": "myohon-square"}
+
+# The optional words after a MIX (延長), only where a recording has them: the words, their hits, the claps, and the recordings.
+ENDINGS = {
+    "standard": ("ファイボー ワイパー", "16 16.75, 18 19.25", [], ["N3EyVAfMQyg"]),
+    "japanese": ("トビ ジョキョ", "16 16.75, 18 19.5", [], ["N3EyVAfMQyg"]),
+    "ainu-nichi": ("トビ ジョキョ", "32 32.75, 34 35.5", [], ["j66CSWSYIF8", "v_O_Ep9wSxI"]),
+    "world-chaos": ("コクウン ムジョー セカイコントン", "32 32.5, 34 34.5, 35.5 36 37 38", [], ["eCE5f3icLF0"]),
+    "gachikoi": ("ア イ シ テ ルー", "64, 65, 66, 67, 68", [], ["bR86NaxoRa0", "jc-BOmYtvSs", "pqQO3hX7TFg", "5Qozd7q4Rfw"]),
+    "spanish-1": ("ボラーレ リンピラ パラブリサス", "15 15.5 16, 17 18 18.25, 18.75 19.25 19.75 20 20.75", [], ["B1-MEZRhYkQ"]),
+    "german": ("フィリーゲン カールハインツシュナイダー", "15.5 16 16.5, 17.5 18.25 18.75 20.25 20.5 21.25", [], ["B1-MEZRhYkQ"]),
+}
+
 CLAPS = {"accele": [44], "kahen-3ren": [28], "tanbo": [12, 44], "hogwarts": [10, 11], "rascal": [10, 11], "itsuikuno": [10, 11, 26, 27, 42, 43]}
 
 # No recording has the long form. It keeps the measured rhythm of the short one up to this beat and repeats its spacing after it.
 LONG_FORM = {"chikipa": ("chikipa-3ren", 41)}
 
 
+def places(text):
+    return [[float(beat) for beat in word.split()] for word in text.split(",")]
+
+
 def hits(slug):
-    return [[float(beat) for beat in word.split()] for word in HITS_AT[slug].split(",")]
+    return places(HITS_AT[slug])

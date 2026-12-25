@@ -40,6 +40,27 @@ export function DensityToggle({
   );
 }
 
+export function EndingToggle({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const { d } = useDisplay();
+  return (
+    <label className="ctl inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-ink-2">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="size-4 accent-accent-fill"
+      />
+      {d.includeExt}
+    </label>
+  );
+}
+
 export function SoundToggle() {
   const { d, muted, setMuted } = useDisplay();
   return (

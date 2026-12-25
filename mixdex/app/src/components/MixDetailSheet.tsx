@@ -33,10 +33,6 @@ interface MixDetailSheetProps {
   rhythmSettings: RhythmSettings;
 }
 
-function hasEnding(mix: MixItem, rhythm: ReturnType<typeof rhythmOf>): boolean {
-  return !!rhythm?.words.some((word) => word.token >= mix.sequence.length);
-}
-
 export function MixDetailSheet({
   mix,
   onSelectMix,
@@ -48,7 +44,8 @@ export function MixDetailSheet({
   const [copyState, copy] = useCopy();
   const [qrOpen, setQrOpen] = useState(false);
 
-  const rhythm = rhythmOf(mix);
+  const rhythm = rhythmOf(mix, rhythmSettings.ending);
+  const starterOnBeat = !!rhythm?.words.some((word) => word.token < 0);
   const player = useMixRhythm(mix, rhythm, rhythmSettings);
   const playing = player.source !== null;
 
@@ -146,7 +143,7 @@ export function MixDetailSheet({
         </div>
 
         <div className="space-y-5 border-t border-line pt-5">
-          <StarterCall mix={mix} />
+          {!starterOnBeat && <StarterCall mix={mix} />}
           {rhythm ? (
             <RhythmSection
               mix={mix}
@@ -160,7 +157,7 @@ export function MixDetailSheet({
               <p className="text-xs text-ink-3">{d.rhythmNotMeasured}</p>
             </>
           )}
-          {mix.extension.length > 0 && !hasEnding(mix, rhythm) && (
+          {mix.extension.length > 0 && !rhythm?.ending && (
             <div>
               <div className="mb-2 flex gap-3 text-xs font-bold text-accent">
                 {d.optionalEnding}
@@ -173,6 +170,7 @@ export function MixDetailSheet({
                 readings={mix.extReading}
                 layout={mix.extLayout}
               />
+              {rhythm && <p className="mt-2 text-xs text-ink-3">{d.endingNotMeasured}</p>}
             </div>
           )}
         </div>

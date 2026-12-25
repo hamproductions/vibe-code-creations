@@ -1,6 +1,6 @@
 # Measured rhythms
 
-Last measured on 2026-12-25. **24 MIXes have a rhythm.** Of the 23 on the opening page of MIXDEX, 20 have one; アンコール, ヨルバ語mix and フィーバーコール do not. MIXDEX plays a rhythm only for the measured ones.
+Last measured on 2026-12-26. **24 MIXes have a rhythm**, ミョーホントゥスケ広場 also with its start. Of the 23 on the opening page of MIXDEX, 20 have one; アンコール, ヨルバ語mix and フィーバーコール do not. MIXDEX plays a rhythm only for the measured ones.
 
 ## Method
 
@@ -55,12 +55,44 @@ Only one recording: スペイン（1連で終わるやつ）、ドイツ、い�
 - **アッチェレ:** this is the 16 bar form, with a clap on beat 44, before the last 海女. Some recordings slow the end down and take longer.
 - **Beat 1:** in 23 of 24 MIXes our first beat is the first beat of the bar of the music. トーマス is open: its clearest recording agrees, the weaker one does not.
 - **ビスマルク:** every line starts on beat 1, read from eight recordings. The first version followed one clip whose beat was read half a beat off.
-- The starter call しゃー行くぞー was the same in all seven recordings of スタンダード, 日本語 and アイヌ that were checked: しゃー four beats before the first bar, い at -1.75, く at -1.5, ぞー at -1.
 - The list has not been checked by ear as a whole.
+
+## Starts (発動)
+
+A start fills the two bars before beat 0. Two guides describe it that way ([onshitsuha](https://xn--nzwp98desh.com/post/2019/01/06/1741/), [choconono](https://choconono.com/call-practice-standard-mix/)); neither gives the beats, so they were measured.
+
+| MIX | Claps | Words | Heard in |
+|---|---|---|---|
+| スタンダード, 日本語, アイヌ（ゼンキョウ） | -8, -7, -6.5, -6, -5 | しゃー -4, 行くぞー -2 -1.5 -1 | words in 12 of 13 recordings, and a lesson ([N3EyVAfMQyg](https://www.youtube.com/watch?v=N3EyVAfMQyg&t=47s)) that also calls the claps |
+| トーマス | | あー -8, 出発進行 -4 -3.5 -3 -2.5 | TygxRdOWW1g |
+| スペイン | | あー -8, バーモス -4 -2 | B1-MEZRhYkQ |
+| ドイツ | | あー -8, ゲーエンヴィアー -4 -3 -2 -1 | B1-MEZRhYkQ |
+| ミョーホントゥスケ広場（発動付き） | | はい -3, せーの -2 -1 | clear in 4 of 6 recordings |
+
+- The claps are the best of all 210 patterns of 3 to 6 half beats in the clearest live (j66CSWSYIF8) and among the best 21 in all five recordings of スタンダード. They are less clear in 日本語 and アイヌ, where the same pattern is taken from the guides.
+- あー、よっしゃ行くぞー is the older form of the 48 groups. No recording here has it.
+
+## Endings (延長)
+
+An ending fills two bars after the MIX. It is only given a rhythm where a recording calls it.
+
+| MIX | Words | Heard in |
+|---|---|---|
+| スタンダード | ファイボ 16 16.75, ワイパー 18 19.25 | N3EyVAfMQyg |
+| 日本語 | 飛 16 16.75, 除去 18 19.5 | N3EyVAfMQyg |
+| アイ日可変 | 飛 32 32.75, 除去 34 35.5 | j66CSWSYIF8, v_O_Ep9wSxI |
+| 混沌 | 黒雲 32 32.5, 無常 34 34.5, 世界混沌 35.5 36 37 38 | eCE5f3icLF0 |
+| ガチ恋口上 | あ 64, い 65, し 66, て 67, るー 68 | bR86NaxoRa0, jc-BOmYtvSs, pqQO3hX7TFg, 5Qozd7q4Rfw |
+| スペイン | ボラーレ 15 15.5 16, リンピラ 17 18 18.25, パラブリサス 18.75 to 20.75 | B1-MEZRhYkQ |
+| ドイツ | フィリーゲン 15.5 16 16.5, カールハインツシュナイダー 17.5 to 21.25 | B1-MEZRhYkQ |
+
+- In the lesson スタンダード and 日本語 are called once at normal and once at double speed before the ending. MIXDEX puts the ending straight after the normal one.
+- When 園長 follows スタンダード, ファイボ ワイパー falls on 17 and 19 instead (FPCw7jpBtcw). That is the rhythm of 園長.
+- Not found in any recording: the endings of ホグワーツ, チキパ and ラスカル.
 
 ## Voices
 
-`voices.py` makes the calls with VOICEVOX:ずんだもん. A word is said whole at the pace the model gives it, at most a quarter slower (half at full speed), and starts within 5 ms of its beat (`on_beat.py`). Words without a gap are said in one breath. At slow speeds the pauses grow, not the words. Cutting words at every hit, drawing vowels out or stretching the finished sound were all measured as less natural (UTMOS22). The voice is dry: copies and room sound are heard as an echo.
+`voices.py` makes the calls with VOICEVOX:ずんだもん. A word is said whole at the pace the model gives it, at most a quarter slower (half at full speed), and starts within 5 ms of its beat (`on_beat.py`). Words without a gap are said in one breath. At slow speeds the pauses grow, not the words. Cutting words at every hit, drawing vowels out or stretching the finished sound were all measured as less natural (UTMOS22). The speaking voice has no pitch on a held あー or a single あ, い or ひ: 90 % of an あー was noise. The singing voice of ずんだもん says those, on the note that stayed cleanest at every length. The voice is dry: copies and room sound are heard as an echo.
 
 ## Not measured
 

@@ -89,6 +89,7 @@ const DICT = {
     videoFailed: 'YouTube would not play this here. The link below opens it on YouTube.',
     voiceCredit: `Voices: ${VOICE_CREDIT}`,
     rhythmNotMeasured: 'Rhythm not measured yet.',
+    endingNotMeasured: 'The rhythm of the ending is not measured yet.',
     rhythmRepeated: 'The recordings have a shorter version; the extra repeats use the same spacing.',
     rhythmSource: (takes: number, bars: number, [low, high]: [number, number]) =>
       `Rhythm measured from ${takes} ${takes === 1 ? 'recording' : 'recordings'}: ${bars} bars from the first beat, ${low === high ? low : `${low} to ${high}`} BPM.`,
@@ -187,7 +188,7 @@ const DICT = {
     // Guide
     guideLead: 'A MIX is a chant the whole crowd shouts together over the instrumental parts of a Japanese idol song.',
     guideRule1Title: 'Listen for the starter call (発動)',
-    guideRule1Body: 'Someone opens with "Aa, yossha ikuzo!" or "Shaa ikuzo!". Everyone comes in on the next bar.',
+    guideRule1Body: 'Someone opens with "Shaa, ikuzo!". Everyone comes in on the next bar.',
     guideRule2Title: 'Know the usual order',
     guideRule2Body: 'Standard MIX (Tiger, Fire) in the intro, Japanese MIX (Tora, Hi) after the 1st chorus, Ainu MIX (Chape, Ape) in the outro.',
     guideRule3Title: 'Learn a few at a time',
@@ -280,6 +281,7 @@ const DICT = {
     videoFailed: 'ここではYouTubeを再生できません。下のリンクから開いてください。',
     voiceCredit: `音声：${VOICE_CREDIT}`,
     rhythmNotMeasured: 'リズムは未計測です。',
+    endingNotMeasured: '延長のリズムは未計測です。',
     rhythmRepeated: '録音は短い版のため、増えた繰り返しは同じ間隔で並べています。',
     rhythmSource: (takes: number, bars: number, [low, high]: [number, number]) =>
       `${takes}本の録音から測ったリズムです（本体${bars}小節、${low === high ? low : `${low}〜${high}`} BPM）。`,
@@ -378,7 +380,7 @@ const DICT = {
     // Guide
     guideLead: 'アイドルの曲のイントロや間奏に合わせて、フロア全体で叫ぶ定番コールです。',
     guideRule1Title: 'まず「発動」を聴く',
-    guideRule1Body: '「あー、よっしゃ行くぞ！」などの合図のあと、次の小節の頭から一斉に入ります。',
+    guideRule1Body: '「しゃー、行くぞー！」などの合図のあと、次の小節の頭から一斉に入ります。',
     guideRule2Title: '王道の順番を知る',
     guideRule2Body: 'イントロでスタンダードMIX、1番サビ後に日本語MIX、アウトロでアイヌ語MIXが基本です。',
     guideRule3Title: '数個ずつ覚える',

@@ -18,6 +18,8 @@ export interface RhythmClip {
   start: number;
   end: number;
   beatZero: number;
+  /** Set when the ending is called in this recording too. */
+  endingEnd?: number;
   bpm: number;
 }
 
@@ -31,6 +33,8 @@ export interface MixRhythm {
   words: RhythmWord[];
   claps: number[];
   clips: RhythmClip[];
+  /** The optional words after the MIX (延長). */
+  ending?: { beats: number; words: RhythmWord[]; claps: number[]; takes: number };
   /** From this beat on no recording was found, and the measured spacing is repeated. */
   measuredTo?: number;
 }
@@ -42,6 +46,8 @@ export interface RhythmRow {
   head: number;
   words: RhythmWord[];
   claps: number[];
+  /** Set on the first row of the starter call and of the ending. */
+  part?: 'starter' | 'ending';
 }
 
 /** A word this far ahead of a row still belongs to it, unless its own line ends there. */
@@ -51,15 +57,51 @@ const ROW_BEATS = 8;
 const DENSE_ROW_BEATS = 4;
 /** Two words closer than this many beats need the wider spacing. */
 const DENSE_GAP = 0.9;
+/** Raise this with every new set of voice files, or browsers play the old ones for a while. */
+const VOICE_VERSION = 2;
 
 export const RHYTHMS = measured as unknown as Record<string, MixRhythm>;
 
-export function rhythmOf(mix: MixItem): MixRhythm | undefined {
-  return RHYTHMS[mix.slug];
+const extended = new Map<string, MixRhythm>();
+
+function withEnding(slug: string): MixRhythm | undefined {
+  const rhythm = RHYTHMS[slug];
+  if (!rhythm?.ending) return rhythm;
+  const known = extended.get(slug);
+  if (known) return known;
+  const { beats, words, claps } = rhythm.ending;
+  const whole = {
+    ...rhythm,
+    beats,
+    words: [...rhythm.words, ...words],
+    claps: [...rhythm.claps, ...claps],
+    clips: [...rhythm.clips]
+      .sort((a, b) => Number(!!b.endingEnd) - Number(!!a.endingEnd))
+      .map((clip) => ({ ...clip, end: clip.endingEnd ?? clip.end })),
+  };
+  extended.set(slug, whole);
+  return whole;
+}
+
+/** The longer versions of the basic MIXes are the MIX itself with its ending. */
+export function rhythmOf(mix: MixItem, includeEnding = false): MixRhythm | undefined {
+  if (mix.baseSlug) return RHYTHMS[mix.baseSlug]?.ending && withEnding(mix.baseSlug);
+  return includeEnding ? withEnding(mix.slug) : RHYTHMS[mix.slug];
+}
+
+/** Where the ending begins when this rhythm leaves it out. The voice file always has it. */
+export function endingStart({ words, ending }: MixRhythm): number | undefined {
+  const first = ending?.words[0];
+  return first && !words.includes(first) ? first.at[0] : undefined;
+}
+
+export function voiceFile(mix: MixItem, speed: string): string {
+  return `./voices/${mix.baseSlug ?? mix.slug}-${speed}.m4a?v=${VOICE_VERSION}`;
 }
 
 export function rhythmRows(mix: MixItem, rhythm: MixRhythm): RhythmRow[] {
   const layout = [...mix.layout, ...mix.extLayout].filter((n) => n > 0);
+  const endingFrom = RHYTHMS[mix.baseSlug ?? mix.slug]?.ending?.words[0].token;
   const lastToken: number[] = [];
   layout.reduce((sum, n) => {
     lastToken.push(sum + n - 1);
@@ -72,7 +114,9 @@ export function rhythmRows(mix: MixItem, rhythm: MixRhythm): RhythmRow[] {
     (groups[row] ??= []).push(word);
   }
   const filled = groups.filter((words) => words?.length);
+  const opening = Math.min(0, ...rhythm.claps);
   const starts = filled.map((words, i) => {
+    if (i === 0 && opening < 0) return Math.floor(Math.min(opening, words[0].at[0]) / 4) * 4;
     const first = words[0].at[0] + PICKUP;
     const bar = Math.floor(first / 4) * 4;
     const before = i > 0 ? filled[i - 1].at(-1)!.at.at(-1)! : -Infinity;
@@ -80,9 +124,18 @@ export function rhythmRows(mix: MixItem, rhythm: MixRhythm): RhythmRow[] {
   });
   const gaps = rhythm.words.slice(1).map((word, i) => word.at[0] - rhythm.words[i].at[0]);
   const size = Math.min(...gaps) < DENSE_GAP ? DENSE_ROW_BEATS : ROW_BEATS;
+  const last = Math.max(rhythm.beats, Math.ceil(filled.at(-1)!.at(-1)!.end - PICKUP));
+  const ends = [...starts.slice(1), last];
+  const isExtra = ([{ token }]: RhythmWord[]) =>
+    token < 0 || (endingFrom !== undefined && token >= endingFrom);
+  const longest = Math.max(...filled.map((words, i) => (isExtra(words) ? 0 : ends[i] - starts[i])));
   return filled.flatMap((words, i) => {
-    const last = Math.max(rhythm.beats, Math.ceil(words[words.length - 1].end - PICKUP));
-    return splitRow(words, starts[i], starts[i + 1] ?? last, rhythm.claps, size);
+    const width = isExtra(words) && longest <= DENSE_ROW_BEATS ? DENSE_ROW_BEATS : size;
+    const rows = splitRow(words, starts[i], ends[i], rhythm.claps, width);
+    if (words[0].token < 0) rows[0].part = 'starter';
+    else if (words[0].token === endingFrom) rows[0].part = 'ending';
+    while (isExtra(words) && rows.at(-1)!.words.length === 0) rows.pop();
+    return rows;
   });
 }
 

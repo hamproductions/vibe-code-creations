@@ -5,6 +5,7 @@ import numpy as np
 from align import FINE, OUT
 from consensus import load
 from hits import CLAPS, HITS_AT, LONG_FORM, hits
+from parts import copies, ending, lead, romaji, starter
 from spoken import blocks, bunched, morae, rows
 from verify import best_bar
 
@@ -13,14 +14,6 @@ HOLD, LAST_HOLD = 0.7, 1.5
 UNPROVEN = {"ainu"}
 old = {slug: item for slug, item in json.loads(open("/content/r.json").read()).items() if item}
 plan = json.loads(open("/content/check.json").read())
-
-
-def romaji(parts):
-    text, doubled = "", False
-    for kana, letters in parts:
-        text += ("t" if letters.startswith("ch") else letters[:1]) + letters if doubled else letters
-        doubled = kana == "ッ"
-    return text
 
 
 def spoken_words(slug):
@@ -74,9 +67,11 @@ for slug in HITS_AT:
     if short:
         proof = {p["video"]: p for p in out[short]["proof"]}
     bpms = [p["bpm"] for p in proof.values()]
-    starter = [w for w in old.get(slug, {}).get("words", []) if w["token"] < 0]
-    first = (starter or words)[0]["at"][0]
+    (opening, claps), after = starter(slug), ending(slug, max(blocks(slug)) + 1)
+    claps = [*claps, *CLAPS.get(slug, [])]
+    words = opening + with_ends(slug, words)
     out[slug] = {"beats": int(np.ceil((template[-1] + 0.5) / 4) * 4), "bpm": round(float(np.median(bpms))), "bpmRange": [round(min(bpms)), round(max(bpms))], "takes": len(proof),
-                 "lead": 1 + max(0, int(-np.floor(first))), "words": starter + with_ends(slug, words), "claps": CLAPS.get(slug, []), "proof": list(proof.values()), **({"measuredTo": until} if until else {})}
+                 "lead": lead(words, claps), "words": words, "claps": claps, "proof": list(proof.values()), **({"ending": after} if after else {}), **({"measuredTo": until} if until else {})}
     print(slug, out[slug]["takes"], out[slug]["bpm"], [(p["video"][:4], p["z"], "old" if p.get("before_hits") else "new") for p in proof.values()], flush=True)
+out |= dict(copies(out))
 (OUT / "rhythms.json").write_text(json.dumps(out, ensure_ascii=False))

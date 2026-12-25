@@ -35,7 +35,7 @@ def onsets(count):
 voices.post = listen
 late = 0
 for slug in sys.argv[1:] or rhythms:
-    words = rhythms[slug]["words"]
+    words = voices.whole(rhythms[slug])
     beats = [[at for at in word["at"] if at is not None] for word in words]
     for speed in voices.SPEEDS:
         spb = 60 / (rhythms[slug]["bpm"] * speed / 100)
@@ -43,6 +43,8 @@ for slug in sys.argv[1:] or rhythms:
         starts = [beats[group[0]][0] for group in groups]
         first, inner = [], []
         for group, start, end in zip(groups, starts, starts[1:] + [beats[-1][-1] + 3]):
+            if voices.is_sung(words[group[0]], end, spb):
+                continue
             voices.say([words[n] for n in group], end, spb, voices.SLOWEST[speed])
             places = [(at, m == 0) for n in group for m, at in enumerate(words[n]["at"])]
             for second, (at, opens) in zip(onsets(len(places)), places):

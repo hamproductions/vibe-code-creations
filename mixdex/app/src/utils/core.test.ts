@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CATALOG, groupFamilies, getFamilyVariants } from '../data/catalog';
 import { parseBody, rowsOf } from '../data/parse';
-import { RHYTHMS, rhythmRows } from '../data/rhythm';
+import { endingStart, RHYTHMS, rhythmOf, rhythmRows, voiceFile } from '../data/rhythm';
 import { filterFamilyGroups } from './search';
 import {
   applyOshiName,
@@ -148,5 +148,40 @@ test('measured rhythms name real words, run forward in time and cover the whole 
     rows.forEach((row, i) => i > 0 && assert.equal(row.start, rows[i - 1].end, `${slug} skips time`));
     assert.equal(rows.flatMap((row) => row.words).length, rhythm.words.length);
     assert.ok(rhythm.takes >= 1 && rhythm.clips.length >= 1, `${slug} has no recording behind it`);
+  }
+});
+
+test('a measured ending follows the MIX and only plays when it is switched on', () => {
+  for (const mix of CATALOG.filter((m) => RHYTHMS[m.slug]?.ending)) {
+    const plain = rhythmOf(mix)!;
+    const whole = rhythmOf(mix, true)!;
+    assert.equal(rhythmOf(mix, true), whole, `${mix.slug} makes a new rhythm on every render`);
+    const beats = whole.words.flatMap((word) => word.at);
+    assert.deepEqual(beats, [...beats].sort((a, b) => a - b), `${mix.slug} runs backwards`);
+    const tokens = new Set(whole.words.map((word) => word.token).filter((token) => token >= 0));
+    const all = [...mix.sequence, ...mix.extension].flatMap((t, i) => (t.trim() === '👏' ? [] : [i]));
+    assert.deepEqual([...tokens], all, `${mix.slug} misses a word of its ending`);
+    assert.equal(endingStart(whole), undefined);
+    assert.ok(endingStart(plain)! > plain.words.at(-1)!.at.at(-1)!, `${mix.slug} ending cuts the MIX`);
+    const rows = rhythmRows(mix, whole);
+    assert.equal(rows.filter((row) => row.part === 'ending').length, 1, mix.slug);
+    assert.ok(rows.at(-1)!.end <= whole.beats && rows.at(-1)!.words.length > 0, mix.slug);
+  }
+});
+
+test('the longer versions play the MIX with its ending from the same voice', () => {
+  for (const mix of CATALOG.filter((m) => m.baseSlug)) {
+    assert.equal(rhythmOf(mix)?.beats, RHYTHMS[mix.baseSlug!].ending?.beats, mix.slug);
+    assert.ok(voiceFile(mix, '100').startsWith(`./voices/${mix.baseSlug}-100.m4a`));
+  }
+});
+
+test('every MIX with a written start calls it before the first beat', () => {
+  for (const mix of CATALOG.filter((m) => m.initiatorJp && rhythmOf(m))) {
+    const [first] = rhythmRows(mix, rhythmOf(mix)!);
+    assert.equal(first.part, 'starter', mix.slug);
+    assert.ok(first.start < 0 && first.end <= 0, mix.slug);
+    const early = first.start - first.head;
+    assert.ok(early + rhythmOf(mix)!.lead >= 0, `${mix.slug} starts before its voice file`);
   }
 });

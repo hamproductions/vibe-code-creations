@@ -11,26 +11,29 @@
 - 24 MIXes have a measured rhythm: `mixdex/research/rhythms.md` has method, scores and recordings. On the opening page 20 of 23 have one.
 - Hits are the average over all videos of a MIX. The published places are in `mixdex/research/scripts/hits.py`.
 - MIX view: words on their beats, one dot per hit, 4-beat count-in, 50, 75 and 100% speed, tap a line to repeat it, VOICEVOX voice, crowd clap, YouTube example on the same clock. Links keep `speed` and `line`.
-- Voice: VOICEVOX:ずんだもん, chosen by the owner. Do not swap the character. Words are said whole at a natural pace and start on their beat; words without a gap between them are one breath. At 50 and 75% the pauses grow, not the words, so late dots of a long word have no sound. One dry voice, no copies, no room sound.
+- Start (発動) and ending (延長): two bars before and two bars after the MIX, measured like the rest and listed in `hits.py` (`STARTS`, `ENDINGS`). 7 MIXes have a start on the beat, 7 a measured ending. The MIX view has a 延長あり switch, and links keep it as `ext=1`. The 10-bar versions play the same MIX with its ending. Voice files always hold the ending; the player stops before it when the switch is off.
+- Voice: VOICEVOX:ずんだもん, chosen by the owner. Do not swap the character. Words are said whole at a natural pace and start on their beat; words without a gap between them are one breath. At 50 and 75% the pauses grow, not the words, so late dots of a long word have no sound. One dry voice, no copies, no room sound. Held あー and single あ, い, ひ come from the singing voice of ずんだもん, because its speaking voice turns them into noise.
 
 ## Rules
 
 - Rhythm data comes only from `mixdex/research/scripts`. Never fill a missing MIX by guessing; it shows 「リズムは未計測です」.
 - No other people's audio or video in this public repository. Voices in `mixdex/voices/` are VOICEVOX and need the credit shown under each rhythm.
+- After new voice files, raise `VOICE_VERSION` in `mixdex/app/src/data/rhythm.ts`.
 - `mixdex/voices/` is served as is. The build does not touch it.
 
 ## Verification
 
 - Every rhythm scored against every recording, and the tempo of every recording checked (`tempo.py`). Whole phrases tested for being off by up to two beats (`blocks.py`).
 - Beat 1 compared with the bar of the music in 64 recordings (`downbeat.py`): 23 of 24 agree. トーマス is open, its two recordings disagree.
-- Voices: every word starts within 5 ms of its beat in all 72 files (`on_beat.py`). Run it, and `verify_voices.py` on the sound, after every change of `voices.py`. Loudness of every hit, because the model swallows a vowel at the start of a word.
-- Production build: types clean, unit tests 8 of 8. Not tested on a physical phone or in Safari.
+- Voices: every word starts within 5 ms of its beat in all 75 files (`on_beat.py`). Run it, and `verify_voices.py` on the sound, after every change of `voices.py`. Loudness of every hit, because the model swallows a vowel at the start of a word.
+- Production build: types clean, unit tests 11 of 11. Every MIX played in the page at 390px with the ending off and on: 36 of 36, no errors. Not tested on a physical phone or in Safari.
 - The one independent review was of the first 15 patterns. It has not seen the later ones.
 
 ## Open
 
 - アンコール, ヨルバ語mix and フィーバーコール: no readable recording found on YouTube.
 - One recording only: スペイン, ドイツ, いつ行くの？.
+- No recording calls the endings of ホグワーツ, チキパ and ラスカル; MIXDEX shows their words and says the rhythm is not measured.
 - トーマス: a clearer recording is needed to settle beat 1.
 
 # Earlier: UI and UX overhaul

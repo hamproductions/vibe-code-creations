@@ -3,6 +3,8 @@
 Words that follow each other without a gap are said in one breath, like the crowd does. Every word starts exactly on its beat.
 It is said whole, a little slower or much faster than the model would say it, but never cut into pieces and never drawn out:
 both sound like a robot. At slow speeds the pauses grow, not the words. One dry voice: copies and room sound are heard as an echo.
+The speaking voice loses its pitch on a held あー and on a single あ, い or ひ and turns into a hoarse noise, so the singing voice
+of the same character says those.
 """
 import io
 import json
@@ -25,7 +27,10 @@ RATE = 24000
 FRAME, SHORTEST = 256 / 24000, 3
 SPEEDS = (50, 75, 100)
 STYLE, MELODY, LIFT = 3, 1.2, 0.06
-FASTEST, SLOWEST, HOLD = 0.6, {100: 1.5, 75: 1.25, 50: 1.25}, 1.6
+FASTEST, SLOWEST = 0.6, {100: 1.5, 75: 1.25, 50: 1.25}
+TEACHER, SINGER, KEY, FALL, SUNG_LEVEL = 6000, 3003, 66, 5, 0.65
+SUNG = {"アー": "ア", "ア": "ア", "イ": "イ", "シ": "シ", "テ": "テ", "ルー": "ル", "ヒ": "ヒ"}
+SHORTEST_NOTE, LONGEST_NOTE, BREATH, ROOM_TO_SING = 0.2, 1.5, 0.05, 0.3
 SHORT_PAUSE, TIGHT = 0.03, 0.95
 TYPICAL, WEAK_TO = 0.05, 0.6
 EVEN, MOST_GAIN = 0.75, 3.0
@@ -69,11 +74,18 @@ def natural_length(text):
     return sum((mora["consonant_length"] or 0) + mora["vowel_length"] for part in spoken(text)["accent_phrases"] for mora in part["moras"])
 
 
+def is_sung(word, following, spb):
+    """In the fast lines there is no time to sing, and the word stays in the breath of the others."""
+    return word["text"] in SUNG and (following - word["at"][0]) * spb >= ROOM_TO_SING
+
+
 def breaths(words, beats, spb):
     """Words said in one breath: the next one starts before this one would have ended by itself. At most one bar."""
     groups = [[0]]
     for n in range(1, len(words)):
-        close = (beats[n][0] - beats[n - 1][0]) * spb < natural_length(words[n - 1]["text"]) * TIGHT
+        after = beats[n + 1][0] if n + 1 < len(words) else math.inf
+        sung = is_sung(words[n - 1], beats[n][0], spb) or is_sung(words[n], after, spb)
+        close = not sung and (beats[n][0] - beats[n - 1][0]) * spb < natural_length(words[n - 1]["text"]) * TIGHT
         if close and beats[n][-1] - beats[groups[-1][0]][0] < 4:
             groups[-1].append(n)
         else:
@@ -128,7 +140,7 @@ def say(words, following, spb, slowest):
         frames = left if b in starts else min(left, round(own * slowest / FRAME))
         settle(moras[a:b], moras[b], frames)
         clock, used, usual = clock + frames, used + frames, usual + own / FRAME
-    pace = float(np.clip(used / usual, FASTEST, slowest)) if usual else HOLD if words[0]["text"] == "アー" else 1.0
+    pace = float(np.clip(used / usual, FASTEST, slowest)) if usual else 1.0
     own = length(moras[heads[-1]:]) - (moras[heads[-1]]["consonant_length"] or 0)
     room = (following - places[heads[0]]) * spb - SHORT_PAUSE - clock * FRAME
     settle(moras[heads[-1]:], None, max(SHORTEST, round(min(own * pace, max(room, own * FASTEST)) / FRAME)))
@@ -153,6 +165,20 @@ def say(words, following, spb, slowest):
     return sound * np.convolve(np.pad(gain, 240, "edge"), np.ones(481) / 481, "valid"), vowel
 
 
+def sing(lyric, seconds):
+    """One syllable on one note that falls at the end like a shout. Returns the sound and the second of its vowel."""
+    rest, frames = {"key": None, "frame_length": 15, "lyric": ""}, round(float(np.clip(seconds, SHORTEST_NOTE, LONGEST_NOTE)) / FRAME)
+    query = json.loads(post("/sing_frame_audio_query", {"notes": [rest, {"key": KEY, "frame_length": frames, "lyric": lyric}, rest]}, speaker=TEACHER))
+    pitch, tail = np.array(query["f0"]), frames // 3
+    bend = np.concatenate([np.zeros(len(pitch) - tail - 15), np.linspace(0, 1, tail) ** 1.5 * FALL, np.full(15, FALL)])
+    query |= {"f0": (pitch * 2 ** (-bend / 12)).tolist(), "outputSamplingRate": RATE, "outputStereo": False}
+    sound, _ = soundfile.read(io.BytesIO(post("/frame_synthesis", query, speaker=SINGER)), dtype="float64")
+    level = np.sqrt(np.convolve(sound ** 2, np.ones(480) / 480, "same"))
+    loud = np.flatnonzero(level > level.max() * 0.4)
+    start = max(0, loud[0] - int(0.03 * RATE))
+    return faded(sound[start:loud[-1] + int(0.05 * RATE)], 0.01, 0.08), (loud[0] - start) / RATE
+
+
 def peak(sound):
     return float(np.sqrt(np.convolve(sound ** 2, np.ones(960) / 960, "same").max())) if len(sound) else 0.0
 
@@ -162,22 +188,36 @@ def loudness(sound):
     return float(np.sqrt(np.mean(power[power > power.max() * 0.05]))) + 1e-9
 
 
+def speak(words, following, spb, slowest):
+    if is_sung(words[0], following, spb):
+        return sing(SUNG[words[0]["text"]], (words[0]["end"] - words[0]["at"][0]) * spb - BREATH)
+    return say(words, following, spb, slowest)
+
+
+def whole(rhythm):
+    """The MIX with its ending. The player stops before the ending when it is switched off."""
+    return [*rhythm["words"], *rhythm.get("ending", {}).get("words", [])]
+
+
 def render(slug, rhythm, speed):
-    spb, words = 60 / (rhythm["bpm"] * speed / 100), rhythm["words"]
+    spb, words = 60 / (rhythm["bpm"] * speed / 100), whole(rhythm)
     beats = [[at for at in word["at"] if at is not None] for word in words]
     groups = breaths(words, beats, spb)
     starts = [beats[group[0]][0] for group in groups]
     ends = starts[1:] + [beats[-1][-1] + 3]
     total = int(((beats[-1][-1] + rhythm["lead"] + 1) * spb + 1.4) * RATE)
-    keys = [(tuple((words[n]["text"], *(at and round(at - start, 3) for at in words[n]["at"])) for n in group), round(end - start, 3)) for group, start, end in zip(groups, starts, ends)]
+    keys = [(tuple((words[n]["text"], words[n]["end"] - words[n]["at"][0] if words[n]["text"] in SUNG else 0, *(at and round(at - start, 3) for at in words[n]["at"])) for n in group), round(end - start, 3)) for group, start, end in zip(groups, starts, ends)]
     jobs = {key: n for n, key in reversed(list(enumerate(keys)))}
     with ThreadPoolExecutor(4) as pool:
-        made = dict(zip(jobs, pool.map(lambda n: say([words[k] for k in groups[n]], ends[n], spb, SLOWEST[speed]), jobs.values())))
+        made = dict(zip(jobs, pool.map(lambda n: speak([words[k] for k in groups[n]], ends[n], spb, SLOWEST[speed]), jobs.values())))
     usual = float(np.median([loudness(made[key][0]) for key in keys]))
+    sung = {key for key, group, end in zip(keys, groups, ends) if is_sung(words[group[0]], end, spb)}
     track = np.zeros(total)
     for key, start in zip(keys, starts):
         sound, vowel = made[key]
         sound = sound * np.clip((usual / loudness(sound)) ** EVEN, 1 / MOST_GAIN, MOST_GAIN)
+        if key in sung:
+            sound = sound * SUNG_LEVEL
         a = int(round(((start + rhythm["lead"]) * spb - vowel) * RATE))
         sound, a = (sound[-a:], 0) if a < 0 else (sound, a)
         track[a:a + len(sound)] += sound[:max(0, total - a)]

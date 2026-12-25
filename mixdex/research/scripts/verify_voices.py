@@ -21,7 +21,7 @@ for slug in sys.argv[1:] or [s for s, r in rhythms.items() if r]:
         usual = heard.mean(0)
         beat, lags, found = 60 / (rhythms[slug]["bpm"] * speed / 100), [], 0
         count = 0
-        for word in rhythms[slug]["words"]:
+        for word in [*rhythms[slug]["words"], *rhythms[slug].get("ending", {}).get("words", [])]:
             for (_, letters), at in zip(morae(word["text"]), word["at"]):
                 vowel = [c for c in letters if c in "aiueo"]
                 if at is None or not vowel:

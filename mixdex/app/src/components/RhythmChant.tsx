@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Repeat } from 'lucide-react';
 import { rhythmRows, type MixRhythm, type RhythmRow, type RhythmWord } from '../data/rhythm';
 import { titleCase } from '../data/romaji';
@@ -91,6 +91,8 @@ export function RhythmChant({ mix, rhythm, loopRow, onLoopRow, beat, playing }: 
   const tail = Math.max(0, ...rows.map((row) => (row.words.at(-1)?.at[0] ?? row.start) - row.end + 1));
   const perBeat = width / (longest + lead + tail);
   const font = fitFont(rows, labels, perBeat);
+  const clapGap = Math.min(1, ...rhythm.claps.slice(1).map((at, i) => at - rhythm.claps[i]));
+  const clapSize = Math.min(font, clapGap * perBeat - 2);
   const x = (row: RhythmRow, at: number) => (at - row.start + lead) * perBeat;
 
   useEffect(() => {
@@ -140,97 +142,103 @@ export function RhythmChant({ mix, rhythm, loopRow, onLoopRow, beat, playing }: 
           const beats = Array.from({ length: row.end - row.start }, (_, n) => row.start + n);
           const spoken = row.words.map((word) => labels.get(word)!.main).join(' ');
           return (
-            <button
-              key={i}
-              type="button"
-              aria-pressed={looped}
-              aria-label={d.loopLine(spoken)}
-              onClick={() => onLoopRow(looped ? undefined : i)}
-              className={cx(
-                'relative block w-full rounded-sm pb-3 pt-2 text-left transition-opacity',
-                loopRow !== undefined && !looped && 'opacity-45 hover:opacity-75'
+            <Fragment key={i}>
+              {row.part && (
+                <div className="pb-1 pt-3 text-xs font-bold text-accent first:pt-0">
+                  {row.part === 'starter' ? d.starterCall : d.optionalEnding}
+                </div>
               )}
-            >
-              <span
-                className="relative block"
-                style={{ height: font * (scriptMode === 'paired' ? 2 : 1.4) }}
+              <button
+                type="button"
+                aria-pressed={looped}
+                aria-label={d.loopLine(spoken)}
+                onClick={() => onLoopRow(looped ? undefined : i)}
+                className={cx(
+                  'relative block w-full rounded-sm pb-3 pt-2 text-left transition-opacity',
+                  loopRow !== undefined && !looped && 'opacity-45 hover:opacity-75'
+                )}
               >
-                {row.words.map((word, n) => {
-                  const label = labels.get(word)!;
-                  return (
-                    <span
-                      key={n}
-                      data-from={word.at[0]}
-                      data-to={word.end}
-                      className="absolute bottom-1 flex flex-col whitespace-nowrap data-[state=now]:text-accent data-[state=past]:text-ink-3"
-                      style={{ left: x(row, word.at[0]) }}
-                    >
+                <span
+                  className="relative block"
+                  style={{ height: font * (scriptMode === 'paired' ? 2 : 1.4) }}
+                >
+                  {row.words.map((word, n) => {
+                    const label = labels.get(word)!;
+                    return (
                       <span
-                        lang={scriptMode === 'romaji' ? undefined : 'ja'}
-                        className="font-jp font-black leading-tight"
-                        style={{ fontSize: font }}
+                        key={n}
+                        data-from={word.at[0]}
+                        data-to={word.end}
+                        className="absolute bottom-1 flex flex-col whitespace-nowrap data-[state=now]:text-accent data-[state=past]:text-ink-3"
+                        style={{ left: x(row, word.at[0]) }}
                       >
-                        {label.main}
-                      </span>
-                      {label.sub && (
                         <span
-                          className="font-medium leading-tight opacity-75"
-                          style={{ fontSize: Math.max(10, font * SUB_RATIO) }}
+                          lang={scriptMode === 'romaji' ? undefined : 'ja'}
+                          className="font-jp font-black leading-tight"
+                          style={{ fontSize: font }}
                         >
-                          {label.sub}
+                          {label.main}
                         </span>
-                      )}
-                    </span>
-                  );
-                })}
-                {row.claps.map((clap) => (
-                  <span
-                    key={clap}
-                    data-from={clap}
-                    data-to={clap + 0.5}
-                    className="absolute bottom-1"
-                    style={{ left: x(row, clap), fontSize: font }}
-                  >
-                    👏
-                  </span>
-                ))}
-              </span>
-              <span
-                aria-hidden="true"
-                className="relative block h-3 border-t border-edge"
-                style={{ width: x(row, row.end) }}
-              >
-                {beats.map((at) => (
-                  <span
-                    key={at}
-                    className={cx(
-                      'absolute top-0 w-px bg-edge',
-                      at % 4 === 0 ? 'h-3 w-0.5' : 'h-1.5'
-                    )}
-                    style={{ left: x(row, at) }}
-                  />
-                ))}
-                {row.words
-                  .flatMap((word) => word.at)
-                  .map((at, n) => (
+                        {label.sub && (
+                          <span
+                            className="font-medium leading-tight opacity-75"
+                            style={{ fontSize: Math.max(10, font * SUB_RATIO) }}
+                          >
+                            {label.sub}
+                          </span>
+                        )}
+                      </span>
+                    );
+                  })}
+                  {row.claps.map((clap) => (
                     <span
-                      key={`${at}-${n}`}
-                      data-from={at}
-                      data-to={at + 0.25}
-                      className="absolute -top-[3.5px] size-1.5 rounded-full bg-ink-3 data-[state=now]:bg-accent"
-                      style={{ left: x(row, at) - 2 }}
+                      key={clap}
+                      data-from={clap}
+                      data-to={clap + 0.5}
+                      className="absolute bottom-1"
+                      style={{ left: x(row, clap), fontSize: clapSize }}
+                    >
+                      👏
+                    </span>
+                  ))}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="relative block h-3 border-t border-edge"
+                  style={{ width: x(row, row.end) }}
+                >
+                  {beats.map((at) => (
+                    <span
+                      key={at}
+                      className={cx(
+                        'absolute top-0 w-px bg-edge',
+                        at % 4 === 0 ? 'h-3 w-0.5' : 'h-1.5'
+                      )}
+                      style={{ left: x(row, at) }}
                     />
                   ))}
-                <span
-                  data-head
-                  className="absolute -top-1 left-0 h-3 w-0.5 bg-accent"
-                  style={{ opacity: 0 }}
-                />
-              </span>
-              {looped && (
-                <Repeat className="absolute right-0 top-1 size-4 text-accent" aria-hidden="true" />
-              )}
-            </button>
+                  {row.words
+                    .flatMap((word) => word.at)
+                    .map((at, n) => (
+                      <span
+                        key={`${at}-${n}`}
+                        data-from={at}
+                        data-to={at + 0.25}
+                        className="absolute -top-[3.5px] size-1.5 rounded-full bg-ink-3 data-[state=now]:bg-accent"
+                        style={{ left: x(row, at) - 2 }}
+                      />
+                    ))}
+                  <span
+                    data-head
+                    className="absolute -top-1 left-0 h-3 w-0.5 bg-accent"
+                    style={{ opacity: 0 }}
+                  />
+                </span>
+                {looped && (
+                  <Repeat className="absolute right-0 top-1 size-4 text-accent" aria-hidden="true" />
+                )}
+              </button>
+            </Fragment>
           );
         })}
     </div>

@@ -3,7 +3,7 @@ import { EyeOff, ListOrdered, MessageCircleQuestion, RotateCcw } from 'lucide-re
 import { BIG3, resolveMixes } from '../data/families';
 import { useDisplay } from '../display';
 import type { FadeLevel, LearnStatus, PracticeMode, RhythmSpeed } from '../types';
-import { ScriptToggle } from './controls';
+import { EndingToggle, ScriptToggle } from './controls';
 import { DrillCard, DrillResult, type QueueState } from './drill';
 import { FadeDrill } from './FadeDrill';
 import { OrderBuilder } from './OrderBuilder';
@@ -187,15 +187,7 @@ export function PracticeView({
         <div className="flex flex-wrap items-center justify-between gap-x-2">
           <ScriptToggle />
           {hasExtension && (
-            <label className="ctl inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-ink-2">
-              <input
-                type="checkbox"
-                checked={includeExt}
-                onChange={(e) => onChangeIncludeExt(e.target.checked)}
-                className="size-4 accent-accent-fill"
-              />
-              {d.includeExt}
-            </label>
+            <EndingToggle checked={includeExt} onChange={onChangeIncludeExt} />
           )}
         </div>
 

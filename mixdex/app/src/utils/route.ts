@@ -78,8 +78,8 @@ export function buildHash(route: Route): string {
     if (route.set?.length) params.set('set', route.set.join(','));
     if (route.mode !== 'fade') params.set('mode', route.mode);
     if (route.i > 0) params.set('i', String(route.i));
-    if (route.ext) params.set('ext', '1');
   }
+  if (route.ext && (route.mix || route.view === 'practice')) params.set('ext', '1');
   if (route.mix) {
     params.set('mix', route.mix);
     if (route.line !== undefined) params.set('line', String(route.line + 1));

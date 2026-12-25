@@ -5,6 +5,7 @@ const LOOKAHEAD_SEC = 0.16;
 const TICK_MS = 30;
 const LEAD_SEC = 0.12;
 const COUNT_IN = 4;
+const BEFORE_NEXT_WORD_SEC = 0.12;
 
 interface Cue {
   beat: number;
@@ -17,6 +18,8 @@ export interface PlayRange {
   /** Words this many beats ahead of the start are played, the same ahead of the end are left to the next line. */
   head: number;
   tail: number;
+  /** The voice says nothing from this beat on: an ending that is switched off starts there. */
+  silentFrom?: number;
   loop: boolean;
 }
 
@@ -104,11 +107,12 @@ export class RhythmPlayer {
 
   private scheduleVoice(now: number, length: number): void {
     if (!this.voice || (this.voicedLaps > 0 && !this.range.loop)) return;
-    const { start, head, tail, loop } = this.range;
+    const { start, head, tail, loop, silentFrom = Infinity } = this.range;
     const time = this.startedAt + (this.voicedLaps * length - head) * this.spb;
     if (time > now + LOOKAHEAD_SEC + head * this.spb) return;
     const offset = (start + this.voiceLead - head) * this.spb;
-    const seconds = (length + head - tail) * this.spb + (loop ? 0 : 0.6);
+    const room = (silentFrom - start + head) * this.spb - BEFORE_NEXT_WORD_SEC;
+    const seconds = Math.min((length + head - tail) * this.spb + (loop ? 0 : 0.6), room);
     audioEngine.clipAt(this.voice, Math.max(time, now), offset, seconds);
     this.voicedLaps += 1;
   }

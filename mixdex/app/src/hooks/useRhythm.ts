@@ -40,7 +40,7 @@ export function useRhythm(
     setSource(null);
   }, []);
 
-  const { start, end, head, tail, loop } = range;
+  const { start, end, head, tail, silentFrom, loop } = range;
   const play = useCallback(async () => {
     if (!rhythm) return;
     const mine = ++request.current;
@@ -50,10 +50,10 @@ export function useRhythm(
     setSource('clicks');
     const voice = voiceUrl ? await loadVoice(voiceUrl) : null;
     if (mine !== request.current) return;
-    const range = { start, end, head, tail, loop };
+    const range = { start, end, head, tail, silentFrom, loop };
     const started = player.current?.play(rhythm, range, rate, voice, () => setSource(null));
     if (!started) setSource(null);
-  }, [rhythm, start, end, head, tail, loop, rate, voiceUrl]);
+  }, [rhythm, start, end, head, tail, silentFrom, loop, rate, voiceUrl]);
 
   const onVideo = useCallback((playing: boolean) => {
     if (playing) {

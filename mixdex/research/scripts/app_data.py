@@ -3,9 +3,11 @@ import json
 import sys
 from pathlib import Path
 
+from hits import ENDINGS, SAME
+
 APP = Path(__file__).parents[2] / "app/src/data/rhythm.json"
 CLIPS = 2
-STARTER = {"シャー": "しゃー", "イクゾー": "行くぞー"}
+STARTER = {"シャー": "しゃー", "イクゾー": "行くぞー", "アー": "あー", "シュッパツシンコー": "出発進行", "バーモス": "バーモス", "ゲーエンヴィアー": "ゲーエンヴィアー", "ハイ": "はい", "セーノ": "せーの"}
 
 # Blocks that are said as several words, cut in MIXDEX's own writing. A bar separates words, a space separates blocks.
 WRITTEN = {
@@ -33,7 +35,7 @@ def written(slug, words):
     for word in words:
         count[word["token"]] = count.get(word["token"], 0) + 1
     split = [token for token in count if token >= 0 and count[token] > 1]
-    blocks = [block.split("|") for block in WRITTEN.get(slug, "").split()]
+    blocks = [block.split("|") for block in WRITTEN.get(SAME.get(slug, slug), "").split()]
     assert len(split) == len(blocks), (slug, len(split), len(blocks))
     for token, block in zip(split, blocks):
         parts = [part for part in block if part != "👏"]
@@ -42,6 +44,11 @@ def written(slug, words):
         for word, part in zip(mine, parts):
             word["text"] = part
     return {token: "".join(block) for token, block in zip(split, blocks)}
+
+
+def shown(word):
+    text = STARTER[word["text"]] if word["token"] < 0 else word["text"]
+    return {**word, "text": text, "at": [at for at in word["at"] if at is not None]}
 
 
 rhythms, infos = json.loads(Path(sys.argv[1]).read_text()), Path(sys.argv[2])
@@ -53,13 +60,20 @@ for slug, item in rhythms.items():
     known = [proof for proof in sorted(item["proof"], key=lambda p: -p["z"]) if (infos / f"{proof['video']}.info.json").exists()]
     titles = {proof["video"]: json.loads((infos / f"{proof['video']}.info.json").read_text()) for proof in known}
     first_of_channel = [p for p in known if not (titles[p["video"]]["uploader"] in channels or channels.add(titles[p["video"]]["uploader"]))]
-    for proof in [*first_of_channel, *[p for p in known if p not in first_of_channel]][:CLIPS]:
+    calls_ending = ENDINGS.get(slug, [[]])[-1]
+    shown_first = [*first_of_channel, *[p for p in known if p not in first_of_channel]]
+    picked = shown_first[:CLIPS]
+    if calls_ending and not any(p["video"] in calls_ending for p in picked):
+        picked += [p for p in shown_first if p["video"] in calls_ending][:1]
+    for proof in picked:
         info, beat = titles[proof["video"]], 60 / proof["bpm"]
         clips.append({"video": proof["video"], "title": info["title"], "channel": info["uploader"], "kind": proof["kind"], "start": round(max(0, proof["zero"] - 8 * beat), 2),
-                      "end": round(proof["zero"] + item.get("measuredTo", item["beats"] + 1) * beat, 2), "beatZero": proof["zero"], "bpm": proof["bpm"]})
-    words = [{**word, "text": STARTER[word["text"]] if word["token"] < 0 else word["text"], "at": [at for at in word["at"] if at is not None]} for word in item["words"]]
+                      "end": round(proof["zero"] + item.get("measuredTo", item["beats"] + 1) * beat, 2), "beatZero": proof["zero"], "bpm": proof["bpm"]}
+                     | ({"endingEnd": round(proof["zero"] + item["ending"]["beats"] * beat, 2)} if proof["video"] in calls_ending else {}))
+    words = [shown(word) for word in item["words"]]
     checks[slug] = written(slug, words)
-    out[slug] = {key: item[key] for key in ("beats", "bpm", "bpmRange", "takes", "lead")} | {"words": words, "claps": item["claps"], "clips": clips} | ({"measuredTo": item["measuredTo"]} if "measuredTo" in item else {})
+    out[slug] = {key: item[key] for key in ("beats", "bpm", "bpmRange", "takes", "lead")} | {"words": words, "claps": item["claps"], "clips": clips} | ({"measuredTo": item["measuredTo"]} if "measuredTo" in item else {}) \
+        | ({"ending": {**item["ending"], "words": [shown(word) for word in item["ending"]["words"]]}} if "ending" in item else {})
 APP.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + "\n")
 if len(sys.argv) > 3:
     catalog = {mix["slug"]: mix["sequence"] for mix in json.loads(Path(sys.argv[3]).read_text())}
