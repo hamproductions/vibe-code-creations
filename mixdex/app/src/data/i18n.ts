@@ -1,6 +1,6 @@
 import type { CategoryFilter, Lang, MixCategory } from '../types';
 
-const VOICE_CREDIT = 'VOICEVOX:ずんだもん';
+const VOICE_CREDIT = 'VOICEVOX:青山龍星';
 
 const DICT = {
   en: {

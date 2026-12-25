@@ -11,7 +11,8 @@
 - 24 MIXes have a measured rhythm: `mixdex/research/rhythms.md` has method, scores and recordings. On the opening page 20 of 23 have one.
 - Hits are the average over all videos of a MIX. The published places are in `mixdex/research/scripts/hits.py`.
 - MIX view: words on their beats, one dot per hit, 4-beat count-in, 50, 75 and 100% speed, tap a line to repeat it, VOICEVOX voice, crowd clap, YouTube example on the same clock. Links keep `speed` and `line`.
-- Voice: ずんだもん only. Whole words in the natural speech of the model, never stretched. One dry voice: no copies and no room sound, because both are heard as an echo.
+- Voice: VOICEVOX:青山龍星 (熱血). Words are said whole at a natural pace and start on their beat; words without a gap between them are one breath. At 50 and 75% the pauses grow, not the words, so late dots of a long word have no sound. One dry voice, no copies, no room sound.
+- Naturalness (UTMOS22, 1 to 5): 3.3 to 3.5 on average over the 24 MIXes. ずんだもん gets 1.7 to 1.8 even for untouched speech.
 
 ## Rules
 
@@ -23,7 +24,7 @@
 
 - Every rhythm scored against every recording, and the tempo of every recording checked (`tempo.py`). Whole phrases tested for being off by up to two beats (`blocks.py`).
 - Beat 1 compared with the bar of the music in 64 recordings (`downbeat.py`): 23 of 24 agree. トーマス is open, its two recordings disagree.
-- Voices: every hit measured for loudness, because the model swallows a vowel before a pause or at the start of a word.
+- Voices: naturalness score and loudness of every hit, because the model swallows a vowel at the start of a word.
 - Production build: types clean, unit tests 8 of 8. Not tested on a physical phone or in Safari.
 - The one independent review was of the first 15 patterns. It has not seen the later ones.
 
