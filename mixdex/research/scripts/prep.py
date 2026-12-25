@@ -51,7 +51,7 @@ def envelope(mono, rate, low, high):
     return np.pad(flux.numpy(), (1, 1)).astype(np.float32), level.numpy().astype(np.float32)
 
 
-wanted = sys.argv[1:] or [path.stem for path in SOURCE.glob("*.m4a")]
+wanted = [a for a in sys.argv[1:] if a != "--"] or [path.stem for path in SOURCE.glob("*.m4a")]
 for name in wanted:
     target = OUT / f"{name}.npz"
     if target.exists():

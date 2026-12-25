@@ -1,4 +1,4 @@
-import { PICKUP, type MixRhythm } from '../data/rhythm';
+import type { MixRhythm } from '../data/rhythm';
 import { audioEngine } from './audioEngine';
 
 const LOOKAHEAD_SEC = 0.16;
@@ -14,6 +14,9 @@ interface Cue {
 export interface PlayRange {
   start: number;
   end: number;
+  /** Words this many beats ahead of the start are played, the same ahead of the end are left to the next line. */
+  head: number;
+  tail: number;
   loop: boolean;
 }
 
@@ -22,7 +25,7 @@ export class RhythmPlayer {
   private timer: number | undefined;
   private startedAt = 0;
   private spb = 0.5;
-  private range: PlayRange = { start: 0, end: 0, loop: false };
+  private range: PlayRange = { start: 0, end: 0, head: 0, tail: 0, loop: false };
   private cues: Cue[] = [];
   private lap = 0;
   private nextCue = 0;
@@ -101,21 +104,22 @@ export class RhythmPlayer {
 
   private scheduleVoice(now: number, length: number): void {
     if (!this.voice || (this.voicedLaps > 0 && !this.range.loop)) return;
-    const time = this.startedAt + (this.voicedLaps * length - PICKUP) * this.spb;
-    if (time > now + LOOKAHEAD_SEC + PICKUP * this.spb) return;
-    const offset = (this.range.start + this.voiceLead - PICKUP) * this.spb;
-    const tail = this.range.loop ? 0 : 0.6;
-    audioEngine.clipAt(this.voice, Math.max(time, now), offset, length * this.spb + tail);
+    const { start, head, tail, loop } = this.range;
+    const time = this.startedAt + (this.voicedLaps * length - head) * this.spb;
+    if (time > now + LOOKAHEAD_SEC + head * this.spb) return;
+    const offset = (start + this.voiceLead - head) * this.spb;
+    const seconds = (length + head - tail) * this.spb + (loop ? 0 : 0.6);
+    audioEngine.clipAt(this.voice, Math.max(time, now), offset, seconds);
     this.voicedLaps += 1;
   }
 }
 
-export function cuesIn(rhythm: MixRhythm, { start, end }: PlayRange): Cue[] {
+export function cuesIn(rhythm: MixRhythm, { start, end, head, tail }: PlayRange): Cue[] {
   const cues: Cue[] = [];
   for (let beat = Math.ceil(start); beat < end; beat++) {
     cues.push({ beat, kind: beat % 4 === 0 ? 'down' : 'beat' });
   }
-  const inside = (beat: number) => beat >= start - PICKUP && beat < end - PICKUP;
+  const inside = (beat: number) => beat >= start - head && beat < end - tail;
   const words = rhythm.words.flatMap((word) => word.at).filter(inside);
   cues.push(...words.map((beat): Cue => ({ beat, kind: 'word' })));
   cues.push(...rhythm.claps.filter(inside).map((beat): Cue => ({ beat, kind: 'clap' })));

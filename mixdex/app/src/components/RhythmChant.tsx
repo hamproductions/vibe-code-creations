@@ -59,7 +59,7 @@ function fitFont(rows: RhythmRow[], labels: Map<RhythmWord, Label>, perBeat: num
   let font = MAX_FONT;
   for (const row of rows) {
     row.words.forEach((word, i) => {
-      const next = row.words[i + 1]?.at[0] ?? row.end;
+      const next = row.words[i + 1]?.at[0] ?? Math.max(row.end, word.at[0] + 1);
       const room = (next - word.at[0]) * perBeat - GAP_PX;
       const label = labels.get(word)!;
       const need = Math.max(widthInEm(label.main), widthInEm(label.sub ?? '') * SUB_RATIO);
@@ -88,7 +88,8 @@ export function RhythmChant({ mix, rhythm, loopRow, onLoopRow, beat, playing }: 
 
   const longest = Math.max(...rows.map((row) => row.end - row.start));
   const lead = Math.max(0, ...rows.map((row) => row.start - (row.words[0]?.at[0] ?? row.start)));
-  const perBeat = width / (longest + lead);
+  const tail = Math.max(0, ...rows.map((row) => (row.words.at(-1)?.at[0] ?? row.start) - row.end + 1));
+  const perBeat = width / (longest + lead + tail);
   const font = fitFont(rows, labels, perBeat);
   const x = (row: RhythmRow, at: number) => (at - row.start + lead) * perBeat;
 
@@ -111,7 +112,9 @@ export function RhythmChant({ mix, rhythm, loopRow, onLoopRow, beat, playing }: 
         const state = now < from ? '' : now < to ? 'now' : 'past';
         if (el.dataset.state !== state) el.dataset.state = state;
       }
-      const active = rows.findIndex((row) => now >= row.start - lead && now < row.end - lead);
+      const active = rows.findIndex(
+        (row, i) => now >= row.start - row.head && now < row.end - (rows[i + 1]?.head ?? 0)
+      );
       heads.forEach((head, i) => {
         head.style.opacity = i === active ? '1' : '0';
         if (i === active) head.style.transform = `translateX(${x(rows[i], now)}px)`;

@@ -1,13 +1,16 @@
+import { CLAP_CENTRE, clapBuffers } from './crowdClap';
+
 export type CueKind = 'down' | 'beat' | 'word' | 'clap' | 'count' | 'countFirst';
 
 /**
  * Zero-dependency Web Audio API synthesizer for MIXDEX Beat Pacer & Chain Blitz.
- * Uses subtle concert kick, hi-hat click, and filtered-noise clap sounds.
+ * Uses subtle concert kick, hi-hat click, and crowd clap sounds.
  */
 class MixAudioEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
   private cues: GainNode | null = null;
+  private claps: AudioBuffer[] | null = null;
 
   private ensureContext(): AudioContext | null {
     return this.muted ? null : this.openContext();
@@ -201,28 +204,11 @@ class MixAudioEngine {
   }
 
   private triggerClap(ctx: AudioContext, time: number, out: AudioNode = ctx.destination): void {
-    const bufferSize = Math.floor(ctx.sampleRate * 0.09);
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(1400, time);
-    filter.Q.setValueAtTime(1.1, time);
-
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.28, time);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.09);
-
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(out);
-    noise.start(time);
+    this.claps ??= clapBuffers(ctx);
+    const source = ctx.createBufferSource();
+    source.buffer = this.claps[Math.floor(Math.random() * this.claps.length)];
+    source.connect(out);
+    source.start(Math.max(ctx.currentTime, time - CLAP_CENTRE));
   }
 }
 

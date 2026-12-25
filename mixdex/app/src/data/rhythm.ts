@@ -36,12 +36,15 @@ export interface MixRhythm {
 export interface RhythmRow {
   start: number;
   end: number;
+  /** The row takes over from the one before this many beats ahead of its first beat. */
+  head: number;
   words: RhythmWord[];
   claps: number[];
 }
 
-/** A word this far ahead of a beat still belongs to that beat. */
-export const PICKUP = 0.55;
+/** A word this far ahead of a row still belongs to it, unless its own line ends there. */
+const PICKUP = 0.55;
+const ON_TIME = 0.2;
 const ROW_BEATS = 8;
 const DENSE_ROW_BEATS = 4;
 /** Two words closer than this many beats need the wider spacing. */
@@ -91,14 +94,16 @@ function splitRow(
   const rows: RhythmRow[] = [];
   for (let from = start; from < end; from += size) {
     const to = Math.min(end, from + size);
-    const inside = (beat: number) => beat >= from - PICKUP && beat < to - PICKUP;
-    const row = {
+    const first = from === start ? -Infinity : from - PICKUP;
+    const last = to === end ? Infinity : to - PICKUP;
+    const inside = words.filter(({ at }) => at[0] >= first && at[0] < last);
+    rows.push({
       start: from,
       end: to,
-      words: words.filter((word) => inside(word.at[0])),
-      claps: claps.filter(inside),
-    };
-    rows.push(row);
+      head: inside.length > 0 && inside[0].at[0] < from ? PICKUP : ON_TIME,
+      words: inside,
+      claps: claps.filter((beat) => beat >= from && beat < to),
+    });
   }
   return rows;
 }

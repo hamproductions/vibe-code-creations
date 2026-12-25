@@ -22,12 +22,12 @@ export function useMixRhythm(
   { speed, line }: Pick<RhythmSettings, 'speed' | 'line'>
 ) {
   const range = useMemo(() => {
-    if (!rhythm) return { start: 0, end: 0, loop: false };
+    if (!rhythm) return { start: 0, end: 0, head: 0, tail: 0, loop: false };
     const rows = rhythmRows(mix, rhythm);
     const row = line === undefined ? undefined : rows[line];
-    return row
-      ? { start: row.start, end: row.end, loop: true }
-      : { start: rows[0].start, end: rows[rows.length - 1].end, loop: false };
+    const [first, last] = row ? [row, row] : [rows[0], rows[rows.length - 1]];
+    const tail = rows[rows.indexOf(last) + 1]?.head ?? 0;
+    return { start: first.start, end: last.end, head: first.head, tail, loop: row !== undefined };
   }, [mix, rhythm, line]);
   const voiceUrl = rhythm && `./voices/${mix.slug}-${speed}.m4a`;
   return useRhythm(rhythm, range, Number(speed) / 100, voiceUrl);
