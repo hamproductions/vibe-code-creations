@@ -34,7 +34,7 @@ A hit is what people shout as one sound: ん, a lengthened vowel, small っ and 
 | 園長 | `enchou` | 16 | 2 | 5.8 | 162 to 190 |
 | 田んぼの様子 | `tanbo` | 48 | 3 | 8.2 | 139 to 190 |
 | タタタタタイガー3連 | `tata-3` | 96 | 2 | 8.7 | 190 to 192 |
-| ビスマルク口上 | `bismarck` | 48 | 3 | 16.5 | 173 to 182 |
+| ビスマルク口上 | `bismarck` | 48 | 7 | 8.5 | 170 to 185 |
 | トーマスmix | `thomas` | 16 | 2 | 8.9 | 170 to 176 |
 | ホグワーツ | `hogwarts` | 64 | 3 | 9.7 | 180 to 205 |
 | アイヌ語MIX（ゼンキョウ） | `ainu-zenkyou` | 20 | 2 | 4.7 | 181 to 190 |
@@ -54,13 +54,13 @@ Only one recording: スペイン（1連で終わるやつ）、ドイツ、い�
 - **チキパ:** the recordings have 栄養 four times. The form with eight repeats the same spacing, and MIXDEX says so.
 - **アッチェレ:** this is the 16 bar form, with a clap on beat 44, before the last 海女. Some recordings slow the end down and take longer.
 - **Beat 1:** in 23 of 24 MIXes our first beat is the first beat of the bar of the music. トーマス is open: its clearest recording agrees, the weaker one does not.
-- **ビスマルク:** the first word starts half a beat after beat 1. It was one beat off until the bar of the music was checked.
+- **ビスマルク:** every line starts on beat 1, read from eight recordings. The first version followed one clip whose beat was read half a beat off.
 - The starter call しゃー行くぞー was the same in all seven recordings of スタンダード, 日本語 and アイヌ that were checked: しゃー four beats before the first bar, い at -1.75, く at -1.5, ぞー at -1.
 - The list has not been checked by ear as a whole.
 
 ## Voices
 
-`voices.py` makes the calls with VOICEVOX:ずんだもん. Whole words keep the melody and flow of the model. Only the time between hits changes, a little by length and the rest by silence. It is one dry voice, without copies or room sound, because both are heard as an echo. The word is said in one breath and moved apart afterwards, and a vowel at the start gets a run-up that is cut off. Otherwise the model swallows the vowel.
+`voices.py` makes the calls with VOICEVOX:青山龍星, style 熱血. A word is said whole at the pace the model gives it, at most a quarter slower (half at full speed), and starts on its beat. Words without a gap are said in one breath. At slow speeds the pauses grow, not the words. Cutting words at every hit, drawing vowels out or stretching the finished sound were all measured as less natural (UTMOS22). The voice is dry: copies and room sound are heard as an echo.
 
 ## Not measured
 
@@ -141,9 +141,13 @@ Only one recording: スペイン（1連で終わるやつ）、ドイツ、い�
 | `tanbo` | [FPCw7jpBtcw](https://www.youtube.com/watch?v=FPCw7jpBtcw&t=208s) | live | 5.4 | 208.0 s |
 | `tata-3` | [uyXOZQvJIqg](https://www.youtube.com/watch?v=uyXOZQvJIqg&t=2s) | guide | 8.7 | 2.5 s |
 | `tata-3` | [Iio81ZgH3j4](https://www.youtube.com/watch?v=Iio81ZgH3j4&t=5s) | live | 2.9 | 5.0 s |
-| `bismarck` | [tHcjVmIfph8](https://www.youtube.com/watch?v=tHcjVmIfph8&t=1s) | live | 16.5 | 1.4 s |
-| `bismarck` | [EJbvfkSgOXo](https://www.youtube.com/watch?v=EJbvfkSgOXo&t=5s) | live | 4.0 | 5.1 s |
-| `bismarck` | [e4UNlMrQRys](https://www.youtube.com/watch?v=e4UNlMrQRys&t=3s) | live | 3.1 | 3.6 s |
+| `bismarck` | [P-Sb8IEYlZc](https://www.youtube.com/watch?v=P-Sb8IEYlZc&t=256s) | guide | 8.5 | 256.6 s |
+| `bismarck` | [4klVp9MM4tE](https://www.youtube.com/watch?v=4klVp9MM4tE&t=108s) | live | 5.4 | 108.5 s |
+| `bismarck` | [EJbvfkSgOXo](https://www.youtube.com/watch?v=EJbvfkSgOXo&t=5s) | live | 4.7 | 5.2 s |
+| `bismarck` | [zrEbqXzc1eo](https://www.youtube.com/watch?v=zrEbqXzc1eo&t=1089s) | live | 4.4 | 1090.0 s |
+| `bismarck` | [9danqTda6hU](https://www.youtube.com/watch?v=9danqTda6hU&t=87s) | live | 3.4 | 87.1 s |
+| `bismarck` | [e4UNlMrQRys](https://www.youtube.com/watch?v=e4UNlMrQRys&t=42s) | live | 3.0 | 42.5 s |
+| `bismarck` | [2Ytyo9lrH-8](https://www.youtube.com/watch?v=2Ytyo9lrH-8&t=7s) | live | 2.9 | 7.6 s |
 | `thomas` | [TygxRdOWW1g](https://www.youtube.com/watch?v=TygxRdOWW1g&t=9s) | live | 8.9 | 9.2 s |
 | `thomas` | [9W_E2N000HQ](https://www.youtube.com/watch?v=9W_E2N000HQ&t=5s) | live | 2.5 | 5.9 s |
 | `hogwarts` | [A4cHljV-VZA](https://www.youtube.com/watch?v=A4cHljV-VZA&t=10s) | live | 9.7 | 10.4 s |
