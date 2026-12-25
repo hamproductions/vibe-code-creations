@@ -13,6 +13,9 @@ Last measured on 2026-12-26. **24 MIXes have a rhythm**, ミョーホントゥ�
 7. `downbeat.py` checks beat 1 without the words: it compares the first beat of a MIX with the bar of the music, from the beat tracker and from where the chords change.
 8. `tempo.py` tries every recording at other tempos. A tempo that is 4 % off moves the end of a 16 beat call by more than half a beat. This is how トーマス went wrong at first.
 9. `hits.py` holds the published places. `publish.py` tests them in every video and writes the data, `app_data.py` puts them into the app.
+10. `from_app.py` makes `rhythms.json` and `takes.json` for Colab from the published data. Start from it: the older `r.json` and `check.json` were only in a temp folder and are gone. The windows and margins in `check.json` have to be set again before `publish.py`, `learn.py` or `average.py` can run.
+11. `picture.py` draws the voices against the beats with the letters heard. Starts and endings were read this way: a score picks the best place even when nobody calls the words.
+12. `clear.py` finds words that are noise instead of a voice. `on_beat.py` cannot hear that. The tidied `clear.py` and `picture.py` have not run on Colab yet; the versions used for the measurements did the same.
 
 A hit is what people shout as one sound: ん, a lengthened vowel, small っ and the い of タイ or ファイ belong to the sound before (`spoken.py`).
 

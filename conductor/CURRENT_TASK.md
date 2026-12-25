@@ -25,7 +25,7 @@
 
 - Every rhythm scored against every recording, and the tempo of every recording checked (`tempo.py`). Whole phrases tested for being off by up to two beats (`blocks.py`).
 - Beat 1 compared with the bar of the music in 64 recordings (`downbeat.py`): 23 of 24 agree. トーマス is open, its two recordings disagree.
-- Voices: every word starts within 5 ms of its beat in all 75 files (`on_beat.py`). Run it, and `verify_voices.py` on the sound, after every change of `voices.py`. Loudness of every hit, because the model swallows a vowel at the start of a word.
+- Voices: every word starts within 5 ms of its beat in all 75 files (`on_beat.py`). Run it, and `verify_voices.py` and `clear.py` on the sound, after every change of `voices.py`. Loudness of every hit, because the model swallows a vowel at the start of a word.
 - Production build: types clean, unit tests 11 of 11. Every MIX played in the page at 390px with the ending off and on: 36 of 36, no errors. Not tested on a physical phone or in Safari.
 - The one independent review was of the first 15 patterns. It has not seen the later ones.
 
@@ -35,6 +35,11 @@
 - One recording only: スペイン, ドイツ, いつ行くの？.
 - No recording calls the endings of ホグワーツ, チキパ and ラスカル; MIXDEX shows their words and says the rhythm is not measured.
 - トーマス: a clearer recording is needed to settle beat 1.
+- Nobody has checked the new starts, endings and held あー by ear.
+
+## Next
+
+- Nothing is in progress. Work goes on when a recording turns up for one of the points above: add it to the recordings, run `from_app.py`, `prep.py` and `picture.py`, put the places into `hits.py`, render, check, raise `VOICE_VERSION`, build on Colab.
 
 # Earlier: UI and UX overhaul
 
