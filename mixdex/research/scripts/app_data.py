@@ -19,6 +19,10 @@ WRITTEN = {
     "bismarck": "高まる|低まる ニーハイ|オーハイ 缶|チューハイ",
     "tata-3": "タイガ|ファイヤ タタタタ|タイガ サイバ|ファイバ ササササ|サイバ ダイバ|バイバ ダダダダ|ダイバ ジャージャ|ジャージャ ジャジャジャジャ|ジャージャ ファイボ|ワイパ ワワワワ|ワイパ "
               "ファーマ|ジャスパ ジャジャジャジャ|ジャスパ ホワイパ|クーパ クククク|クーパ ライガ|ファイタ ララララ|ライガ サイダ|ファインダ ササササ|サイダ ドライバ|ベイベ ドドドド|ドライバ ジャッジャ|バリボ",
+    "pan": "パン|パン|パン ポケモン|パン フレッシュ|ブレッド 伊藤|パン 松|たか子 松|たか子 ヤマザキ|春の パン|祭り フランス|パン メロン|パン アンパン|からの ドキンの|妹",
+    "rascal": "ラスカル|ラスカル|ラスカル|ラスカル あ～|👏|👏|丸の内 清川|みれぴに ガチ恋|加速が|止まらない 三生|オタク|ラスカルズ たけうち|まさやって|知ってる？",
+    "chikipa-3ren": "カプサイシンって|知ってるー？",
+    "itsuikuno": "ウーハイ|ウーハイ ウーハイ|ウーハイ まだ|行かない ウーハイ|ウーハイ ウーハイ|ウーハイ まだ|行かない しゃー|行くぞ",
     "tanbo": "農|林|業 水|産|業 魚の|様子も 田んぼの|様子が",
 }
 
@@ -52,10 +56,10 @@ for slug, item in rhythms.items():
     for proof in [*first_of_channel, *[p for p in known if p not in first_of_channel]][:CLIPS]:
         info, beat = titles[proof["video"]], 60 / proof["bpm"]
         clips.append({"video": proof["video"], "title": info["title"], "channel": info["uploader"], "kind": proof["kind"], "start": round(max(0, proof["zero"] - 8 * beat), 2),
-                      "end": round(proof["zero"] + (item["beats"] + 1) * beat, 2), "beatZero": proof["zero"], "bpm": proof["bpm"]})
+                      "end": round(proof["zero"] + item.get("measuredTo", item["beats"] + 1) * beat, 2), "beatZero": proof["zero"], "bpm": proof["bpm"]})
     words = [{**word, "text": STARTER[word["text"]] if word["token"] < 0 else word["text"], "at": [at for at in word["at"] if at is not None]} for word in item["words"]]
     checks[slug] = written(slug, words)
-    out[slug] = {key: item[key] for key in ("beats", "bpm", "bpmRange", "takes", "lead")} | {"words": words, "claps": item["claps"], "clips": clips}
+    out[slug] = {key: item[key] for key in ("beats", "bpm", "bpmRange", "takes", "lead")} | {"words": words, "claps": item["claps"], "clips": clips} | ({"measuredTo": item["measuredTo"]} if "measuredTo" in item else {})
 APP.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + "\n")
 if len(sys.argv) > 3:
     catalog = {mix["slug"]: mix["sequence"] for mix in json.loads(Path(sys.argv[3]).read_text())}

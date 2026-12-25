@@ -17,7 +17,8 @@ SHAPE_COST = 0.3
 
 def load(take, found):
     data = np.load(OUT / f"{take['video']}.npz")
-    beats = grid(data, take["window"], take.get("margin", 2.0))
+    beats = grid(data, take["window"], take.get("margin", 2.0), take.get("bpm"))
+    beats["phase"] = (beats["phase"] + take.get("bar", 0)) % 4
     gain = support(evidence(data, beats), found, loudness(data, beats))
     soft = np.maximum.reduce([np.roll(gain, s, 1) + np.log(SOFT[s + 2]) for s in range(-2, 3)])
     return {**take, "beats": beats, "gain": gain, "soft": soft}

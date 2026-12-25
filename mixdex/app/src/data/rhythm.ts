@@ -31,6 +31,8 @@ export interface MixRhythm {
   words: RhythmWord[];
   claps: number[];
   clips: RhythmClip[];
+  /** From this beat on no recording was found, and the measured spacing is repeated. */
+  measuredTo?: number;
 }
 
 export interface RhythmRow {

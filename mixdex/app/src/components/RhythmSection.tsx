@@ -101,7 +101,8 @@ export function RhythmSection({
         />
       )}
       <p className="text-xs leading-relaxed text-ink-3">
-        {d.rhythmSource(rhythm.takes, rhythm.beats / 4, rhythm.bpmRange)} {d.voiceCredit}
+        {d.rhythmSource(rhythm.takes, rhythm.beats / 4, rhythm.bpmRange)}
+        {rhythm.measuredTo && ` ${d.rhythmRepeated}`} {d.voiceCredit}
       </p>
     </div>
   );

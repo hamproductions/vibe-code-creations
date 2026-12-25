@@ -8,11 +8,10 @@
 
 ## Result
 
-- 27 of 87 MIXes chosen by use, with evidence: `mixdex/research/ranking.md`.
-- 12 measured, 15 not: `mixdex/research/rhythms.md` has method, scores, recordings and the reason for each missing one.
-- MIX view: words on their beats, 4-beat count-in, 50, 75 and 100% speed, tap a line to repeat it, VOICEVOX crowd, YouTube example on the same clock. Links keep `speed` and `line`.
-- Memory Fade can play along and opens each hidden word on its beat.
-- Starter call measured and played for スタンダード and 日本語. The other MIXes start from the count-in.
+- 24 MIXes have a measured rhythm: `mixdex/research/rhythms.md` has method, scores and recordings. On the opening page 20 of 23 have one.
+- Hits are the average over all videos of a MIX. The published places are in `mixdex/research/scripts/hits.py`.
+- MIX view: words on their beats, one dot per hit, 4-beat count-in, 50, 75 and 100% speed, tap a line to repeat it, VOICEVOX crowd, crowd clap, YouTube example on the same clock. Links keep `speed` and `line`.
+- Voice: ずんだもん only. Whole words in the natural speech of the model, never stretched. Six calls slightly apart make the crowd.
 
 ## Rules
 
@@ -22,15 +21,14 @@
 
 ## Verification
 
-- Every pattern scored against every recording, most also with a pattern learned without that recording.
-- One independent review of 15 patterns from pictures: 3 passed, 9 got fixes, 3 were rejected. All fixes were applied and scored again. アイヌ, アッチェレ and ホグワーツ were dropped. 混沌 was kept because a second recording shows the four ワ the reviewer could not see. The reviewer did not see the corrected versions.
-- Voices: each syllable heard by a speech model at its beat, at all three speeds.
-- Production build: 12 of 12 MIXes play with voice and moving words, no overlap or overflow at 390px. Video playback and its words checked on スタンダード. Types clean, unit tests 8 of 8. Not tested on a physical phone or in Safari.
+- Every rhythm scored against every recording, and the tempo of every recording checked (`tempo.py`).
+- Production build: types clean, unit tests 8 of 8. Not tested on a physical phone or in Safari.
+- The one independent review was of the first 15 patterns. It has not seen the later ones.
 
 ## Open
 
-- 15 MIXes need better recordings. YouTube refused most downloads on 2026-12-25; browser cookies were not used.
-- `REJECTED` in `readings.py` lists what each dropped MIX would need.
+- アンコール, ヨルバ語mix and フィーバーコール: no readable recording found on YouTube.
+- One recording only: ビスマルク, スペイン, ドイツ, いつ行くの？.
 
 # Earlier: UI and UX overhaul
 

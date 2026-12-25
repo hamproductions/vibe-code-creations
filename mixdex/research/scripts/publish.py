@@ -4,13 +4,13 @@ import json
 import numpy as np
 from align import FINE, OUT
 from consensus import load
-from hits import CLAPS, HITS_AT, hits
+from hits import CLAPS, HITS_AT, LONG_FORM, hits
 from spoken import blocks, bunched, morae, rows
 from verify import best_bar
 
 GOOD_Z = 2.4
 HOLD, LAST_HOLD = 0.7, 1.5
-UNPROVEN = {"ainu", "ainu-zenkyou"}
+UNPROVEN = {"ainu"}
 old = {slug: item for slug, item in json.loads(open("/content/r.json").read()).items() if item}
 plan = json.loads(open("/content/check.json").read())
 
@@ -65,15 +65,18 @@ for slug in HITS_AT:
         loaded = load(take, found)
         zero, z, lead, _ = best_bar(loaded, template)
         times = loaded["beats"]["times"]
-        if z >= GOOD_Z:
+        if z >= GOOD_Z and z > proof.get(take["video"], {"z": 0})["z"]:
             proof[take["video"]] = {"video": take["video"], "kind": take["kind"], "z": round(z, 2), "lead": round(lead, 2), "bpm": round(loaded["beats"]["bpm"], 2),
                                     "zero": round(float(np.interp(zero / FINE, np.arange(len(times)), times)), 3)}
     for before in old.get(slug, {}).get("proof", []):
         proof.setdefault(before["video"], {key: before[key] for key in ("video", "kind", "z", "lead", "bpm", "zero")} | {"before_hits": True})
+    short, until = LONG_FORM.get(slug, (None, None))
+    if short:
+        proof = {p["video"]: p for p in out[short]["proof"]}
     bpms = [p["bpm"] for p in proof.values()]
     starter = [w for w in old.get(slug, {}).get("words", []) if w["token"] < 0]
     first = (starter or words)[0]["at"][0]
     out[slug] = {"beats": int(np.ceil((template[-1] + 0.5) / 4) * 4), "bpm": round(float(np.median(bpms))), "bpmRange": [round(min(bpms)), round(max(bpms))], "takes": len(proof),
-                 "lead": 1 + max(0, int(-np.floor(first))), "words": starter + with_ends(slug, words), "claps": CLAPS.get(slug, []), "proof": list(proof.values())}
+                 "lead": 1 + max(0, int(-np.floor(first))), "words": starter + with_ends(slug, words), "claps": CLAPS.get(slug, []), "proof": list(proof.values()), **({"measuredTo": until} if until else {})}
     print(slug, out[slug]["takes"], out[slug]["bpm"], [(p["video"][:4], p["z"], "old" if p.get("before_hits") else "new") for p in proof.values()], flush=True)
 (OUT / "rhythms.json").write_text(json.dumps(out, ensure_ascii=False))

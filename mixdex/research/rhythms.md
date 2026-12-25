@@ -1,90 +1,165 @@
 # Measured rhythms
 
-Measured on 2026-12-25 for the 27 most-called MIXes in [ranking.md](ranking.md). **12 are measured, 15 are not.** MIXDEX plays a rhythm only for the measured ones.
+Last measured on 2026-12-25. **24 MIXes have a rhythm.** Of the 23 on the opening page of MIXDEX, 20 have one; アンコール, ヨルバ語mix and フィーバーコール do not. MIXDEX plays a rhythm only for the measured ones.
 
 ## Method
 
 1. Audio of public videos was analysed on Colab. No recording is in this repository.
-2. Voices and drums are split with htdemucs. [Beat This!](https://github.com/CPJKU/beat_this) (three checkpoints) tracks beats, and one steady tempo is fitted, because these songs run to a click.
+2. Voices and drums are split with htdemucs (`prep.py`). [Beat This!](https://github.com/CPJKU/beat_this) (three checkpoints) tracks beats, and one steady tempo is fitted, because these songs run to a click.
 3. An MMS speech model gives the probability of every letter every 20 ms. Together with loudness this becomes evidence for each twelfth of a beat (`align.py`).
-4. A reading taken from the beat sheets (`readings.py`) is tested on every recording. Words move only where the sound insists, and all recordings are added up (`verify.py`).
-5. Hand corrections, most of them from an independent reviewer who saw only pictures and numbers, are listed in `readings.py`. Every corrected pattern was tested again (`final.py`). The reviewer did not see the corrected versions.
+4. `spot.py` finds where a MIX is called inside a long video. `learn.py` learns the hits from a rough reading and tests every video with a rhythm learned from the other videos only (blind).
+5. `average.py` adds up all videos of a MIX. Every video counts the same, so one odd crowd is outvoted. A word moves only when most videos prefer it.
+6. `tempo.py` tries every recording at other tempos. A tempo that is 4 % off moves the end of a 16 beat call by more than half a beat. This is how トーマス went wrong at first.
+7. `hits.py` holds the published places. `publish.py` tests them in every video and writes the data, `app_data.py` puts them into the app.
 
-Free word alignment without a beat grid was tried first and failed on crowd noise.
+A hit is what people shout as one sound: ん, a lengthened vowel, small っ and the い of タイ or ファイ belong to the sound before (`spoken.py`).
 
-**z** says how far the pattern stands out from every other position in the same recording. **Blind** is the same test with a pattern learned without that recording. It was run before the hand corrections.
+**z** says how far the rhythm stands out from every other position in the same recording. A recording counts from 2.4.
 
 ## Results
 
-| MIX | id | Bars | Recordings | Best z | Best blind z | BPM heard |
-|---|---|---|---|---|---|---|
-| 混沌MIX（ワールドカオス） | `world-chaos` | 8 | 2 | 4.41 | 3.27 | 160 to 186 |
-| 可変3連MIX | `kahen-3ren` | 16 | 3 | 7.58 | 6.77 | 169 to 195 |
-| 銀河口上 | `ginga` | 12 | 1 | 7.24 | one recording only | 186 to 186 |
-| ミョーホントゥスケ広場 | `myohon-square` | 4 | 2 | 4.41 | 4.25 | 169 to 180 |
-| ガチ恋口上 | `gachikoi` | 16 | 2 | 6.37 | 3.68 | 180 to 200 |
-| パンMIX（短縮） | `pan-short` | 8 | 1 | 5.26 | one recording only | 186 to 186 |
-| スタンダードMIX | `standard` | 4 | 3 | 4.72 | 4.75 | 176 to 190 |
-| アイ日可変 | `ainu-nichi` | 8 | 1 | 4.93 | 3.56 | 166 to 166 |
-| 日本語MIX | `japanese` | 4 | 3 | 6.22 | 4.21 | 166 to 190 |
-| 園長 | `enchou` | 4 | 1 | 4.64 | 3.9 | 190 to 190 |
-| イタリア | `italian` | 5 | 2 | 3.09 | 2.73 | 169 to 169 |
-| 田んぼの様子 | `tanbo` | 12 | 2 | 8.7 | 8.1 | 176 to 190 |
+| MIX | id | Beats | Recordings | Best z | BPM heard |
+|---|---|---|---|---|---|
+| スタンダードMIX | `standard` | 16 | 5 | 4.9 | 166 to 190 |
+| 日本語MIX | `japanese` | 16 | 6 | 6.2 | 166 to 195 |
+| 混沌MIX（ワールドカオス） | `world-chaos` | 32 | 8 | 5.9 | 139 to 195 |
+| 可変3連MIX | `kahen-3ren` | 64 | 10 | 8.1 | 168 to 195 |
+| 銀河口上 | `ginga` | 48 | 5 | 7.3 | 145 to 194 |
+| ミョーホントゥスケ広場 | `myohon-square` | 16 | 6 | 6.0 | 128 to 180 |
+| ガチ恋口上 | `gachikoi` | 64 | 6 | 13.4 | 155 to 200 |
+| パンMIX（短縮） | `pan-short` | 32 | 5 | 11.5 | 168 to 186 |
+| アイ日可変 | `ainu-nichi` | 32 | 4 | 5.9 | 166 to 193 |
+| 園長 | `enchou` | 16 | 2 | 5.8 | 162 to 190 |
+| 田んぼの様子 | `tanbo` | 48 | 3 | 8.2 | 139 to 190 |
+| タタタタタイガー3連 | `tata-3` | 96 | 2 | 7.9 | 190 to 192 |
+| ビスマルク口上 | `bismarck` | 48 | 1 | 15.8 | 175 to 175 |
+| トーマスmix | `thomas` | 16 | 2 | 8.9 | 170 to 176 |
+| ホグワーツ | `hogwarts` | 64 | 3 | 9.7 | 180 to 205 |
+| アイヌ語MIX（ゼンキョウ） | `ainu-zenkyou` | 20 | 2 | 4.7 | 181 to 190 |
+| パン | `pan` | 64 | 3 | 10.7 | 161 to 201 |
+| ラスカルmix | `rascal` | 64 | 2 | 11.1 | 194 to 194 |
+| スペイン（1連で終わるやつ） | `spanish-1` | 16 | 1 | 6.0 | 160 to 160 |
+| ドイツ | `german` | 16 | 1 | 5.5 | 161 to 161 |
+| アッチェレ終幕ジャパ可変 | `accele` | 64 | 5 | 13.2 | 160 to 187 |
+| チキパMIX（3連） | `chikipa-3ren` | 48 | 2 | 10.0 | 144 to 176 |
+| チキパ | `chikipa` | 56 | 2 | 10.0 | 144 to 176 |
+| いつ行くの？ | `itsuikuno` | 48 | 1 | 5.6 | 190 to 190 |
 
-The weakest of the twelve are イタリア (z 3.1) and 園長 (one recording passed). In 混沌 the reviewer rejected the first four ワ on the how-to video. They were accepted because the live recording shows a clear burst for each.
+Only one recording: ビスマルク口上、スペイン（1連で終わるやつ）、ドイツ、いつ行くの？.
 
-Bars count the MIX itself. The lead-in of スタンダード and 日本語 comes before it, which is why MIXDEX lists them as 8 bars.
+- **日本語MIX:** in most recordings the loud syllable is the second one, at three quarters of the beat (トラ 1 and 1.75, ヒ 3.75, ジンゾー 5 and 5.75).
+- **006 ミョーホントゥスケ広場:** ケ is on the half beat after トゥス, and the second ジャー comes at three quarters.
+- **チキパ:** the recordings have 栄養 four times. The form with eight repeats the same spacing, and MIXDEX says so.
+- **アッチェレ:** this is the 16 bar form. Some recordings slow the end down and take longer.
+- The starter call しゃー行くぞー was the same in all seven recordings of スタンダード, 日本語 and アイヌ that were checked: しゃー four beats before the first bar, い at -1.75, く at -1.5, ぞー at -1.
+- The list has not been checked by ear as a whole.
 
-The starter call しゃー行くぞー was the same in all seven recordings of スタンダード, 日本語 and アイヌ that were checked: しゃー four beats before the first bar, い at -1.75, く at -1.5, ぞー at -1. What is shouted before it could not be made out.
+## Voices
+
+`voices.py` makes the calls with VOICEVOX:ずんだもん. Whole words keep the melody and flow of the model. Only the time between hits changes, a little by length and the rest by silence. Six calls slightly apart in a small room make the crowd.
 
 ## Not measured
 
 | MIX | id | Reason |
 |---|---|---|
-| ビスマルク口上 | `bismarck` | No usable recording. YouTube refused most downloads that day. |
-| アッチェレ終幕ジャパ可変 | `accele` | The first half matches the 18-bar form well (z 9.7), but the beat grid drifts in the second half and only one recording has it. Rejected in review. |
-| ホグワーツ | `hogwarts` | One recording, and the match fell when misplaced words were corrected. |
-| アイヌ語MIX（ゼンキョウ） | `ainu-zenkyou` | Singing covers the calls in the only clear recording. Rejected in review. |
-| タタタタタイガー3連 | `tata-3` | No usable recording. YouTube refused most downloads that day. |
-| トーマスmix | `thomas` | No usable recording. YouTube refused most downloads that day. |
-| スペイン（1連で終わるやつ） | `spanish-1` | No usable recording. YouTube refused most downloads that day. |
-| チキパ | `chikipa` | Heard in one compilation only, too unclear to read. |
-| 童謡 | `douyou` | No usable recording. YouTube refused most downloads that day. |
-| ラスカルmix | `rascal` | No usable recording. YouTube refused most downloads that day. |
-| アンコール | `encore` | No usable recording. YouTube refused most downloads that day. |
-| ヨルバ語mix | `yoruba` | No usable recording. YouTube refused most downloads that day. |
-| 絶対領域なやつ | `zettai` | No usable recording. YouTube refused most downloads that day. |
-| 三角関数 | `sankaku` | No usable recording. YouTube refused most downloads that day. |
-| ヒンディー（ヒンドゥー）アッチェレ | `hindi-accele` | No usable recording. YouTube refused most downloads that day. |
+| アンコール | `encore` | Two recordings of encore calls were checked. The call could not be read in either. |
+| ヨルバ語mix | `yoruba` | One live recording has it in reverse order, but the call cannot be read there. |
+| フィーバーコール | `chape-tora` | No recording found. It belongs to one song. |
+| イタリア | `italian` | Two recordings of the same song, best z 2.3. Taken out again. |
+| アイヌ語MIX（10小節・本家） | `ainu` | Too weak in the only recordings (z 2.0). |
+| 童謡 | `douyou` | Not looked for again. |
+| 絶対領域なやつ | `zettai` | Not looked for again. |
+| 三角関数 | `sankaku` | Not looked for again. |
+| ヒンディー（ヒンドゥー）アッチェレ | `hindi-accele` | Not looked for again. |
 
 ## Recordings used
 
-| MIX | Video | Kind | z | Bar 1 at |
+| MIX | Video | Kind | z | First beat at |
 |---|---|---|---|---|
-| `world-chaos` | [eCE5f3icLF0](https://www.youtube.com/watch?v=eCE5f3icLF0&t=4s) | guide | 4.41 | 4.642 s |
-| `world-chaos` | [tyA4L0YHc98](https://www.youtube.com/watch?v=tyA4L0YHc98&t=176s) | live | 3.33 | 176.041 s |
-| `kahen-3ren` | [DMp2QIHGHL8](https://www.youtube.com/watch?v=DMp2QIHGHL8&t=153s) | live | 7.58 | 153.746 s |
-| `kahen-3ren` | [cHLwmTfnH14](https://www.youtube.com/watch?v=cHLwmTfnH14&t=155s) | live | 5.23 | 155.454 s |
-| `kahen-3ren` | [yI2m6qdlgwg](https://www.youtube.com/watch?v=yI2m6qdlgwg&t=77s) | live | 5.27 | 77.419 s |
-| `ginga` | [tyA4L0YHc98](https://www.youtube.com/watch?v=tyA4L0YHc98&t=223s) | live | 7.24 | 223.774 s |
-| `myohon-square` | [DMp2QIHGHL8](https://www.youtube.com/watch?v=DMp2QIHGHL8&t=5s) | live | 2.78 | 5.992 s |
-| `myohon-square` | [pqQO3hX7TFg](https://www.youtube.com/watch?v=pqQO3hX7TFg&t=5s) | live | 4.41 | 5.985 s |
-| `gachikoi` | [pqQO3hX7TFg](https://www.youtube.com/watch?v=pqQO3hX7TFg&t=227s) | live | 6.37 | 227.311 s |
-| `gachikoi` | [yI2m6qdlgwg](https://www.youtube.com/watch?v=yI2m6qdlgwg&t=126s) | live | 2.82 | 126.847 s |
-| `pan-short` | [tyA4L0YHc98](https://www.youtube.com/watch?v=tyA4L0YHc98&t=155s) | live | 5.26 | 155.394 s |
-| `standard` | [evOIsHHUljc](https://www.youtube.com/watch?v=evOIsHHUljc&t=14s) | live | 2.76 | 14.249 s |
-| `standard` | [tyA4L0YHc98](https://www.youtube.com/watch?v=tyA4L0YHc98&t=28s) | live | 4.72 | 28.962 s |
-| `standard` | [FPCw7jpBtcw](https://www.youtube.com/watch?v=FPCw7jpBtcw&t=15s) | live | 4.49 | 15.986 s |
-| `ainu-nichi` | [v_O_Ep9wSxI](https://www.youtube.com/watch?v=v_O_Ep9wSxI&t=161s) | live | 4.93 | 161.378 s |
-| `japanese` | [v_O_Ep9wSxI](https://www.youtube.com/watch?v=v_O_Ep9wSxI&t=92s) | live | 3.83 | 92.028 s |
-| `japanese` | [tyA4L0YHc98](https://www.youtube.com/watch?v=tyA4L0YHc98&t=94s) | live | 2.85 | 94.789 s |
-| `japanese` | [FPCw7jpBtcw](https://www.youtube.com/watch?v=FPCw7jpBtcw&t=82s) | live | 6.22 | 82.944 s |
-| `enchou` | [FPCw7jpBtcw](https://www.youtube.com/watch?v=FPCw7jpBtcw&t=21s) | live | 4.64 | 21.054 s |
-| `italian` | [DMp2QIHGHL8](https://www.youtube.com/watch?v=DMp2QIHGHL8&t=209s) | live | 3.09 | 209.091 s |
-| `italian` | [cHLwmTfnH14](https://www.youtube.com/watch?v=cHLwmTfnH14&t=210s) | live | 2.73 | 210.855 s |
-| `tanbo` | [evOIsHHUljc](https://www.youtube.com/watch?v=evOIsHHUljc&t=177s) | live | 8.7 | 177.89 s |
-| `tanbo` | [FPCw7jpBtcw](https://www.youtube.com/watch?v=FPCw7jpBtcw&t=208s) | live | 6.01 | 208.022 s |
-
-## Voices
-
-`voices.py` lets VOICEVOX 0.26.2 say every measured MIX with each vowel on its beat, at 50, 75 and 100% speed. Credits: VOICEVOX:玄野武宏, VOICEVOX:白上虎太郎, VOICEVOX:麒ヶ島宗麟. `verify_voices.py` checks that each syllable is audible and on time.
+| `standard` | [tyA4L0YHc98](https://www.youtube.com/watch?v=tyA4L0YHc98&t=28s) | live | 4.9 | 29.0 s |
+| `standard` | [FPCw7jpBtcw](https://www.youtube.com/watch?v=FPCw7jpBtcw&t=15s) | live | 4.5 | 16.0 s |
+| `standard` | [j66CSWSYIF8](https://www.youtube.com/watch?v=j66CSWSYIF8&t=12s) | live | 3.8 | 12.2 s |
+| `standard` | [evOIsHHUljc](https://www.youtube.com/watch?v=evOIsHHUljc&t=14s) | live | 2.8 | 14.2 s |
+| `standard` | [di-g32NcOJM](https://www.youtube.com/watch?v=di-g32NcOJM&t=18s) | live | 2.5 | 18.5 s |
+| `japanese` | [FPCw7jpBtcw](https://www.youtube.com/watch?v=FPCw7jpBtcw&t=82s) | live | 6.2 | 82.9 s |
+| `japanese` | [tyA4L0YHc98](https://www.youtube.com/watch?v=tyA4L0YHc98&t=94s) | live | 4.8 | 94.8 s |
+| `japanese` | [v_O_Ep9wSxI](https://www.youtube.com/watch?v=v_O_Ep9wSxI&t=92s) | live | 3.8 | 92.0 s |
+| `japanese` | [pqQO3hX7TFg](https://www.youtube.com/watch?v=pqQO3hX7TFg&t=83s) | live | 3.6 | 83.3 s |
+| `japanese` | [di-g32NcOJM](https://www.youtube.com/watch?v=di-g32NcOJM&t=94s) | live | 3.3 | 94.5 s |
+| `japanese` | [nP-NN2V0TB0](https://www.youtube.com/watch?v=nP-NN2V0TB0&t=91s) | guide | 3.2 | 91.5 s |
+| `world-chaos` | [zokUOLsd6Fc](https://www.youtube.com/watch?v=zokUOLsd6Fc&t=10s) | live | 5.9 | 10.2 s |
+| `world-chaos` | [di-g32NcOJM](https://www.youtube.com/watch?v=di-g32NcOJM&t=175s) | live | 4.4 | 175.8 s |
+| `world-chaos` | [eCE5f3icLF0](https://www.youtube.com/watch?v=eCE5f3icLF0&t=4s) | guide | 4.2 | 4.6 s |
+| `world-chaos` | [nP-NN2V0TB0](https://www.youtube.com/watch?v=nP-NN2V0TB0&t=188s) | guide | 3.8 | 188.7 s |
+| `world-chaos` | [3466TtRsovo](https://www.youtube.com/watch?v=3466TtRsovo&t=176s) | live | 3.6 | 176.3 s |
+| `world-chaos` | [hpF-VIZrPuI](https://www.youtube.com/watch?v=hpF-VIZrPuI&t=11s) | live | 3.6 | 11.2 s |
+| `world-chaos` | [tyA4L0YHc98](https://www.youtube.com/watch?v=tyA4L0YHc98&t=176s) | live | 3.2 | 176.0 s |
+| `world-chaos` | [Pt6_WRiskmo](https://www.youtube.com/watch?v=Pt6_WRiskmo&t=17s) | live | 2.7 | 18.0 s |
+| `kahen-3ren` | [L26vSXbY3kM](https://www.youtube.com/watch?v=L26vSXbY3kM&t=1s) | live | 8.1 | 1.1 s |
+| `kahen-3ren` | [4sctrGKkbeY](https://www.youtube.com/watch?v=4sctrGKkbeY&t=10s) | live | 7.4 | 10.6 s |
+| `kahen-3ren` | [kuZ-r4_SPRU](https://www.youtube.com/watch?v=kuZ-r4_SPRU&t=8s) | live | 6.9 | 8.6 s |
+| `kahen-3ren` | [y6EpyVQQZ7I](https://www.youtube.com/watch?v=y6EpyVQQZ7I&t=8s) | live | 6.8 | 8.6 s |
+| `kahen-3ren` | [DMp2QIHGHL8](https://www.youtube.com/watch?v=DMp2QIHGHL8&t=153s) | live | 6.4 | 153.7 s |
+| `kahen-3ren` | [xZt4BZDudY8](https://www.youtube.com/watch?v=xZt4BZDudY8&t=154s) | live | 6.2 | 154.2 s |
+| `kahen-3ren` | [nP-NN2V0TB0](https://www.youtube.com/watch?v=nP-NN2V0TB0&t=148s) | guide | 5.6 | 148.2 s |
+| `kahen-3ren` | [yI2m6qdlgwg](https://www.youtube.com/watch?v=yI2m6qdlgwg&t=77s) | live | 5.3 | 77.4 s |
+| `kahen-3ren` | [cHLwmTfnH14](https://www.youtube.com/watch?v=cHLwmTfnH14&t=155s) | live | 5.2 | 155.5 s |
+| `kahen-3ren` | [trhNbUUXyBg](https://www.youtube.com/watch?v=trhNbUUXyBg&t=8s) | live | 2.7 | 8.5 s |
+| `ginga` | [tyA4L0YHc98](https://www.youtube.com/watch?v=tyA4L0YHc98&t=223s) | live | 7.3 | 223.8 s |
+| `ginga` | [di-g32NcOJM](https://www.youtube.com/watch?v=di-g32NcOJM&t=223s) | live | 5.0 | 223.5 s |
+| `ginga` | [ndYzXTtk_90](https://www.youtube.com/watch?v=ndYzXTtk_90&t=40s) | guide | 5.0 | 40.3 s |
+| `ginga` | [3466TtRsovo](https://www.youtube.com/watch?v=3466TtRsovo&t=224s) | live | 5.0 | 224.0 s |
+| `ginga` | [4-lkEXQgVc8](https://www.youtube.com/watch?v=4-lkEXQgVc8&t=228s) | live | 3.3 | 228.8 s |
+| `myohon-square` | [fbi8ZPtIVYc](https://www.youtube.com/watch?v=fbi8ZPtIVYc&t=4s) | live | 6.0 | 4.7 s |
+| `myohon-square` | [pqQO3hX7TFg](https://www.youtube.com/watch?v=pqQO3hX7TFg&t=6s) | live | 4.2 | 6.0 s |
+| `myohon-square` | [xZt4BZDudY8](https://www.youtube.com/watch?v=xZt4BZDudY8&t=6s) | live | 3.1 | 6.5 s |
+| `myohon-square` | [DMp2QIHGHL8](https://www.youtube.com/watch?v=DMp2QIHGHL8&t=6s) | live | 2.8 | 6.0 s |
+| `myohon-square` | [cTJ0rVV0xNA](https://www.youtube.com/watch?v=cTJ0rVV0xNA&t=10s) | live | 2.8 | 10.7 s |
+| `myohon-square` | [SEwJxUxnfaY](https://www.youtube.com/watch?v=SEwJxUxnfaY&t=7s) | live | 2.7 | 7.0 s |
+| `gachikoi` | [jc-BOmYtvSs](https://www.youtube.com/watch?v=jc-BOmYtvSs&t=3s) | live | 13.4 | 3.9 s |
+| `gachikoi` | [bR86NaxoRa0](https://www.youtube.com/watch?v=bR86NaxoRa0&t=7s) | live | 11.8 | 7.8 s |
+| `gachikoi` | [pqQO3hX7TFg](https://www.youtube.com/watch?v=pqQO3hX7TFg&t=227s) | live | 7.7 | 227.3 s |
+| `gachikoi` | [5Qozd7q4Rfw](https://www.youtube.com/watch?v=5Qozd7q4Rfw&t=2s) | live | 6.1 | 2.8 s |
+| `gachikoi` | [evubgZLniiU](https://www.youtube.com/watch?v=evubgZLniiU&t=8s) | live | 4.4 | 8.3 s |
+| `gachikoi` | [yI2m6qdlgwg](https://www.youtube.com/watch?v=yI2m6qdlgwg&t=126s) | live | 2.8 | 126.8 s |
+| `pan-short` | [EavxmjrfDAI](https://www.youtube.com/watch?v=EavxmjrfDAI&t=10s) | live | 11.5 | 10.9 s |
+| `pan-short` | [SrJNVdnWDUM](https://www.youtube.com/watch?v=SrJNVdnWDUM&t=1s) | live | 8.2 | 1.6 s |
+| `pan-short` | [tyA4L0YHc98](https://www.youtube.com/watch?v=tyA4L0YHc98&t=155s) | live | 5.5 | 155.4 s |
+| `pan-short` | [di-g32NcOJM](https://www.youtube.com/watch?v=di-g32NcOJM&t=155s) | live | 5.0 | 155.2 s |
+| `pan-short` | [3466TtRsovo](https://www.youtube.com/watch?v=3466TtRsovo&t=155s) | live | 4.6 | 155.7 s |
+| `ainu-nichi` | [wLscTeP9KiY](https://www.youtube.com/watch?v=wLscTeP9KiY&t=101s) | guide | 5.9 | 101.2 s |
+| `ainu-nichi` | [j66CSWSYIF8](https://www.youtube.com/watch?v=j66CSWSYIF8&t=159s) | live | 5.9 | 159.6 s |
+| `ainu-nichi` | [v_O_Ep9wSxI](https://www.youtube.com/watch?v=v_O_Ep9wSxI&t=161s) | live | 5.0 | 161.4 s |
+| `ainu-nichi` | [CCn8H85s_uk](https://www.youtube.com/watch?v=CCn8H85s_uk&t=4s) | live | 2.8 | 4.9 s |
+| `enchou` | [B1-MEZRhYkQ](https://www.youtube.com/watch?v=B1-MEZRhYkQ&t=283s) | guide | 5.8 | 283.1 s |
+| `enchou` | [FPCw7jpBtcw](https://www.youtube.com/watch?v=FPCw7jpBtcw&t=21s) | live | 4.5 | 21.1 s |
+| `tanbo` | [evOIsHHUljc](https://www.youtube.com/watch?v=evOIsHHUljc&t=177s) | live | 8.2 | 177.9 s |
+| `tanbo` | [fH5nBzAzsKg](https://www.youtube.com/watch?v=fH5nBzAzsKg&t=7s) | live | 5.7 | 7.9 s |
+| `tanbo` | [FPCw7jpBtcw](https://www.youtube.com/watch?v=FPCw7jpBtcw&t=208s) | live | 5.4 | 208.0 s |
+| `tata-3` | [uyXOZQvJIqg](https://www.youtube.com/watch?v=uyXOZQvJIqg&t=2s) | guide | 7.9 | 2.5 s |
+| `tata-3` | [Iio81ZgH3j4](https://www.youtube.com/watch?v=Iio81ZgH3j4&t=5s) | live | 3.0 | 5.0 s |
+| `bismarck` | [tHcjVmIfph8](https://www.youtube.com/watch?v=tHcjVmIfph8&t=1s) | live | 15.8 | 1.8 s |
+| `thomas` | [TygxRdOWW1g](https://www.youtube.com/watch?v=TygxRdOWW1g&t=9s) | live | 8.9 | 9.2 s |
+| `thomas` | [9W_E2N000HQ](https://www.youtube.com/watch?v=9W_E2N000HQ&t=5s) | live | 2.5 | 5.9 s |
+| `hogwarts` | [A4cHljV-VZA](https://www.youtube.com/watch?v=A4cHljV-VZA&t=10s) | live | 9.7 | 10.4 s |
+| `hogwarts` | [oHu7gIcCKMs](https://www.youtube.com/watch?v=oHu7gIcCKMs&t=9s) | live | 4.2 | 9.4 s |
+| `hogwarts` | [pqQO3hX7TFg](https://www.youtube.com/watch?v=pqQO3hX7TFg&t=152s) | live | 4.0 | 152.7 s |
+| `ainu-zenkyou` | [FPCw7jpBtcw](https://www.youtube.com/watch?v=FPCw7jpBtcw&t=142s) | live | 4.7 | 142.3 s |
+| `ainu-zenkyou` | [yI2m6qdlgwg](https://www.youtube.com/watch?v=yI2m6qdlgwg&t=34s) | guide | 3.3 | 34.7 s |
+| `pan` | [EavxmjrfDAI](https://www.youtube.com/watch?v=EavxmjrfDAI&t=10s) | live | 10.7 | 10.9 s |
+| `pan` | [B1-MEZRhYkQ](https://www.youtube.com/watch?v=B1-MEZRhYkQ&t=29s) | guide | 8.2 | 29.8 s |
+| `pan` | [KoZaFXFJRUA](https://www.youtube.com/watch?v=KoZaFXFJRUA&t=0s) | live | 4.1 | 0.7 s |
+| `rascal` | [JiWDdgWfpko](https://www.youtube.com/watch?v=JiWDdgWfpko&t=74s) | guide | 11.1 | 74.7 s |
+| `rascal` | [ndYzXTtk_90](https://www.youtube.com/watch?v=ndYzXTtk_90&t=165s) | guide | 9.3 | 165.9 s |
+| `spanish-1` | [B1-MEZRhYkQ](https://www.youtube.com/watch?v=B1-MEZRhYkQ&t=187s) | guide | 6.0 | 187.9 s |
+| `german` | [B1-MEZRhYkQ](https://www.youtube.com/watch?v=B1-MEZRhYkQ&t=217s) | guide | 5.5 | 217.8 s |
+| `accele` | [B1-MEZRhYkQ](https://www.youtube.com/watch?v=B1-MEZRhYkQ&t=311s) | guide | 13.2 | 311.4 s |
+| `accele` | [ENUH5uFzOfk](https://www.youtube.com/watch?v=ENUH5uFzOfk&t=24s) | live | 7.2 | 24.7 s |
+| `accele` | [-K5ushPZ9-s](https://www.youtube.com/watch?v=-K5ushPZ9-s&t=7s) | live | 4.8 | 7.5 s |
+| `accele` | [v_O_Ep9wSxI](https://www.youtube.com/watch?v=v_O_Ep9wSxI&t=213s) | live | 4.5 | 213.4 s |
+| `accele` | [wLscTeP9KiY](https://www.youtube.com/watch?v=wLscTeP9KiY&t=406s) | guide | 3.9 | 406.7 s |
+| `chikipa-3ren` | [JHl9intrNH4](https://www.youtube.com/watch?v=JHl9intrNH4&t=5s) | live | 10.0 | 5.4 s |
+| `chikipa-3ren` | [XT3luu7KXCI](https://www.youtube.com/watch?v=XT3luu7KXCI&t=8s) | live | 6.9 | 8.9 s |
+| `chikipa` | [JHl9intrNH4](https://www.youtube.com/watch?v=JHl9intrNH4&t=5s) | live | 10.0 | 5.4 s |
+| `chikipa` | [XT3luu7KXCI](https://www.youtube.com/watch?v=XT3luu7KXCI&t=8s) | live | 6.9 | 8.9 s |
+| `itsuikuno` | [FPCw7jpBtcw](https://www.youtube.com/watch?v=FPCw7jpBtcw&t=67s) | live | 5.6 | 67.8 s |

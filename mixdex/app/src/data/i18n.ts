@@ -89,6 +89,7 @@ const DICT = {
     videoFailed: 'YouTube would not play this here. The link below opens it on YouTube.',
     voiceCredit: `Voices: ${VOICE_CREDIT}`,
     rhythmNotMeasured: 'Rhythm not measured yet.',
+    rhythmRepeated: 'The recordings have a shorter version; the extra repeats use the same spacing.',
     rhythmSource: (takes: number, bars: number, [low, high]: [number, number]) =>
       `Rhythm measured from ${takes} ${takes === 1 ? 'recording' : 'recordings'}: ${bars} bars from the first beat, ${low === high ? low : `${low} to ${high}`} BPM.`,
     close: 'Close',
@@ -279,6 +280,7 @@ const DICT = {
     videoFailed: 'ここではYouTubeを再生できません。下のリンクから開いてください。',
     voiceCredit: `音声：${VOICE_CREDIT}`,
     rhythmNotMeasured: 'リズムは未計測です。',
+    rhythmRepeated: '録音は短い版のため、増えた繰り返しは同じ間隔で並べています。',
     rhythmSource: (takes: number, bars: number, [low, high]: [number, number]) =>
       `${takes}本の録音から測ったリズムです（本体${bars}小節、${low === high ? low : `${low}〜${high}`} BPM）。`,
     close: '閉じる',

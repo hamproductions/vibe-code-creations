@@ -48,14 +48,16 @@ def song_tempo(beats, seconds):
     return float(np.median([bpm for bpm, focus, _ in found if focus > 0.9] or [bpm for bpm, *_ in found]))
 
 
-def grid(data, window, margin=2.0):
-    """Beats of the window on a steady tempo between 120 and 240, with the bar phase."""
+def grid(data, window, margin=2.0, known=None):
+    """Beats of the window on a steady tempo between 120 and 240, with the bar phase. `known` is a tempo checked by hand (tempo.py)."""
     a, b = window
     whole = margin >= 1
     reach = max(margin, 6.0) if whole else margin
     everything = np.concatenate([data[f"final{i}_beats"] for i in range(3)])
     near = everything[(everything > a - reach) & (everything < b + reach)]
-    if whole:
+    if known:
+        bpm, focus, phase = fit_tempo(near, known * 0.995, known * 1.005, 0.02)
+    elif whole:
         usual = song_tempo(everything, float(data["seconds"]))
         bpm, focus, phase = fit_tempo(near, usual * 0.99, usual * 1.01, 0.02)
     else:
