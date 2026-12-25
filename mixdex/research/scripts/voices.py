@@ -23,9 +23,9 @@ ENGINE = "http://127.0.0.1:50021"
 OUT = Path("/content/voices")
 RATE = 24000
 SPEEDS = (50, 75, 100)
-STYLE, MELODY, LIFT = 81, 1.2, 0.06
+STYLE, MELODY, LIFT = 3, 1.2, 0.06
 FASTEST, SLOWEST, BEND, HOLD = 0.6, {100: 1.5, 75: 1.25, 50: 1.25}, 0.25, 1.6
-SHORT_PAUSE, TIGHT = 0.03, 1.15
+SHORT_PAUSE, TIGHT = 0.03, 0.95
 TYPICAL, WEAK_TO = 0.05, 0.6
 EVEN, MOST_GAIN = 0.75, 3.0
 PRE, RUN_UP = 0.05, 0.14
@@ -93,7 +93,7 @@ def say(words, following, spb, slowest):
     heads = [i for i, at in enumerate(places) if at is not None]
     opening = [mora["consonant_length"] or 0 for mora in moras]
     heights = [mora["pitch"] for mora in moras if mora["pitch"] > 0]
-    middle = float(np.mean(heights)) if heights else math.log(150)
+    middle = float(np.mean(heights)) if heights else math.log(300)
     for mora in moras:
         if mora["pitch"] > 0:
             mora["pitch"] = middle + (mora["pitch"] - middle) * MELODY + LIFT
