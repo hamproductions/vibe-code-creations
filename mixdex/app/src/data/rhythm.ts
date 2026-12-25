@@ -1,7 +1,7 @@
 import type { MixItem } from '../types';
 import measured from './rhythm.json';
 
-/** One spoken word, or part of the starter call when `token` is -1. `at` holds the beat of every mora, counted from the first beat of the MIX. */
+/** One spoken word, or part of the starter call when `token` is -1. `at` holds the beat of every hit, counted from the first beat of the MIX. */
 export interface RhythmWord {
   token: number;
   text: string;
@@ -26,7 +26,6 @@ export interface MixRhythm {
   bpm: number;
   bpmRange: [number, number];
   takes: number;
-  spread: number;
   /** The voice files start this many beats before the first bar. */
   lead: number;
   words: RhythmWord[];
@@ -42,7 +41,7 @@ export interface RhythmRow {
 }
 
 /** A word this far ahead of a beat still belongs to that beat. */
-export const PICKUP = 0.45;
+export const PICKUP = 0.55;
 const ROW_BEATS = 8;
 const DENSE_ROW_BEATS = 4;
 /** Two words closer than this many beats need the wider spacing. */

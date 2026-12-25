@@ -1,6 +1,6 @@
 import type { CategoryFilter, Lang, MixCategory } from '../types';
 
-const VOICE_CREDIT = 'VOICEVOX:玄野武宏、VOICEVOX:白上虎太郎、VOICEVOX:麒ヶ島宗麟';
+const VOICE_CREDIT = 'VOICEVOX:ずんだもん';
 
 const DICT = {
   en: {
@@ -76,7 +76,7 @@ const DICT = {
     // Rhythm
     rhythmPlay: 'Play',
     rhythmStop: 'Stop',
-    rhythmTip: 'Dots are the syllables, long marks are bars. Tap a line to repeat it.',
+    rhythmTip: 'Each dot is one hit, long marks are bars. Tap a line to repeat it.',
     speedLabel: 'Speed',
     bpm: (n: number) => `${n} BPM`,
     loopLine: (text: string) => `Repeat this line: ${text}`,
@@ -266,7 +266,7 @@ const DICT = {
     // Rhythm
     rhythmPlay: 'リズム再生',
     rhythmStop: '止める',
-    rhythmTip: '点は1音ずつの位置、長い線は小節の頭です。行を押すと、そこだけ繰り返します。',
+    rhythmTip: '点は1打ずつの位置、長い線は小節の頭です。行を押すと、そこだけ繰り返します。',
     speedLabel: '速さ',
     bpm: (n: number) => `${n} BPM`,
     loopLine: (text: string) => `この行を繰り返す：${text}`,

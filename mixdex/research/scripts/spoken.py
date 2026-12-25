@@ -69,6 +69,26 @@ def morae(word):
     return found
 
 
+# Words where the rule below would cut across a word boundary.
+HITS = {"トゥスケ": "トゥス・ケ", "ジャスパー": "ジャス・パー", "ウィースペ": "ウィース・ペ", "イエスクレイパー": "イ・エス・ク・レイ・パー", "カワイイヨ": "カ・ワ・イイ・ヨ", "オレガウマレテ": "オ・レ・ガ・ウ・マ・レ・テ", "デアウタメ": "デ・ア・ウ・タ・メ", "オレトイッショニ": "オ・レ・ト・イッ・ショ・ニ",
+        "セカイデイチバン": "セ・カイ・デ・イ・チ・バン", "イヤイヤイヤイヤ": "イ・ヤ・イ・ヤ・イ・ヤ・イ・ヤ"}
+
+
+def bunched(word):
+    """Morae that get no beat of their own: n, and a vowel that only lengthens or glides on."""
+    parts, tails = morae(word), set()
+    if word in HITS:
+        starts = {sum(len(morae(hit)) for hit in HITS[word].split("・")[:n]) for n in range(HITS[word].count("・") + 1)}
+        return set(range(len(parts))) - starts
+    for i, (kana, letters) in enumerate(parts):
+        before = parts[i - 1][1] if i else ""
+        if i and kana == "ン":
+            tails.add(i)
+        elif i and before[-1:] in tuple("aiueo") and before and letters in ("i", "u") or i and letters and before[-1:] == letters:
+            tails.add(i)
+    return tails
+
+
 def rows(slug):
     return [row.replace("=", " ").split() for row in SPOKEN[slug].split("/")]
 

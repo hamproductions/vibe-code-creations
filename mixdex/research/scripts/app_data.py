@@ -42,18 +42,17 @@ out, checks = {}, {}
 for slug, item in rhythms.items():
     if not item:
         continue
-    clips, seen = [], set()
-    for proof in sorted(item["proof"], key=lambda p: -p["z"]):
-        if proof["video"] in seen or len(clips) == CLIPS:
-            continue
-        seen.add(proof["video"])
-        info = json.loads((infos / f"{proof['video']}.info.json").read_text())
-        beat = 60 / proof["bpm"]
+    clips, channels = [], set()
+    known = [proof for proof in sorted(item["proof"], key=lambda p: -p["z"]) if (infos / f"{proof['video']}.info.json").exists()]
+    titles = {proof["video"]: json.loads((infos / f"{proof['video']}.info.json").read_text()) for proof in known}
+    first_of_channel = [p for p in known if not (titles[p["video"]]["uploader"] in channels or channels.add(titles[p["video"]]["uploader"]))]
+    for proof in [*first_of_channel, *[p for p in known if p not in first_of_channel]][:CLIPS]:
+        info, beat = titles[proof["video"]], 60 / proof["bpm"]
         clips.append({"video": proof["video"], "title": info["title"], "channel": info["uploader"], "kind": proof["kind"], "start": round(max(0, proof["zero"] - 8 * beat), 2),
                       "end": round(proof["zero"] + (item["beats"] + 1) * beat, 2), "beatZero": proof["zero"], "bpm": proof["bpm"]})
     words = [{**word, "text": STARTER[word["text"]] if word["token"] < 0 else word["text"], "at": [at for at in word["at"] if at is not None]} for word in item["words"]]
     checks[slug] = written(slug, words)
-    out[slug] = {key: item[key] for key in ("beats", "bpm", "bpmRange", "takes", "spread", "lead")} | {"words": words, "claps": item["claps"], "clips": clips}
+    out[slug] = {key: item[key] for key in ("beats", "bpm", "bpmRange", "takes", "lead")} | {"words": words, "claps": item["claps"], "clips": clips}
 APP.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + "\n")
 if len(sys.argv) > 3:
     catalog = {mix["slug"]: mix["sequence"] for mix in json.loads(Path(sys.argv[3]).read_text())}
