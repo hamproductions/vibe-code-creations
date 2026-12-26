@@ -1,0 +1,1 @@
+import{n as e}from"./browser-ClK4UD_j.js";var t={progress:e({mark:`mixdex`,includes:e=>e===`mixdex:v3:prefs`,every:6e5,titles:{"mixdex:v3:prefs":`Learned mixes and settings`},rules:{"mixdex:v3:prefs":e=>e.length===1&&e[0]===`customSlugs`?`set`:void 0}})};export{t as collections};
