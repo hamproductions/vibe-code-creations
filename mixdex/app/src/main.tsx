@@ -1,5 +1,5 @@
 import {createRoot} from 'react-dom/client';
-import {openPersonal} from 'personal-entry';
+import {openPersonal} from './personal/account';
 import App from './App.tsx';
 import './index.css';
 
@@ -9,8 +9,8 @@ function registerWorker() {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
-void openPersonal().then((replaced) => {
-  if (replaced) return;
+void openPersonal().then((isLeaving) => {
+  if (isLeaving) return;
   createRoot(document.getElementById('root')!).render(<App />);
   if (!worksOffline) return;
   if (document.readyState === 'complete') registerWorker();

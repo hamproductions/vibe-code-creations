@@ -2,7 +2,6 @@ const CACHE = 'mixdex-offline-v1';
 const HOME = new URL('./', self.registration.scope).href;
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const SLOW_MS = 3000;
-const LIVE_PAGES = ['handover', 'bring'];
 
 const inScope = (url) => url.href.startsWith(HOME);
 const isShellFile = (url) => url.startsWith(new URL('./assets/', HOME).href);
@@ -74,7 +73,6 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (request.mode === 'navigate') {
-    if (!LIVE_PAGES.some((name) => url.searchParams.has(name))) event.respondWith(openPage(event));
-  } else if (inScope(url) || FONT_HOSTS.includes(url.hostname)) event.respondWith(cacheFirst(event));
+  if (request.mode === 'navigate') event.respondWith(openPage(event));
+  else if (inScope(url) || FONT_HOSTS.includes(url.hostname)) event.respondWith(cacheFirst(event));
 });

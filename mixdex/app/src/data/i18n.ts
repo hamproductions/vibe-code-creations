@@ -45,6 +45,7 @@ const DICT = {
     hideArchive: 'Hide archive',
     resultCount: (shown: number, total: number) =>
       shown === total ? `${total} MIXes` : `${shown} of ${total} MIXes`,
+    syncWithAccount: 'Sync with my account',
     footerCount: (families: number, versions: number) =>
       `${families} MIXes and koujou, ${versions} versions`,
     versions: (n: number) => `${n} versions`,
@@ -237,6 +238,7 @@ const DICT = {
     hideArchive: 'アーカイブを閉じる',
     resultCount: (shown: number, total: number) =>
       shown === total ? `${total}件` : `${total}件中 ${shown}件`,
+    syncWithAccount: '自分のアカウントと同期',
     footerCount: (families: number, versions: number) =>
       `MIX・口上 ${families}件、全${versions}バージョン`,
     versions: (n: number) => `${n}バージョン`,

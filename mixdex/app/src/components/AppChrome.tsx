@@ -1,8 +1,8 @@
-import { AccountLine } from 'personal-entry';
 import { BookOpen, CircleHelp, ListChecks, Megaphone, Moon, Sun, type LucideIcon } from 'lucide-react';
 import { CATALOG } from '../data/catalog';
 import { FAMILY_GROUPS } from '../data/families';
 import { useDisplay } from '../display';
+import { AccountLine } from '../personal/account';
 import type { AppView, ThemeMode } from '../types';
 import { cx, IconButton } from './ui';
 
@@ -132,7 +132,7 @@ export function AppFooter({ onOpenGuide }: { onOpenGuide: () => void }) {
     <footer className="border-t border-line pb-[var(--tabbar)] md:pb-0">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 text-xs text-ink-3 sm:px-6">
         <span>{d.footerCount(FAMILY_GROUPS.length, CATALOG.length)}</span>
-        {AccountLine && <AccountLine />}
+        <AccountLine connectLabel={d.syncWithAccount} />
         <button
           type="button"
           onClick={onOpenGuide}
