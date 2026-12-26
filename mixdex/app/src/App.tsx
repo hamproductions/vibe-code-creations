@@ -3,7 +3,7 @@ import { BIG3_SLUGS, findMix } from './data/families';
 import { getDict, mixTitle } from './data/i18n';
 import { DisplayProvider, type Display } from './display';
 import { audioEngine } from './utils/audioEngine';
-import { loadPrefs, savePrefs, type StoredPrefs } from './utils/storage';
+import { loadPrefs, savePrefs, watchPrefs, type StoredPrefs } from './utils/storage';
 import { buildHash, parseRoute, type NavigateHow, type Route } from './utils/route';
 import type { AppView, Lang, LearnStatus, MixItem, PracticeMode, ScriptMode } from './types';
 import { AppFooter, AppHeader, TabBar } from './components/AppChrome';
@@ -46,6 +46,17 @@ export default function App() {
   const selectedMix = route.mix ? findMix(route.mix) : undefined;
 
   useEffect(() => savePrefs(prefs), [prefs]);
+
+  useEffect(
+    () =>
+      watchPrefs(() =>
+        setPrefs((current) => {
+          const saved = loadPrefs();
+          return JSON.stringify(saved) === JSON.stringify(current) ? current : saved;
+        })
+      ),
+    []
+  );
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');

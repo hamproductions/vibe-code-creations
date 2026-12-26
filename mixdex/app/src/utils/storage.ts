@@ -111,6 +111,24 @@ export function loadPrefs(): StoredPrefs {
   }
 }
 
+/** Calls back when another tab may have saved newer settings. */
+export function watchPrefs(onChange: () => void): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY) onChange();
+  };
+  const onVisible = () => {
+    if (document.visibilityState === 'visible') onChange();
+  };
+  window.addEventListener('storage', onStorage);
+  window.addEventListener('pageshow', onVisible);
+  document.addEventListener('visibilitychange', onVisible);
+  return () => {
+    window.removeEventListener('storage', onStorage);
+    window.removeEventListener('pageshow', onVisible);
+    document.removeEventListener('visibilitychange', onVisible);
+  };
+}
+
 export function savePrefs(prefs: StoredPrefs): void {
   if (typeof window === 'undefined') return;
   try {
