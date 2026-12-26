@@ -72,6 +72,7 @@ export function createSync({ collections, platform, backup, onApplied }: SyncOpt
       const reason = (answer.body as { error?: string } | null)?.error
       throw new Stopped(answer.status >= 500 && answer.status !== 507 ? 'offline' : 'failed', reason ?? `The server answered ${answer.status}`)
     }
+    if (!answer.body) throw new Stopped('offline', 'The connection was cut off')
     const { reset, epoch: current } = answer.body as { reset?: boolean; epoch?: string | null }
     if (reset) throw new ServerReplaced(current ?? null)
     return answer.body as T
@@ -279,6 +280,19 @@ export function createSync({ collections, platform, backup, onApplied }: SyncOpt
     return next
   }
 
+  /** Waits for a while, or until the device is online or in front again. */
+  const pause = (milliseconds: number, signal: AbortSignal) => new Promise<void>((resolve) => {
+    const done = () => {
+      stopTimer()
+      stopWake()
+      signal.removeEventListener('abort', done)
+      resolve()
+    }
+    const stopTimer = platform.later(milliseconds, done)
+    const stopWake = platform.onWake(done)
+    signal.addEventListener('abort', done)
+  })
+
   return {
     /** Reports a record the app just wrote. Returns at once. */
     touch: (collection: string, id: string) => mark(collection, id),
@@ -313,6 +327,15 @@ export function createSync({ collections, platform, backup, onApplied }: SyncOpt
       }
     },
     syncNow: () => syncNow(true, true),
+    /** For the page of `open`, before `start`: true once everything is here. Tries again by itself until `signal` ends it. */
+    async firstSync(signal: AbortSignal) {
+      for (let attempt = 0; !signal.aborted; attempt++) {
+        await syncNow(true, true)
+        if (status.phase === 'idle') return !signal.aborted
+        if (!signal.aborted) await pause(Math.min(2_000 * 2 ** attempt, 30_000), signal)
+      }
+      return false
+    },
     /** Joins records from a file or another copy of the app into this one. What is already here wins a clash. */
     async adopt(name: string, records: Array<[string, Json]>) {
       const collection = collections[name]
