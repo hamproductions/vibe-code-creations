@@ -19,7 +19,8 @@
     "paths": {
       "@/*": [
         "./*"
-      ]
+      ],
+      "personal-entry": ["./src/personal/none.ts"]
     },
     "allowImportingTsExtensions": true,
     "noEmit": true

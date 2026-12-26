@@ -1,11 +1,18 @@
 import {createRoot} from 'react-dom/client';
+import {openPersonal} from 'personal-entry';
 import App from './App.tsx';
 import './index.css';
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
+const worksOffline = import.meta.env.PROD && !import.meta.env.VITE_PERSONAL && 'serviceWorker' in navigator;
+
+function registerWorker() {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+void openPersonal().then((replaced) => {
+  if (replaced) return;
+  createRoot(document.getElementById('root')!).render(<App />);
+  if (!worksOffline) return;
+  if (document.readyState === 'complete') registerWorker();
+  else window.addEventListener('load', registerWorker);
+});
