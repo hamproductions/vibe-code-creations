@@ -19,6 +19,8 @@ function readAnswers() {
 const resetView = () => Object.assign(view, { picked: null, family: null });
 const isFinished = answers => answers?.length === QUESTIONS.length;
 const isResult = answers => isFinished(answers) && score(answers).enough;
+const isShared = () => isResult(readAnswers()) && !history.state?.app;
+const words = () => isShared() ? { ...UI[lang], ...UI[lang].shared } : UI[lang];
 
 function go(answers) {
   history.pushState({ app: true }, '', answers ? `#b=${answers.join('')}` : location.pathname + location.search);
@@ -34,7 +36,7 @@ function goBack(answers) {
 }
 
 function panel(answers) {
-  const u = UI[lang];
+  const u = words();
   if (view.picked == null) return `<p class="note">${view.family ? FAMILIES[view.family][lang][1] : u.mapHint}</p>`;
   const t = TYPES[view.picked];
   const rank = isResult(answers) ? `<p class="note">${u.rank(score(answers).order.indexOf(view.picked) + 1)}</p>` : '';
@@ -68,7 +70,7 @@ function pick(i, keepFocus) {
 }
 
 function browse(mine) {
-  const u = UI[lang];
+  const u = words();
   const groups = Object.entries(FAMILIES).map(([key, fam]) => {
     const items = TYPES.map((t, i) => [t, i]).filter(([t]) => t.f === key).map(([t, i]) => `
       <details data-type="${t.id}"${openTypes.has(t.id) ? ' open' : ''}>
@@ -113,7 +115,8 @@ function shareText(r) {
 }
 
 function resultView(answers) {
-  const u = UI[lang];
+  const u = words();
+  const shared = isShared();
   const r = score(answers);
   const t = TYPES[r.best];
   const next = TYPES[r.next];
@@ -125,6 +128,7 @@ function resultView(answers) {
       <p class="family">${u.your}${u.colon}${FAMILIES[t.f][lang][0]}</p>
       <h1 class="typename" tabindex="-1">${lang === 'ja' ? t.ja[1].map(line => `<span>${line}</span>`).join('') : t.en[0]}</h1>
       <p class="typedesc">${t[lang][2]}</p>
+      ${shared ? `<button type="button" class="btn primary" data-act="start">${u.start}</button>` : ''}
       <p class="reading">${t[lang][3]}</p>
       ${reasons ? `<section class="reasons"><h2>${u.reasons}</h2><ul>${reasons}</ul></section>` : ''}
       <div class="runner ${next.f}">
@@ -132,14 +136,14 @@ function resultView(answers) {
         <p>${next[lang][2]}</p>
         <p class="note">${u.runnerNote}</p>
       </div>
-      <div class="actions">
+      ${shared ? '' : `<div class="actions">
         <button type="button" class="btn primary" data-act="save">${u.save}</button>
         <a class="btn" href="${esc(intent)}" target="_blank" rel="noopener">${u.share}</a>
         <button type="button" class="btn" data-act="copy">${u.copy}</button>
         <button type="button" class="btn" data-act="back">${u.back}</button>
         <button type="button" class="btn" data-act="retake">${u.retake}</button>
       </div>
-      <p class="status" role="status"></p>
+      <p class="status" role="status"></p>`}
     </div>
     ${figure(answers)}
   </div>${browse(r.best)}`;
@@ -200,10 +204,9 @@ async function copyResult() {
 async function saveResult() {
   const status = app.querySelector('.status');
   try {
-    await saveCard(readAnswers());
-    status.textContent = UI[lang].saved;
-  } catch {
-    status.textContent = UI[lang].saveFail;
+    status.textContent = await saveCard(readAnswers()) ? UI[lang].saved : '';
+  } catch (error) {
+    status.textContent = error.name === 'AbortError' ? '' : UI[lang].saveFail;
   }
 }
 

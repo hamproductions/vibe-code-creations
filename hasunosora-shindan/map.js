@@ -42,7 +42,7 @@ const isDimmed = (i, { picked, family }) =>
   picked != null ? picked !== i : family ? TYPES[i].f !== family : false;
 
 function mapSvg({ lang, answers, mine, interactive, picked, family, fixed }) {
-  const u = UI[lang];
+  const u = words();
   const only = (kind, content) => !fixed ? `<g class="${kind}">${content}</g>` : kind === fixed ? content : '';
   const defs = Object.entries(FAMILIES).map(([k, { color }]) => `<radialGradient id="g-${k}"><stop offset="0" stop-color="${color}" stop-opacity=".2"/><stop offset=".65" stop-color="${color}" stop-opacity=".32"/><stop offset="1" stop-color="${color}" stop-opacity=".75"/></radialGradient>`).join('');
   const size = lang === 'ja' ? 26 : 21;

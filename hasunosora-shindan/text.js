@@ -33,6 +33,13 @@ const UI = {
     filter: '系統でしぼり込む',
     reasons: '決め手になった回答',
     save: '結果画像を保存',
+    shared: {
+      your: 'シェアされた結果',
+      mine: 'この結果',
+      mapYou: name => `この結果の現在地は地図上に表示され、タイプは${name}です。`,
+      rank: n => `この結果に${n}番目に近いタイプです（14タイプ中）。`,
+      start: '自分も診断する'
+    },
     saved: '画像を保存しました。',
     saveFail: '画像を作れませんでした。スクリーンショットをお使いください。',
     cardCredit: 'タイプと地図の原案：@oyatsu_jaku（X）　非公式ファンメイド診断',
@@ -74,6 +81,13 @@ const UI = {
     filter: 'Filter by family',
     reasons: 'Answers that decided it',
     save: 'Save result image',
+    shared: {
+      your: 'Shared result',
+      mine: 'This result',
+      mapYou: name => `The position of this result is marked, and its type is ${name}.`,
+      rank: n => `Match with this result: rank ${n} of 14.`,
+      start: 'Take the quiz yourself'
+    },
     saved: 'Image saved.',
     saveFail: 'The image could not be made. Take a screenshot instead.',
     cardCredit: 'Types and map by @oyatsu_jaku on X. Unofficial fan-made quiz.',

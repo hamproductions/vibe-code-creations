@@ -44,11 +44,21 @@ async function cardBlob(answers) {
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Empty image')), 'image/png'));
 }
 
+const isAppleTouch = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 async function saveCard(answers) {
-  const url = URL.createObjectURL(await cardBlob(answers));
+  const blob = await cardBlob(answers);
+  const name = `hasunosora-${TYPES[score(answers).best].id}.png`;
+  const file = new File([blob], name, { type: blob.type });
+  if (isAppleTouch && navigator.canShare?.({ files: [file] })) {
+    await navigator.share({ files: [file] });
+    return false;
+  }
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `hasunosora-${TYPES[score(answers).best].id}.png`;
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
+  return true;
 }
