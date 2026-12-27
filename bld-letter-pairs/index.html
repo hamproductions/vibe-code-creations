@@ -392,6 +392,10 @@ h1 {
     background: var(--red);
 }
 
+.source-chip.letter-pairs-sheet {
+    background: var(--ink);
+}
+
 .more-line,
 .empty {
     color: var(--muted);
@@ -920,7 +924,9 @@ function sourceHref(source, pair) {
 
 function sourceChip(source, pair) {
     const label = source.replace('CoLPI ', '').replace('Speedsolving ', '');
-    return `<a class="source-chip ${sourceClass(source)}" href="${escapeHtml(sourceHref(source, pair))}" target="_blank" rel="noopener noreferrer" title="Open ${escapeHtml(source)} source">${escapeHtml(label)}</a>`;
+    const href = sourceHref(source, pair);
+    if (!/^https:/.test(href)) return `<span class="source-chip ${sourceClass(source)}">${escapeHtml(label)}</span>`;
+    return `<a class="source-chip ${sourceClass(source)}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="Open ${escapeHtml(source)} source">${escapeHtml(label)}</a>`;
 }
 
 function resultCard(pair, terms) {
