@@ -147,7 +147,13 @@ test('measured rhythms name real words, run forward in time and cover the whole 
     const rows = rhythmRows(mix, rhythm);
     rows.forEach((row, i) => i > 0 && assert.equal(row.start, rows[i - 1].end, `${slug} skips time`));
     assert.equal(rows.flatMap((row) => row.words).length, rhythm.words.length);
-    assert.ok(rhythm.takes >= 1 && rhythm.clips.length >= 1, `${slug} has no recording behind it`);
+    if (rhythm.takenFrom) {
+      const source = RHYTHMS[rhythm.takenFrom];
+      assert.ok(source && !source.takenFrom, `${slug} takes over a rhythm nobody measured`);
+      assert.equal(rhythm.takes + rhythm.clips.length, 0, `${slug} claims a recording`);
+    } else {
+      assert.ok(rhythm.takes >= 1 && rhythm.clips.length >= 1, `${slug} has no recording behind it`);
+    }
   }
 });
 

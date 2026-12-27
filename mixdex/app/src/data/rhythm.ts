@@ -34,9 +34,15 @@ export interface MixRhythm {
   claps: number[];
   clips: RhythmClip[];
   /** The optional words after the MIX (延長). */
-  ending?: { beats: number; words: RhythmWord[]; claps: number[]; takes: number };
-  /** From this beat on no recording was found, and the measured spacing is repeated. */
-  measuredTo?: number;
+  ending?: {
+    beats: number;
+    words: RhythmWord[];
+    claps: number[];
+    takes: number;
+    takenFrom?: string;
+  };
+  /** No recording of this MIX was measured: its words are laid out like the measured MIX named here. */
+  takenFrom?: string;
 }
 
 export interface RhythmRow {
@@ -55,10 +61,15 @@ const PICKUP = 0.55;
 const ON_TIME = 0.2;
 const ROW_BEATS = 8;
 const DENSE_ROW_BEATS = 4;
+const LONG_WORD_ROW_BEATS = 2;
+/** The smallest type sizes of a row, and its width on a phone. */
+const KANA_PX = 13;
+const LETTER_PX = 5.6;
+const PHONE_PX = 335;
 /** Two words closer than this many beats need the wider spacing. */
 const DENSE_GAP = 0.9;
 /** Raise this with every new set of voice files, or browsers play the old ones for a while. */
-const VOICE_VERSION = 2;
+const VOICE_VERSION = 3;
 
 export const RHYTHMS = measured as unknown as Record<string, MixRhythm>;
 
@@ -99,6 +110,28 @@ export function voiceFile(mix: MixItem, speed: string): string {
   return `./voices/${mix.baseSlug ?? mix.slug}-${speed}.m4a?v=${VOICE_VERSION}`;
 }
 
+/** Rows get shorter until every word fits before the next one on a phone, in kana and in letters. */
+function rowBeats(mix: MixItem, words: RhythmWord[]): number {
+  const gaps = words.slice(1).map((word, i) => word.at[0] - words[i].at[0]);
+  const usual = Math.min(...gaps) < DENSE_GAP ? DENSE_ROW_BEATS : ROW_BEATS;
+  const perToken = new Map<number, number>();
+  for (const { token } of words) perToken.set(token, (perToken.get(token) ?? 0) + 1);
+  const sequence = [...mix.sequence, ...mix.extension];
+  const readings = [...mix.reading, ...mix.extReading];
+  const widths = words.map(({ token, text, ro }) => {
+    const whole = token >= 0 && perToken.get(token) === 1;
+    const kana = (whole && sequence[token]) || text;
+    const letters = (whole && readings[token]) || ro;
+    return Math.max(kana.length * KANA_PX, letters.length * LETTER_PX);
+  });
+  const fits = (size: number) =>
+    gaps.every((gap, i) => widths[i] <= (gap * PHONE_PX) / size || gap >= size);
+  return (
+    [usual, DENSE_ROW_BEATS, LONG_WORD_ROW_BEATS].find((size) => size <= usual && fits(size)) ??
+    LONG_WORD_ROW_BEATS
+  );
+}
+
 export function rhythmRows(mix: MixItem, rhythm: MixRhythm): RhythmRow[] {
   const layout = [...mix.layout, ...mix.extLayout].filter((n) => n > 0);
   const endingFrom = RHYTHMS[mix.baseSlug ?? mix.slug]?.ending?.words[0].token;
@@ -122,8 +155,7 @@ export function rhythmRows(mix: MixItem, rhythm: MixRhythm): RhythmRow[] {
     const before = i > 0 ? filled[i - 1].at(-1)!.at.at(-1)! : -Infinity;
     return bar > before ? bar : Math.floor(first);
   });
-  const gaps = rhythm.words.slice(1).map((word, i) => word.at[0] - rhythm.words[i].at[0]);
-  const size = Math.min(...gaps) < DENSE_GAP ? DENSE_ROW_BEATS : ROW_BEATS;
+  const size = rowBeats(mix, rhythm.words);
   const last = Math.max(rhythm.beats, Math.ceil(filled.at(-1)!.at(-1)!.end - PICKUP));
   const ends = [...starts.slice(1), last];
   const isExtra = ([{ token }]: RhythmWord[]) =>

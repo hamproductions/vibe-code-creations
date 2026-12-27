@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { findMix } from '../data/families';
+import { mixTitle } from '../data/i18n';
 import { endingStart, rhythmRows, voiceFile, type MixRhythm } from '../data/rhythm';
 import { useDisplay } from '../display';
 import { useRhythm } from '../hooks/useRhythm';
@@ -79,9 +81,13 @@ export function RhythmSection({
   settings: RhythmSettings;
   player: ReturnType<typeof useMixRhythm>;
 }) {
-  const { d } = useDisplay();
+  const { d, lang } = useDisplay();
   const { speed, line, ending, onChange } = settings;
-  const measuredEnding = !mix.baseSlug && rhythm.ending;
+  const playableEnding = !mix.baseSlug && rhythm.ending;
+  const titleOf = (slug: string) => {
+    const source = findMix(slug);
+    return source ? mixTitle(source, lang) : slug;
+  };
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
@@ -91,7 +97,7 @@ export function RhythmSection({
           onChange={(next) => onChange({ speed: next })}
         />
         <div className="flex items-center gap-2">
-          {measuredEnding && (
+          {playableEnding && (
             <EndingToggle
               checked={ending}
               onChange={(on) => onChange({ ending: on, line: undefined })}
@@ -100,7 +106,17 @@ export function RhythmSection({
           <SoundToggle />
         </div>
       </div>
-      <p className="text-xs text-ink-3">{d.rhythmTip}</p>
+      <div className="space-y-1 text-xs text-ink-3">
+        {rhythm.takenFrom && (
+          <p className="font-semibold text-ink-2">{d.rhythmTaken(titleOf(rhythm.takenFrom))}</p>
+        )}
+        {!rhythm.takenFrom && ending && rhythm.ending?.takenFrom && (
+          <p className="font-semibold text-ink-2">
+            {d.endingTaken(titleOf(rhythm.ending.takenFrom))}
+          </p>
+        )}
+        <p>{d.rhythmTip}</p>
+      </div>
       <RhythmChant
         mix={mix}
         rhythm={rhythm}
@@ -118,8 +134,9 @@ export function RhythmSection({
         />
       )}
       <p className="text-xs leading-relaxed text-ink-3">
-        {d.rhythmSource(rhythm.takes, rhythm.beats / 4, rhythm.bpmRange)}
-        {rhythm.measuredTo && ` ${d.rhythmRepeated}`} {d.voiceCredit}
+        {!rhythm.takenFrom && d.rhythmSource(rhythm.takes, rhythm.beats / 4, rhythm.bpmRange)}
+        {' '}
+        {d.voiceCredit}
       </p>
     </div>
   );

@@ -18,7 +18,8 @@ interface FadeDrillProps {
   mix: MixItem;
   queue: QueueState;
   includeExt: boolean;
-  fadeLevel: FadeLevel;
+  firstLevel: FadeLevel;
+  hideLevel: FadeLevel;
   onChangeFadeLevel: (level: FadeLevel) => void;
   onAnswer: (status: LearnStatus) => void;
   speed: RhythmSpeed;
@@ -29,13 +30,15 @@ export function FadeDrill({
   mix,
   queue,
   includeExt,
-  fadeLevel,
+  firstLevel,
+  hideLevel,
   onChangeFadeLevel,
   onAnswer,
   speed,
   onChangeSpeed,
 }: FadeDrillProps) {
   const { d } = useDisplay();
+  const [fadeLevel, setFadeLevel] = useState(firstLevel);
   const [gapSeed, setGapSeed] = useState(1);
   const [peeked, setPeeked] = useState<Set<number>>(() => new Set());
 
@@ -97,6 +100,7 @@ export function FadeDrill({
             value={fadeLevel}
             stretch
             onChange={(level) => {
+              setFadeLevel(level);
               onChangeFadeLevel(level);
               setPeeked(new Set());
             }}
@@ -111,14 +115,28 @@ export function FadeDrill({
       }
       dock={
         <div className="flex items-center gap-2">
-          {hidden.length > 0 && (
+          {fadeLevel === 'read' ? (
             <Button
-              icon={allRevealed ? EyeOff : Eye}
-              onClick={revealNext}
+              variant="primary"
+              icon={EyeOff}
+              onClick={() => {
+                setFadeLevel(hideLevel);
+                setPeeked(new Set());
+              }}
               className="max-sm:flex-auto max-sm:px-2 max-sm:[&>svg]:hidden"
             >
-              {allRevealed ? d.hideAgain : d.revealNext}
+              {d.hideAndTry}
             </Button>
+          ) : (
+            hidden.length > 0 && (
+              <Button
+                icon={allRevealed ? EyeOff : Eye}
+                onClick={revealNext}
+                className="max-sm:flex-auto max-sm:px-2 max-sm:[&>svg]:hidden"
+              >
+                {allRevealed ? d.hideAgain : d.revealNext}
+              </Button>
+            )
           )}
           <Button
             onClick={() => onAnswer('learning')}
@@ -127,7 +145,7 @@ export function FadeDrill({
             {d.learning}
           </Button>
           <Button
-            variant="primary"
+            variant={fadeLevel === 'read' ? 'secondary' : 'primary'}
             icon={Check}
             onClick={() => onAnswer('learned')}
             className="max-sm:flex-auto max-sm:px-2"

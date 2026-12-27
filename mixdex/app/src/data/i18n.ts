@@ -91,7 +91,10 @@ const DICT = {
     voiceCredit: `Voices: ${VOICE_CREDIT}`,
     rhythmNotMeasured: 'Rhythm not measured yet.',
     endingNotMeasured: 'The rhythm of the ending is not measured yet.',
-    rhythmRepeated: 'The recordings have a shorter version; the extra repeats use the same spacing.',
+    rhythmTaken: (from: string) =>
+      `Rhythm laid out like ${from}. No recording of this MIX was measured.`,
+    endingTaken: (from: string) =>
+      `Rhythm of the ending laid out like ${from}, not measured.`,
     rhythmSource: (takes: number, bars: number, [low, high]: [number, number]) =>
       `Rhythm measured from ${takes} ${takes === 1 ? 'recording' : 'recordings'}: ${bars} bars from the first beat, ${low === high ? low : `${low} to ${high}`} BPM.`,
     close: 'Close',
@@ -146,6 +149,7 @@ const DICT = {
     fadeHints: '1st letter',
     fadeGaps: 'Gaps',
     fadeBlind: 'Blank',
+    hideAndTry: 'Hide and try',
     revealNext: 'Reveal next',
     revealAll: 'Reveal all',
     hideAgain: 'Hide again',
@@ -284,7 +288,10 @@ const DICT = {
     voiceCredit: `音声：${VOICE_CREDIT}`,
     rhythmNotMeasured: 'リズムは未計測です。',
     endingNotMeasured: '延長のリズムは未計測です。',
-    rhythmRepeated: '録音は短い版のため、増えた繰り返しは同じ間隔で並べています。',
+    rhythmTaken: (from: string) =>
+      `リズムは「${from}」に合わせて並べたものです。このMIXの録音は計測していません。`,
+    endingTaken: (from: string) =>
+      `延長のリズムは「${from}」に合わせて並べたもので、計測していません。`,
     rhythmSource: (takes: number, bars: number, [low, high]: [number, number]) =>
       `${takes}本の録音から測ったリズムです（本体${bars}小節、${low === high ? low : `${low}〜${high}`} BPM）。`,
     close: '閉じる',
@@ -339,6 +346,7 @@ const DICT = {
     fadeHints: '頭文字',
     fadeGaps: '穴埋め',
     fadeBlind: '全隠し',
+    hideAndTry: '隠して言う',
     revealNext: '1つめくる',
     revealAll: '全部めくる',
     hideAgain: '隠し直す',

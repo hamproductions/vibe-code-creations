@@ -64,6 +64,7 @@ export function PracticeView({
   const [done, setDone] = useState<Set<string>>(() => new Set());
   const [finished, setFinished] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [chosenLevel, setChosenLevel] = useState<FadeLevel>();
 
   const mixes = useMemo(() => {
     const resolved = resolveMixes([...new Set(selectedSlugs)]);
@@ -219,8 +220,12 @@ export function PracticeView({
                 mix={mix}
                 queue={queue}
                 includeExt={withExt}
-                fadeLevel={fadeLevel}
-                onChangeFadeLevel={onChangeFadeLevel}
+                firstLevel={chosenLevel ?? (progress[mix.slug] ? fadeLevel : 'read')}
+                hideLevel={fadeLevel === 'read' ? 'hints' : fadeLevel}
+                onChangeFadeLevel={(level) => {
+                  setChosenLevel(level);
+                  onChangeFadeLevel(level);
+                }}
                 onAnswer={answer}
                 speed={speed}
                 onChangeSpeed={onChangeSpeed}
