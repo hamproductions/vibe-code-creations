@@ -685,7 +685,7 @@
                         </div>
                     </div>
 
-                    <div className="grid md:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
 
                         {/* CHORD LAB (BUILDER) */}
                         <div className="bg-slate-800 rounded-xl p-4 shadow-lg border border-slate-700 flex flex-col">
