@@ -282,7 +282,7 @@ function App() {
           </label>
         </div>
 
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center gap-4 md:gap-6">
           <div className="flex items-center gap-2 bg-neutral-900 p-1 rounded-lg border border-neutral-800">
             <button onClick={() => setMode('side-by-side')} className={`p-2 rounded ${mode === 'side-by-side' ? 'bg-blue-600 text-white' : 'text-neutral-400 hover:text-white hover:bg-neutral-800'}`} title="Side by Side">
               <ColumnsIcon size={18} />

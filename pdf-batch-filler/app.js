@@ -427,8 +427,8 @@ function App() {
 
     return React.createElement('div', { className: 'flex flex-col h-screen' },
         // Header
-        React.createElement('header', { className: 'bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center gap-4 shrink-0' },
-            React.createElement('h1', { className: 'text-lg font-bold text-white' }, 'PDF Batch Auto-Filler'),
+        React.createElement('header', { className: 'bg-gray-900 border-b border-gray-800 px-4 py-3 flex flex-wrap items-center gap-2 md:gap-4 shrink-0' },
+            React.createElement('h1', { className: 'w-full md:w-auto text-lg font-bold text-white' }, 'PDF Batch Auto-Filler'),
             React.createElement('label', { className: 'px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 rounded text-sm cursor-pointer transition' },
                 hasPdf ? 'Change PDF' : 'Upload PDF',
                 React.createElement('input', { type: 'file', accept: '.pdf', onChange: handleFileUpload, className: 'hidden' })
@@ -444,9 +444,9 @@ function App() {
         ),
 
         // Main layout
-        React.createElement('div', { className: 'flex flex-1 overflow-hidden' },
+        React.createElement('div', { className: 'flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden' },
             // Left: PDF preview
-            React.createElement('div', { className: 'flex-1 flex flex-col bg-gray-950 min-w-0' },
+            React.createElement('div', { className: 'flex-1 flex flex-col bg-gray-950 min-w-0 min-h-0' },
                 hasPdf && React.createElement('div', { className: 'flex items-center gap-2 px-4 py-2 bg-gray-900 border-b border-gray-800' },
                     totalPages > 1 && React.createElement('button', {
                         onClick: () => setCurrentPage(p => Math.max(0, p - 1)),
@@ -547,7 +547,7 @@ function App() {
             ),
 
             // Right: Panel
-            React.createElement('div', { className: 'w-96 bg-gray-900 border-l border-gray-800 flex flex-col shrink-0 overflow-hidden' },
+            React.createElement('div', { className: 'w-full h-1/2 md:w-96 md:h-auto bg-gray-900 border-t md:border-t-0 md:border-l border-gray-800 flex flex-col shrink-0 overflow-hidden' },
                 // Tabs
                 React.createElement('div', { className: 'flex border-b border-gray-800' },
                     ['fields', 'data', 'generate'].map(tab =>
