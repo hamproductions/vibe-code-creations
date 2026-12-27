@@ -220,9 +220,9 @@ function LevenshteinApp() {
         </div>
       </div>
 
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
         {/* Main Grid Area */}
-        <div className="flex-1 overflow-auto p-8 flex justify-center items-start bg-neutral-950/50">
+        <div className="flex-1 min-h-0 overflow-auto p-4 md:p-8 flex md:justify-center items-start bg-neutral-950/50">
           <div className="relative inline-block">
             {/* Column Headers (Source) */}
             <div className="flex ml-12 mb-2">
@@ -266,7 +266,7 @@ function LevenshteinApp() {
         </div>
 
         {/* Sidebar */}
-        <div className="w-[400px] bg-neutral-900 border-l border-neutral-800 flex flex-col shadow-xl z-20 overflow-y-auto">
+        <div className="w-full h-2/5 md:w-[400px] md:h-auto bg-neutral-900 border-t md:border-t-0 md:border-l border-neutral-800 flex flex-col shadow-xl z-20 overflow-y-auto">
           {/* Section 1: I & J Intuition */}
           <div className="p-6 border-b border-neutral-800 bg-neutral-800/30">
             <h2 className="text-xs font-bold uppercase tracking-widest text-neutral-400 mb-3 flex items-center gap-2">
