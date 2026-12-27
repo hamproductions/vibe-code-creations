@@ -147,7 +147,8 @@ async function processAudio(audioBuffer) {
             ui.meta.bpm.innerText = "120 (Est)";
         } else {
             beatData = Array.from(rawBeats);
-            ui.meta.bpm.innerText = Math.round(beatAlgo.bpm);
+            const intervals = beatData.slice(1).map((beat, i) => beat - beatData[i]).sort((a, b) => a - b);
+            ui.meta.bpm.innerText = Math.round(60 / intervals[Math.floor(intervals.length / 2)]);
         }
 
         // 2. Key Detection
