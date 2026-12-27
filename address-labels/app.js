@@ -131,8 +131,8 @@ function App() {
             }, 'Print')
         ),
 
-        React.createElement('div', { className: 'flex flex-1 overflow-hidden' },
-            React.createElement('div', { className: 'w-[420px] bg-gray-900 border-r border-gray-800 flex flex-col shrink-0 overflow-hidden' },
+        React.createElement('div', { className: 'flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden' },
+            React.createElement('div', { className: 'w-full h-1/2 md:w-[420px] md:h-auto bg-gray-900 border-b md:border-b-0 md:border-r border-gray-800 flex flex-col shrink-0 overflow-hidden' },
                 React.createElement('div', { className: 'flex border-b border-gray-800' },
                     ['data', 'layout'].map(t =>
                         React.createElement('button', {
@@ -152,7 +152,7 @@ function App() {
                 )
             ),
 
-            React.createElement('div', { className: 'flex-1 overflow-auto bg-gray-950 p-6' },
+            React.createElement('div', { className: 'flex-1 min-h-0 overflow-auto bg-gray-950 p-6' },
                 React.createElement('div', { id: 'print-area' },
                     pages.map((labels, pi) =>
                         React.createElement('div', {
