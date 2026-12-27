@@ -1653,6 +1653,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Drag and Drop
+  originalImageContainer.addEventListener("dragstart", (event) => event.preventDefault());
+
   originalImageContainer.addEventListener("dragover", (event) => {
     event.preventDefault();
     event.stopPropagation();
