@@ -1,6 +1,6 @@
 # Measured rhythms
 
-Last measured on 2026-12-28. **64 MIXes have a rhythm from a recording.** 68 more follow a written version, and MIXDEX links the page on each of them. The other 52 keep their words, without a rhythm and without a voice.
+Last measured on 2026-12-28. **64 MIXes have a rhythm from a recording.** 68 more follow a written version, and MIXDEX links the page on each of them. Three longer versions (10 bars) use the rhythm of their MIX with its ending. The other 49 keep their words, without a rhythm and without a voice.
 
 ## Method
 
