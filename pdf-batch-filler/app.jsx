@@ -1,9 +1,9 @@
 const { useState, useEffect, useRef, useCallback, useMemo } = React;
 
-const PDFJS_URL = '../vendor/pdf.min.js';
-const PDFJS_WORKER_URL = '../vendor/pdf.worker.min.js';
-const PDFLIB_URL = '../vendor/pdf-lib.min.js';
-const FONTKIT_URL = '../vendor/fontkit.umd.min.js';
+const PDFJS_URL = '../lib/pdf.min.js';
+const PDFJS_WORKER_URL = '../lib/pdf.worker.min.js';
+const PDFLIB_URL = '../lib/pdf-lib.min.js';
+const FONTKIT_URL = '../lib/fontkit.umd.min.js';
 const NOTO_SANS_JP_URL = 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf';
 const NOTO_SANS_JP_BOLD_URL = 'https://cdn.jsdelivr.net/fontsource/fonts/noto-sans-jp@latest/japanese-700-normal.ttf';
 

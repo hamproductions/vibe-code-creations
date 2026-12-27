@@ -4,7 +4,7 @@
 
 **Goal:** Build a single-page ear training app that is simple to open, addictive to repeat, and exhaustive in musical coverage while staying frictionless for absolute beginners through advanced players.
 
-**Architecture:** A tiny static app made of `index.html`, `app.css`, and `app.js` with no build step. The app runs entirely client-side, stores state in `localStorage`, uses a cached Web Audio piano-like engine, and renders notation and keyboard state with `<canvas>` and semantic HTML.
+**Architecture:** A tiny static app made of `index.html`, `app.css`, and `app.jsx`, translated to `app.js` by `tools/apps`. The app runs entirely client-side, stores state in `localStorage`, uses a cached Web Audio piano-like engine, and renders notation and keyboard state with `<canvas>` and semantic HTML.
 
 **Tech Stack:** Vanilla HTML, CSS, JavaScript, Web Audio API, Canvas 2D, `localStorage`.
 
