@@ -40,7 +40,7 @@ A hit is what people shout as one sound: ん, a lengthened vowel, small っ and 
 | ビスマルク口上 | `bismarck` | 48 | 7 | 8.5 | 170 to 185 |
 | トーマスmix | `thomas` | 16 | 2 | 8.9 | 170 to 176 |
 | ホグワーツ | `hogwarts` | 64 | 3 | 9.7 | 180 to 205 |
-| アイヌ語MIX（ゼンキョウ） | `ainu-zenkyou` | 20 | 2 | 4.7 | 181 to 190 |
+| アイヌ語MIX（ゼンキョウ） | `ainu-zenkyou` | 16 | 2 | 4.7 | 181 to 190 |
 | パン | `pan` | 64 | 3 | 10.7 | 161 to 201 |
 | ラスカルmix | `rascal` | 64 | 2 | 11.1 | 194 to 194 |
 | スペイン（1連で終わるやつ） | `spanish-1` | 16 | 1 | 6.0 | 160 to 160 |
@@ -75,7 +75,9 @@ A hit is what people shout as one sound: ん, a lengthened vowel, small っ and 
 
 Only one recording: スペイン（1連で終わるやつ）、ドイツ、いつ行くの？、ドイツ3連、スペイン（2連～3連）、阿修羅混沌、中国、ディアステ、妄キャリ、桜並木の口上（蜂蜜★皇帝）、童謡、森光子 口上、サクマー（drop）、干支、花火、ガチ恋（まねケチャありきたりな言葉で）、まねケチャ君が笑えば（深瀬加入期）、アイヌ（倍速可変）、アイヌ語MIX（10小節・本家）、時折マーメイド、ミョーホンドライバー広場.
 
-- **日本語MIX:** in most recordings the loud syllable is the second one, at three quarters of the beat (トラ 1 and 1.75, ヒ 3.75, ジンゾー 5 and 5.75).
+- **Written scores beat a crowd that drags.** 音質派 publishes scores of the basic MIXes ([beginner guide](https://xn--nzwp98desh.com/post/2019/01/06/1741/)). ガチ恋口上 matches them sound by sound. 日本語MIX did not: the measurement had put ラ and all of 火 three quarters of a beat late, because crowds come in late and an "h" is heard late. The score has 虎 on beat 2 and 火 on beat 4, and that fits better in 5 of 5 recordings. Compare with a score before trusting a quarter-beat shift.
+- **Short words** of two sounds (トラ, アマ, チャペ) take half a beat between them, in every MIX. Words that end on a long vowel (タイガー) keep the later second sound.
+- **虎火発動** ends 除 29, 去 30, and **ゼンキョウ** has ミョーホントゥスケ on the four beats of bar 4, as in the scores.
 - **006 ミョーホントゥスケ広場:** ケ is on the half beat after トゥス, and the second ジャー comes at three quarters.
 - **チキパ:** the long form does not take longer. The caller and the crowd share the eight 栄養, one on every beat from 33 to 40, and カプサイシン comes on 40 as in the short form. Two captioned recordings show it (z 7.2 and 2.8). An earlier version repeated 栄養 every two beats and ran eight beats too long.
 - **アッチェレ:** this is the 16 bar form, with a clap on beat 44, before the last 海女. Some recordings slow the end down and take longer.
@@ -104,9 +106,9 @@ An ending fills two bars after the MIX. It is only given a rhythm where a record
 
 | MIX | Words | Heard in |
 |---|---|---|
-| スタンダード | ファイボ 16 16.75, ワイパー 18 19.25 | N3EyVAfMQyg |
-| 日本語 | 飛 16 16.75, 除去 18 19.5 | N3EyVAfMQyg |
-| アイ日可変 | 飛 32 32.75, 除去 34 35.5 | j66CSWSYIF8, v_O_Ep9wSxI |
+| スタンダード | ファイ 16, ボ 17, ワイ 18, パー 19 | N3EyVAfMQyg, score |
+| 日本語 | と 16, び 17, じょ 18, きょ 19 | N3EyVAfMQyg, score |
+| アイ日可変 | と 32, び 33, じょ 34, きょ 35 | j66CSWSYIF8, v_O_Ep9wSxI |
 | 混沌 | 黒雲 32 32.5, 無常 34 34.5, 世界混沌 35.5 36 37 38 | eCE5f3icLF0 |
 | ガチ恋口上 | あ 64, い 65, し 66, て 67, るー 68 | bR86NaxoRa0, jc-BOmYtvSs, pqQO3hX7TFg, 5Qozd7q4Rfw |
 | スペイン | ボラーレ 15 15.5 16, リンピラ 17 18 18.25, パラブリサス 18.75 to 20.75 | B1-MEZRhYkQ |
@@ -120,6 +122,8 @@ An ending fills two bars after the MIX. It is only given a rhythm where a record
 ## Voices
 
 `voices.py` makes the calls with VOICEVOX:ずんだもん. A word is said whole at the pace the model gives it, at most a quarter slower (half at full speed), and starts within 5 ms of its beat (`on_beat.py`). Words without a gap are said in one breath. At slow speeds the pauses grow, not the words. Cutting words at every hit, drawing vowels out or stretching the finished sound were all measured as less natural (UTMOS22). The speaking voice has no pitch on a held あー or a single あ, い or ひ: 90 % of an あー was noise. The singing voice of ずんだもん says those, on the note that stayed cleanest at every length. The voice is dry: copies and room sound are heard as an echo.
+
+The sound on the beat is the loud one. ずんだもん stresses the second sound of トラ or アマ by herself, which puts the stress behind the beat: this was so in 54 % of all pairs of sounds. `stress` in `voices.py` turns it around, and short words get their accent on the first sound. 8 % are left, all of them whispered シ or ス. Check this after every change of the voice.
 
 ### Other voices, tried and stopped on 2026-12-28
 

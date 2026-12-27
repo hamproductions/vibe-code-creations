@@ -104,13 +104,13 @@ VARIANTS = {
 トムリドル@52,52.5,53,53.5,54
 ヴォルデモートッテ@56,56.5,57,57.5,58.5,59.5
 イェッ=イェッ@60 タイガー=タイガー@61,62"""),
-    "jp-short": ("japanese", 20, """トラ@1,1.75
-ヒ@3.75
+    "jp-short": ("japanese", 16, """トラ@1,1.5
+ヒ@3
 ジンゾー@5,5.75
-センイ@7,7.75
-アマ@9,9.75
+センイ@7,7.5
+アマ@9,9.5
 シンドー@11,11.75
-化繊=カッセン@13,13.5 飛=トビ@14,14.5 除去=ジョーキョー@15,16"""),
+化繊=カッセン@12,12.5 飛=トビ@13,13.5 除去=ジョーキョー@14,15"""),
     "jp-torahi": ("japanese", 36, "\n".join(f"トラ@{n},{n + 0.5}" for n in range(12)) + """
 トラ@12,12.75
 ヒ@14.75
@@ -139,14 +139,14 @@ VARIANTS = {
 海女=アマ@4,4.5 振動=シンドー@5,5.5 化繊=カセン@6,6.5 飛=トビ@7,7.5
 除去=ジョキョ@8,8.5 飛=トビ@9,9.5 化繊=カセン@10,10.5 振動=シンドー@11,11.5
 海女=アマ@12,12.5 繊維=センイ@13,13.5 人造=ジンゾー@14,14.5 火=ヒ@15"""),
-    "ainu": ("ainu-zenkyou", 20, """チャペ@1,1.75
-アペ@3,3.75
-カラ@5,5.75
-キナ@7,7.75
-ララ@9,9.75
+    "ainu": ("ainu-zenkyou", 20, """チャペ@1,1.5
+アペ@3,3.5
+カラ@5,5.5
+キナ@7,7.5
+ララ@9,9.5
 トゥスケ@11,11.75
-ウィスペ@13,13.75
-ケスィ@15,15.75
+ウィスペ@13,13.5
+ケスィ@15,15.5
 スィスゥパー@17,17.75,18.5"""),
     "ainu-baisoku": ("ainu-zenkyou", 16, "\n".join(f"チャペ=チャペ@{n},{n + 0.5} アペ=アペ@{n + 1},{n + 1.5} カラ=カラ@{n + 2},{n + 2.5} キナ=キナ@{n + 3},{n + 3.5}" for n in (0, 4, 8)) + """
 ミョーホン=ミョーホン@12,13 トゥスケ=トゥスケ@14,15"""),
@@ -461,7 +461,7 @@ def words_of(slug):
     for word, after in zip(words, words[1:] + [None]):
         last = max(beat for beat in word["at"] if beat is not None)
         following = min([clap for clap in claps if clap > last] + [after["at"][0] if after else last + 4])
-        word["end"] = round(min(last + (HELD if word["text"].endswith("ー") and following - last > 2 else SHORT), following), 2)
+        word["end"] = round(min(last + (HELD if word["text"].endswith("ー") and following - last > 2 else SHORT), following, VARIANTS[slug][1]), 2)
     return words, claps
 
 

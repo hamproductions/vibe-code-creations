@@ -107,6 +107,8 @@ def word(kana, token, start, times):
 def slot(kana):
     """Beats a single word gets, and its hits."""
     count = len(heads(kana))
+    if count == 2 and not kana.endswith("ー"):
+        return 2, [0, 0.5]
     if count in QUICK:
         return 2, QUICK[count]
     return max(4, math.ceil((count * STEP + 0.5) / 2) * 2), [n * STEP for n in range(count)]

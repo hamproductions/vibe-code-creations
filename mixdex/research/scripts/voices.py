@@ -4,7 +4,8 @@ Words that follow each other without a gap are said in one breath, like the crow
 It is said whole, a little slower or much faster than the model would say it, but never cut into pieces and never drawn out:
 both sound like a robot. At slow speeds the pauses grow, not the words. One dry voice: copies and room sound are heard as an echo.
 The speaking voice loses its pitch on a held あー and on a single あ, い or ひ and turns into a hoarse noise, so the singing voice
-of the same character says those.
+of the same character says those. The model stresses the second sound of トラ or アマ, which lies behind the beat. Such words get their
+accent on the first sound, and in every word the sound on the beat is the loud one.
 """
 import io
 import json
@@ -35,6 +36,7 @@ SHORTEST_NOTE, LONGEST_NOTE, BREATH, ROOM_TO_SING = 0.2, 1.5, 0.05, 0.3
 SHORT_PAUSE, TIGHT = 0.03, 0.95
 TYPICAL, WEAK_TO = 0.05, 0.6
 EVEN, MOST_GAIN = 0.75, 3.0
+STRESS = 1.25
 PRE, RUN_UP = 5 * 256 / 24000, 13 * 256 / 24000
 
 
@@ -56,6 +58,9 @@ def asked(text):
             vowel = {"a": "ア", "i": "イ", "u": "ウ", "e": "エ", "o": "オ"}.get(letters[-1:], vowel)
         first = 2 if kana[1:2] in tuple("ァィゥェォャュョ") else 1
         query["accent_phrases"] = json.loads(post("/accent_phrases", text=kana[:first] + "'" + kana[first:], speaker=STYLE, is_kana="true"))
+    if len(morae(text)) == 2 and all(letters for _, letters in morae(text)):
+        query["accent_phrases"][0]["accent"] = 1
+        query["accent_phrases"] = json.loads(post("/mora_pitch", query["accent_phrases"], speaker=STYLE))
     return json.dumps(query)
 
 
@@ -115,6 +120,17 @@ def settle(part, after, frames):
         mora["vowel_length"] = int(size) * FRAME
 
 
+def stress(hits, levels, beats, opens):
+    """A hit on the beat is louder than the one behind the beat that follows it in the same word."""
+    for n in range(len(hits) - 1):
+        if beats[n] % 1 == 0 and beats[n + 1] % 1 and not opens[n + 1]:
+            wanted = levels[n + 1] * hits[n + 1] * STRESS / (levels[n] * hits[n] + 1e-9)
+            if wanted > 1:
+                raised = min(wanted, MOST_GAIN)
+                hits[n] *= raised
+                hits[n + 1] *= raised / wanted
+
+
 def say(words, following, spb, slowest):
     """The words of one breath. Returns the sound and the second of its first vowel.
 
@@ -160,9 +176,11 @@ def say(words, following, spb, slowest):
     vowel = first + (0 if run_up else PRE)
     edges = [vowel - first + length(moras[:head]) for head in heads] + [vowel - first + length(moras)]
     levels = np.array([peak(sound[int(a * RATE):int(b * RATE)]) for a, b in zip(edges, edges[1:])])
+    hits = np.clip(max(TYPICAL, float(np.median(levels))) * WEAK_TO / (levels + 1e-9), 1, MOST_GAIN)
+    stress(hits, levels, [places[head] for head in heads], [head in starts for head in heads])
     gain = np.ones(len(sound))
-    for level, a, b in zip(levels, edges, edges[1:]):
-        gain[int(a * RATE):int(b * RATE)] = np.clip(max(TYPICAL, float(np.median(levels))) * WEAK_TO / (level + 1e-9), 1, MOST_GAIN)
+    for hit, a, b in zip(hits, edges, edges[1:]):
+        gain[int(a * RATE):int(b * RATE)] = hit
     return sound * np.convolve(np.pad(gain, 240, "edge"), np.ones(481) / 481, "valid"), vowel
 
 
@@ -200,6 +218,10 @@ def whole(rhythm):
     return [*rhythm["words"], *rhythm.get("ending", {}).get("words", [])]
 
 
+def start_of(word):
+    return next(at for at in word["at"] if at is not None)
+
+
 def render(slug, rhythm, speed):
     spb, words = 60 / (rhythm["bpm"] * speed / 100), whole(rhythm)
     beats = [[at for at in word["at"] if at is not None] for word in words]
@@ -217,7 +239,7 @@ def render(slug, rhythm, speed):
     for key, start in zip(keys, starts):
         sound, vowel = made[key]
         sound = sound * np.clip((usual / loudness(sound)) ** EVEN, 1 / MOST_GAIN, MOST_GAIN)
-        if key in sung:
+        if key in sung and words[groups[keys.index(key)][0]]["end"] - start_of(words[groups[keys.index(key)][0]]) > 1:
             sound = sound * SUNG_LEVEL
         a = int(round(((start + rhythm["lead"]) * spb - vowel) * RATE))
         sound, a = (sound[-a:], 0) if a < 0 else (sound, a)
