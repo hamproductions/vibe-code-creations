@@ -16,12 +16,11 @@ var toText = (content) => {
 function markIn({ mark }, isReadable = () => true, prepare = () => {
   return;
 }) {
-  const name = `personal-sync:${mark}`;
   return {
-    check: () => localStorage.getItem(name) !== null && isReadable(),
+    check: () => localStorage.getItem(mark) !== null && isReadable(),
     mark: () => {
       prepare();
-      localStorage.setItem(name, "1");
+      localStorage.setItem(mark, "1");
     }
   };
 }
@@ -200,7 +199,7 @@ var liveStorage = {
     window.dispatchEvent(new StorageEvent("storage", { key, newValue: text, storageArea: localStorage }));
   }
 };
-var localStorageCollection = (options) => entryCollection({ ...options, storage: options.live ? liveStorage : quietStorage });
+var localStorageCollection = (options) => entryCollection({ ...options, mark: `personal-sync:${options.mark}`, storage: options.live ? liveStorage : quietStorage });
 // client/personal-sync/merge.ts
 function stableJson(value) {
   if (Array.isArray(value))
@@ -998,7 +997,7 @@ function offerNewer() {
   const [text, label] = document.documentElement.lang.startsWith("ja") ? ["学習記録を受け取りました", "表示する"] : ["Your progress is here", "Show it"];
   showNote(text, { label, run: () => window.location.reload() });
 }
-async function openAtOnce(sync, start = () => sync.start()) {
+async function openAtOnce(sync, start = () => sync.start(), isInUse = () => false) {
   let isHere = true;
   await sync.open(async () => {
     const waiting = new AbortController;
@@ -1025,7 +1024,7 @@ async function openAtOnce(sync, start = () => sync.start()) {
     stop();
     if (!staged)
       return;
-    if (isTouched)
+    if (isTouched || isInUse())
       offerNewer();
     else
       window.location.reload();
@@ -1039,7 +1038,7 @@ var RETRIED = "personal-retried";
 var RETRY_AFTER = 60000;
 var encode = (bytes) => btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 var random = () => encode(crypto.getRandomValues(new Uint8Array(32)));
-function createDirect({ app, publicUrl, collections, onApplied, offersNewer = false, server = SERVER }) {
+function createDirect({ app, publicUrl, collections, onApplied, isInUse, offersNewer = false, server = SERVER }) {
   const flag = `personal-sync:${app}`;
   const store = indexedDbStore(flag);
   let token;
@@ -1102,7 +1101,7 @@ function createDirect({ app, publicUrl, collections, onApplied, offersNewer = fa
     if (!response.ok)
       return back;
     token = (await response.json()).token;
-    await store.write([{ table: "meta", key: "token", value: token }]);
+    await store.write([{ table: "meta", key: "token", value: token }, { table: "meta", key: "compare", value: true }]);
     mark("on");
     return back;
   }
@@ -1143,7 +1142,7 @@ function createDirect({ app, publicUrl, collections, onApplied, offersNewer = fa
         if (sync.getStatus().phase === "signed-out")
           mark();
       });
-      await openAtOnce(sync, start);
+      await openAtOnce(sync, start, isInUse);
       let offered = 0;
       if (offersNewer)
         sync.subscribe(() => {
