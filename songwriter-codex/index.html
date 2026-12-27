@@ -14,22 +14,6 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- React & ReactDOM -->
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-
-    <!-- Babel -->
-    <script src="https://unpkg.com/@babel/standalone@7.29.21/babel.min.js"></script>
-
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@1.96.0"></script>
-
-    <!-- VexFlow (Music Notation) -->
-    <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow.js"></script>
-
     <style>
         body { background-color: #0f172a; color: #e2e8f0; touch-action: manipulation; }
         .key-white { fill: white; stroke: black; stroke-width: 1px; }
@@ -41,12 +25,15 @@
 
         input:focus, select:focus { outline: 2px solid #3b82f6; }
     </style>
+    <link rel="stylesheet" href="tailwind.css">
+    <script defer src="../vendor/react.js"></script>
+    <script defer src="icons.js"></script>
+    <script defer src="../vendor/vexflow.js"></script>
+    <script defer src="app.js"></script>
 </head>
 <body>
 
 <div id="root"></div>
-
-<script type="text/babel" src="app.js"></script>
 
 </body>
 </html>

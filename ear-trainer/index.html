@@ -13,46 +13,17 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            ink: '#080B14',
-            panel: 'rgba(255,255,255,0.04)',
-            panel2: 'rgba(255,255,255,0.06)',
-            line: 'rgba(255,255,255,0.08)',
-            mist: '#7B8BA3',
-            gold: '#F0C55E',
-            cyan: '#67E8F9',
-            coral: '#FB7185',
-            sand: '#FAF5E8',
-            accent: '#818CF8',
-            surface: 'rgba(129,140,248,0.08)',
-            play: '#34D399',
-          },
-          fontFamily: {
-            display: ['"Barlow Condensed"', 'sans-serif'],
-            body: ['"Barlow"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace']
-          }
-        }
-      }
-    }
-  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="tailwind.css">
+  <script defer src="../vendor/react.js"></script>
+  <script defer src="../vendor/tone.js"></script>
+  <script defer src="../vendor/vexflow.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body class="min-h-dvh bg-ink">
   <div id="root"></div>
-  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-  <script src="https://unpkg.com/@babel/standalone@7.29.21/babel.min.js"></script>
-  <script src="https://unpkg.com/tone@15.0.4/build/Tone.js"></script>
-  <script src="https://unpkg.com/vexflow@4.2.3/build/cjs/vexflow.js"></script>
-  <script type="text/babel" src="app.js"></script>
 </body>
 </html>
