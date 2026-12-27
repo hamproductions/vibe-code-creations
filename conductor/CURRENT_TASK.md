@@ -2,44 +2,42 @@
 
 ## Request
 
-1. Measure the real rhythm of the most-called 30% of MIXes from recordings, prove it, and make it learnable in the MIX view, with video examples.
-2. Let VOICEVOX voices call the MIXes. Snap to the beat, and include the starter call (始動).
-3. Publish when finished and checked. No unmeasured rhythm may be shown as measured.
+1. Measure the real rhythm of MIXes from recordings, prove it, and make it learnable in the MIX view, with video examples.
+2. ずんだもん (VOICEVOX) calls every MIX. Snap to the beat, and include the starter call (始動).
+3. 2026-12-28: finish the rest. Every MIX gets a rhythm and the voice. Look for recordings first, 音質派 before others, then publish.
 
 ## Result
 
-- 24 MIXes have a measured rhythm: `mixdex/research/rhythms.md` has method, scores and recordings. On the opening page 20 of 23 have one.
-- Hits are the average over all videos of a MIX. The published places are in `mixdex/research/scripts/hits.py`.
-- MIX view: words on their beats, one dot per hit, 4-beat count-in, 50, 75 and 100% speed, tap a line to repeat it, VOICEVOX voice, crowd clap, YouTube example on the same clock. Links keep `speed` and `line`.
-- Start (発動) and ending (延長): two bars before and two bars after the MIX, measured like the rest and listed in `hits.py` (`STARTS`, `ENDINGS`). 7 MIXes have a start on the beat, 7 a measured ending. The MIX view has a 延長あり switch, and links keep it as `ext=1`. The 10-bar versions play the same MIX with its ending. Voice files always hold the ending; the player stops before it when the switch is off.
-- Voice: VOICEVOX:ずんだもん, chosen by the owner. Do not swap the character. Words are said whole at a natural pace and start on their beat; words without a gap between them are one breath. At 50 and 75% the pauses grow, not the words, so late dots of a long word have no sound. One dry voice, no copies, no room sound. Held あー and single あ, い, ひ come from the singing voice of ずんだもん, because its speaking voice turns them into noise.
+- All 135 MIXes have a rhythm and the ずんだもん voice at 50, 75 and 100%. 49 rhythms come from recordings, and 3 longer versions share them. The other 83 are laid out like a measured MIX, and the app says so on each of them.
+- `mixdex/research/rhythms.md` has the method, scores, recordings and what was looked for without success.
+- Data: `hits.py` (measured first), `variants.py` and `derived.py` (laid out), `recorded.py` (laid-out rhythms confirmed or corrected by a recording). `from_app.py` writes `rhythm.json` from them.
+- MIX view: words on their beats, one dot per hit, 4-beat count-in, tap a line to repeat it, voice, crowd clap, YouTube example on the same clock. Links keep `speed`, `line` and `ext=1`. Rows get shorter when a word does not fit on a phone (`rowBeats`).
+- Memory Fade: a MIX without a status opens in full, and its main button hides the words.
 
 ## Rules
 
-- Rhythm data comes only from `mixdex/research/scripts`. Never fill a missing MIX by guessing; it shows 「リズムは未計測です」.
-- No other people's audio or video in this public repository. Voices in `mixdex/voices/` are VOICEVOX and need the credit shown under each rhythm.
-- After new voice files, raise `VOICE_VERSION` in `mixdex/app/src/data/rhythm.ts`.
-- `mixdex/voices/` is served as is. The build does not touch it.
+- Rhythm data comes only from `mixdex/research/scripts`. A rhythm without a recording must name the MIX it follows (`takenFrom`), so that the app can say it.
+- Voice: VOICEVOX:ずんだもん, chosen by the owner. Do not swap the character. The shouting voice was tried and closed.
+- No other people's audio or video in this public repository. Voices in `mixdex/voices/` need the credit shown under each rhythm.
+- After new voice files, raise `VOICE_VERSION` in `mixdex/app/src/data/rhythm.ts`. `mixdex/voices/` is served as is.
 
 ## Verification
 
-- Every rhythm scored against every recording, and the tempo of every recording checked (`tempo.py`). Whole phrases tested for being off by up to two beats (`blocks.py`).
-- Beat 1 compared with the bar of the music in 64 recordings (`downbeat.py`): 23 of 24 agree. トーマス is open, its two recordings disagree.
-- Voices: every word starts within 5 ms of its beat in all 75 files (`on_beat.py`). Run it, and `verify_voices.py` and `clear.py` on the sound, after every change of `voices.py`. Loudness of every hit, because the model swallows a vowel at the start of a word.
-- Production build: types clean, unit tests 11 of 11. Every MIX played in the page at 390px with the ending off and on: 36 of 36, no errors. Not tested on a physical phone or in Safari.
-- The one independent review was of the first 15 patterns. It has not seen the later ones.
+- Every measured rhythm scored in its recordings (z 2.4 or more), the 25 new ones once more after the last change: 37 recorded places.
+- Voices: all 330 new files have the length of their rhythm. No word starts more than 5 ms off its beat in the 264 files that `on_beat.py` finished. A listening model and `clear.py` found no missing or hoarse word beyond natural "sh" sounds.
+- Production build: types clean, unit tests 11 of 11. All 135 MIXes open at 390px, no word runs into the next one except by up to 12 px at the end of a row (3 MIXes), and all 135 play in the page.
 
 ## Open
 
-- アンコール, ヨルバ語mix and フィーバーコール: no readable recording found on YouTube.
-- One recording only: スペイン, ドイツ, いつ行くの？.
-- No recording calls the endings of ホグワーツ, チキパ and ラスカル; MIXDEX shows their words and says the rhythm is not measured.
-- トーマス: a clearer recording is needed to settle beat 1.
-- Nobody has checked the new starts, endings and held あー by ear.
+- 83 MIXes follow a laid-out rhythm. The closest to proof are ベトナム, ガチ恋ヨルバ and 黒服 (see "Looked for, not clear enough").
+- No recording calls the endings of ホグワーツ and ラスカル. Their rhythm is laid out and marked.
+- Beat 1 is open for トーマス, ドイツ3連 and ミョーホンドライバー広場.
+- Nobody has checked the new voices by ear. Not tested on a physical phone or in Safari.
+- With the ending switched on, the line under a rhythm counts the bars of the ending as 本体.
 
 ## Next
 
-- Nothing is in progress. Work goes on when a recording turns up for one of the points above: add it to the recordings, run `from_app.py`, `prep.py` and `picture.py`, put the places into `hits.py`, render, check, raise `VOICE_VERSION`, build on Colab.
+The owner asked for more on 2026-12-28: find MIXes that MIXDEX does not have yet and more recordings. Sources to read in full: the MIXたいよろ blog (23 entries) and the 音質派 site (571 posts). Named by the owner: ダンソン and 修造口上. A new MIX needs its words from a source and a recording or a marked laid-out rhythm.
 
 # Earlier: UI and UX overhaul
 

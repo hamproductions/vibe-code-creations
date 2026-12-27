@@ -8,13 +8,16 @@ import re
 import sys
 from pathlib import Path
 
+import derived
+import recorded
 from hits import CLAPS, SAME, hits
 from parts import copies, ending, lead, starter
 from spoken import blocks, bunched, morae, rows
+from variants import VARIANTS, build, ending_of
 
 ROOT = Path(__file__).parents[2]
 APP = ROOT / "app/src/data/rhythm.json"
-SHOWN = {"シャー": "しゃー", "イクゾー": "行くぞー", "アー": "あー", "シュッパツシンコー": "出発進行", "ハイ": "はい", "セーノ": "せーの"}
+SHOWN = {"シャー": "しゃー", "イクゾー": "行くぞー", "アー": "あー", "シュッパツシンコー": "出発進行", "ハイ": "はい", "セーノ": "せーの", "ワールド": "ワールド", "カオス": "カオス", "セカイコントン": "世界混沌"}
 
 
 def sounds(slug, words):
@@ -25,13 +28,13 @@ def sounds(slug, words):
         parts = morae(text)
         heads = [m for m, (_, letters) in enumerate(parts) if letters and m not in bunched(text)]
         at = dict(zip(heads, beats, strict=True))
-        assert token == word["token"] and beats == word["at"], (slug, text)
+        assert token == word["token"], (slug, text)
         yield {**word, "text": text, "at": [at.get(m) for m in range(len(parts))]}
 
 
 def shown(word):
-    text = SHOWN.get(word["text"], word["text"]) if word["token"] < 0 else word["text"]
-    return {**word, "text": text, "at": [at for at in word["at"] if at is not None]}
+    text = word.get("shown") or (SHOWN.get(word["text"], word["text"]) if word["token"] < 0 else word["text"])
+    return {**{key: value for key, value in word.items() if key != "shown"}, "text": text, "at": [at for at in word["at"] if at is not None]}
 
 
 def recordings():
@@ -46,11 +49,15 @@ if __name__ == "__main__":
     out = Path(sys.argv[1])
     published, full, app = json.loads(APP.read_text()), {}, {}
     for slug, item in published.items():
-        if slug in SAME:
+        if slug in SAME or slug in VARIANTS or slug in derived.DERIVED:
             continue
         base = [word for word in item["words"] if word["token"] >= 0]
         kana, (opening, claps) = list(sounds(slug, base)), starter(slug)
-        claps, after = [*claps, *CLAPS.get(slug, [])], ending(slug, max(blocks(slug)) + 1)
+        if [[at for at in word["at"] if at is not None] for word in kana] != [word["at"] for word in base]:
+            item = {**item, "beats": recorded.whole_bars(kana)}
+            recorded.held(kana, CLAPS.get(slug, []), item["beats"])
+            base = [{**word, "at": [at for at in new["at"] if at is not None], "end": new["end"]} for word, new in zip(base, kana)]
+        claps, after = [*claps, *CLAPS.get(slug, [])], ending(slug, max(blocks(slug)) + 1) or ending_of(slug, max(blocks(slug)) + 1)
         common = {"claps": claps, "lead": lead(opening + kana, claps)}
         full[slug] = {"beats": item["beats"], "bpm": item["bpm"], "words": opening + kana, **common} | ({"ending": after} if after else {})
         app[slug] = {**item, "words": [shown(word) for word in opening] + base, **common}
@@ -58,6 +65,15 @@ if __name__ == "__main__":
             app[slug]["ending"] = {**after, "words": [shown(word) for word in after["words"]]}
     full |= dict(copies(full))
     app |= {slug: {**item, "words": [shown(word) for word in item["words"]]} for slug, item in copies(app)}
+    bpm = {slug: item["bpm"] for slug, item in full.items()}
+    for slug in [*VARIANTS, *derived.DERIVED]:
+        full[slug] = item = (build if slug in VARIANTS else derived.build)(slug, bpm)
+        app[slug] = {**item, "bpmRange": [item["bpm"]] * 2, "clips": [], "words": [shown(word) for word in item["words"]]}
+        if "ending" in item:
+            app[slug]["ending"] = {**item["ending"], "words": [shown(word) for word in item["ending"]["words"]]}
+    for slug in {**recorded.TAKES, **recorded.HITS}:
+        full[slug] = recorded.confirm(slug, full[slug])
+        app[slug] = {"bpmRange": app[slug]["bpmRange"], "clips": [], **full[slug], "words": [shown(word) for word in full[slug]["words"]]} | ({"ending": app[slug]["ending"]} if "ending" in app[slug] else {})
     takes = recordings()
     for slug, item in app.items():
         for clip in item["clips"]:

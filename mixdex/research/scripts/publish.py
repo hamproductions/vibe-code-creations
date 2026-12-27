@@ -4,7 +4,7 @@ import json
 import numpy as np
 from align import FINE, OUT
 from consensus import load
-from hits import CLAPS, HITS_AT, LONG_FORM, hits
+from hits import CLAPS, HITS_AT, hits
 from parts import copies, ending, lead, romaji, starter
 from spoken import blocks, bunched, morae, rows
 from verify import best_bar
@@ -63,15 +63,12 @@ for slug in HITS_AT:
                                     "zero": round(float(np.interp(zero / FINE, np.arange(len(times)), times)), 3)}
     for before in old.get(slug, {}).get("proof", []):
         proof.setdefault(before["video"], {key: before[key] for key in ("video", "kind", "z", "lead", "bpm", "zero")} | {"before_hits": True})
-    short, until = LONG_FORM.get(slug, (None, None))
-    if short:
-        proof = {p["video"]: p for p in out[short]["proof"]}
     bpms = [p["bpm"] for p in proof.values()]
     (opening, claps), after = starter(slug), ending(slug, max(blocks(slug)) + 1)
     claps = [*claps, *CLAPS.get(slug, [])]
     words = opening + with_ends(slug, words)
     out[slug] = {"beats": int(np.ceil((template[-1] + 0.5) / 4) * 4), "bpm": round(float(np.median(bpms))), "bpmRange": [round(min(bpms)), round(max(bpms))], "takes": len(proof),
-                 "lead": lead(words, claps), "words": words, "claps": claps, "proof": list(proof.values()), **({"ending": after} if after else {}), **({"measuredTo": until} if until else {})}
+                 "lead": lead(words, claps), "words": words, "claps": claps, "proof": list(proof.values()), **({"ending": after} if after else {})}
     print(slug, out[slug]["takes"], out[slug]["bpm"], [(p["video"][:4], p["z"], "old" if p.get("before_hits") else "new") for p in proof.values()], flush=True)
 out |= dict(copies(out))
 (OUT / "rhythms.json").write_text(json.dumps(out, ensure_ascii=False))

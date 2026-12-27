@@ -30,6 +30,7 @@ STYLE, MELODY, LIFT = 3, 1.2, 0.06
 FASTEST, SLOWEST = 0.6, {100: 1.5, 75: 1.25, 50: 1.25}
 TEACHER, SINGER, KEY, FALL, SUNG_LEVEL = 6000, 3003, 66, 5, 0.65
 SUNG = {"アー": "ア", "ア": "ア", "イ": "イ", "シ": "シ", "テ": "テ", "ルー": "ル", "ヒ": "ヒ"}
+UNKNOWN = {"スゥ": "ス"}
 SHORTEST_NOTE, LONGEST_NOTE, BREATH, ROOM_TO_SING = 0.2, 1.5, 0.05, 0.3
 SHORT_PAUSE, TIGHT = 0.03, 0.95
 TYPICAL, WEAK_TO = 0.05, 0.6
@@ -51,7 +52,7 @@ def asked(text):
     if sum(len(phrase["moras"]) for phrase in query["accent_phrases"]) != len(morae(text)):
         kana, vowel = "", "ア"
         for sound, letters in morae(text):
-            kana += vowel if sound == "ー" else sound
+            kana += vowel if sound == "ー" else UNKNOWN.get(sound, sound)
             vowel = {"a": "ア", "i": "イ", "u": "ウ", "e": "エ", "o": "オ"}.get(letters[-1:], vowel)
         first = 2 if kana[1:2] in tuple("ァィゥェォャュョ") else 1
         query["accent_phrases"] = json.loads(post("/accent_phrases", text=kana[:first] + "'" + kana[first:], speaker=STYLE, is_kana="true"))
@@ -224,7 +225,7 @@ def render(slug, rhythm, speed):
     track = np.tanh(track * 0.22 / loudness(track) / 0.95) * 0.95
     wav = OUT / f"{slug}-{speed}.wav"
     soundfile.write(wav, track, RATE, subtype="PCM_16")
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", wav, "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", wav.with_suffix(".m4a")], check=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", wav, "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", wav.with_suffix(".m4a")], check=True)
     return wav.with_suffix(".m4a").stat().st_size
 
 

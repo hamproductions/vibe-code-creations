@@ -68,11 +68,11 @@ for slug, item in rhythms.items():
     for proof in picked:
         info, beat = titles[proof["video"]], 60 / proof["bpm"]
         clips.append({"video": proof["video"], "title": info["title"], "channel": info["uploader"], "kind": proof["kind"], "start": round(max(0, proof["zero"] - 8 * beat), 2),
-                      "end": round(proof["zero"] + item.get("measuredTo", item["beats"] + 1) * beat, 2), "beatZero": proof["zero"], "bpm": proof["bpm"]}
+                      "end": round(proof["zero"] + (item["beats"] + 1) * beat, 2), "beatZero": proof["zero"], "bpm": proof["bpm"]}
                      | ({"endingEnd": round(proof["zero"] + item["ending"]["beats"] * beat, 2)} if proof["video"] in calls_ending else {}))
     words = [shown(word) for word in item["words"]]
     checks[slug] = written(slug, words)
-    out[slug] = {key: item[key] for key in ("beats", "bpm", "bpmRange", "takes", "lead")} | {"words": words, "claps": item["claps"], "clips": clips} | ({"measuredTo": item["measuredTo"]} if "measuredTo" in item else {}) \
+    out[slug] = {key: item[key] for key in ("beats", "bpm", "bpmRange", "takes", "lead")} | {"words": words, "claps": item["claps"], "clips": clips} \
         | ({"ending": {**item["ending"], "words": [shown(word) for word in item["ending"]["words"]]}} if "ending" in item else {})
 APP.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + "\n")
 if len(sys.argv) > 3:
