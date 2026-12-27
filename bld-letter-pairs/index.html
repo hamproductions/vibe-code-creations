@@ -799,6 +799,7 @@ mark {
                     <button class="tool-btn" id="tableXlsx" type="button">Export .xlsx</button>
                     <button class="tool-btn" id="tableCsv" type="button">Export .csv</button>
                     <button class="tool-btn" id="tableWipe" type="button">Clear</button>
+                    <button class="tool-btn" id="tableAccount" type="button">Sync with my account</button>
                     <button class="tool-btn primary" id="tableDone" type="button">Done</button>
                 </div>
             </header>
@@ -1264,6 +1265,17 @@ function bindEvents() {
         }
     }
 
+    window.addEventListener('storage', (event) => {
+        if (event.key !== TABLE_KEY) return;
+        tableData = load();
+        updateCount();
+        if (t.modal.hidden) { renderResults(); return; }
+        for (const input of t.scroll.querySelectorAll('.cell-input')) {
+            if (input === document.activeElement) continue;
+            input.value = tableData[input.dataset.pair] || '';
+            input.classList.toggle('filled', Boolean(input.value));
+        }
+    });
     t.btn.addEventListener('click', open);
     t.done.addEventListener('click', close);
     t.modal.addEventListener('click', (event) => { if (event.target === t.modal) close(); });
@@ -1317,5 +1329,6 @@ renderResults();
 bindEvents();
 
     </script>
+    <script type="module" src="account.js"></script>
 </body>
 </html>
