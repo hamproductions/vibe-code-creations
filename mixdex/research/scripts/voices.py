@@ -5,7 +5,8 @@ It is said whole, a little slower or much faster than the model would say it, bu
 both sound like a robot. At slow speeds the pauses grow, not the words. One dry voice: copies and room sound are heard as an echo.
 The speaking voice loses its pitch on a held あー and on a single あ, い or ひ and turns into a hoarse noise, so the singing voice
 of the same character says those. The model stresses the second sound of トラ or アマ, which lies behind the beat. Such words get their
-accent on the first sound, and in every word the sound on the beat is the loud one.
+accent on the first sound, and in every word the sound on the beat is the loud one. A whispered vowel, as in キタ,
+is voiced on the beat, or the beat would be empty. In スト and シテ the hiss goes on through the beat and carries it, as in a crowd.
 """
 import io
 import json
@@ -36,7 +37,8 @@ SHORTEST_NOTE, LONGEST_NOTE, BREATH, ROOM_TO_SING = 0.2, 1.5, 0.05, 0.3
 SHORT_PAUSE, TIGHT = 0.03, 0.95
 TYPICAL, WEAK_TO = 0.05, 0.6
 EVEN, MOST_GAIN = 0.75, 3.0
-STRESS = 1.25
+STRESS, VOICED_LENGTH, VOICE_TOP = 1.25, 0.08, 3000
+HISS = ("s", "sh", "ts", "ch")
 PRE, RUN_UP = 5 * 256 / 24000, 13 * 256 / 24000
 
 
@@ -121,10 +123,11 @@ def settle(part, after, frames):
 
 
 def stress(hits, levels, beats, opens):
-    """A hit on the beat is louder than the one behind the beat that follows it in the same word."""
+    """A hit on the beat is louder than the one behind the beat that follows it, and a word starts at full strength."""
     for n in range(len(hits) - 1):
-        if beats[n] % 1 == 0 and beats[n + 1] % 1 and not opens[n + 1]:
-            wanted = levels[n + 1] * hits[n + 1] * STRESS / (levels[n] * hits[n] + 1e-9)
+        behind = beats[n + 1] % 1 > 0
+        if beats[n] % 1 == 0 and not opens[n + 1] and (behind or opens[n]):
+            wanted = levels[n + 1] * hits[n + 1] * (STRESS if behind else 1) / (levels[n] * hits[n] + 1e-9)
             if wanted > 1:
                 raised = min(wanted, MOST_GAIN)
                 hits[n] *= raised
@@ -142,6 +145,11 @@ def say(words, following, spb, slowest):
     places = [at for word in words for at in word["at"]]
     assert len(moras) == len(places), (words, len(moras))
     heads = [i for i, at in enumerate(places) if at is not None]
+    hissed = {i for i in heads if moras[i]["vowel"] in "AIUEO" and moras[i]["consonant"] in HISS}
+    for i in heads:
+        if places[i] % 1 == 0 and moras[i]["vowel"] in "AIUEO" and i not in hissed:
+            near = [mora["pitch"] for mora in moras[max(0, i - 2):i + 3] if mora["pitch"] > 0]
+            moras[i] |= {"vowel": moras[i]["vowel"].lower(), "pitch": float(np.mean(near)) if near else math.log(300), "vowel_length": max(moras[i]["vowel_length"], VOICED_LENGTH)}
     opening = [mora["consonant_length"] or 0 for mora in moras]
     heights = [mora["pitch"] for mora in moras if mora["pitch"] > 0]
     middle = float(np.mean(heights)) if heights else math.log(300)
@@ -175,7 +183,8 @@ def say(words, following, spb, slowest):
     sound = faded(sound[int(before * RATE):], 0.02 if run_up else 0.004, 0.04)
     vowel = first + (0 if run_up else PRE)
     edges = [vowel - first + length(moras[:head]) for head in heads] + [vowel - first + length(moras)]
-    levels = np.array([peak(sound[int(a * RATE):int(b * RATE)]) for a, b in zip(edges, edges[1:])])
+    voiced = low(sound)
+    levels = np.array([peak((sound if head in hissed else voiced)[int(a * RATE):int(b * RATE)]) for head, a, b in zip(heads, edges, edges[1:])])
     hits = np.clip(max(TYPICAL, float(np.median(levels))) * WEAK_TO / (levels + 1e-9), 1, MOST_GAIN)
     stress(hits, levels, [places[head] for head in heads], [head in starts for head in heads])
     gain = np.ones(len(sound))
@@ -196,6 +205,13 @@ def sing(lyric, seconds):
     loud = np.flatnonzero(level > level.max() * 0.4)
     start = max(0, loud[0] - int(0.03 * RATE))
     return faded(sound[start:loud[-1] + int(0.05 * RATE)], 0.01, 0.08), (loud[0] - start) / RATE
+
+
+def low(sound):
+    """The voice without the hiss of s and sh, which would pass for a loud vowel."""
+    spectrum = np.fft.rfft(sound)
+    spectrum[int(VOICE_TOP * len(sound) / RATE):] = 0
+    return np.fft.irfft(spectrum, len(sound))
 
 
 def peak(sound):

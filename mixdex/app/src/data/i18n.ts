@@ -89,12 +89,11 @@ const DICT = {
     videoAgain: 'Play again',
     videoFailed: 'YouTube would not play this here. The link below opens it on YouTube.',
     voiceCredit: `Voices: ${VOICE_CREDIT}`,
-    rhythmNotMeasured: 'Rhythm not measured yet.',
+    rhythmNotMeasured: 'No rhythm yet: there is no clear recording and no written timing of this MIX.',
     endingNotMeasured: 'The rhythm of the ending is not measured yet.',
-    rhythmTaken: (from: string) =>
-      `Rhythm laid out like ${from}. No recording of this MIX was measured.`,
-    endingTaken: (from: string) =>
-      `Rhythm of the ending laid out like ${from}, not measured.`,
+    rhythmWritten: 'Rhythm from the written version, where one line is two bars. No clear recording yet.',
+    rhythmPage: 'Written version',
+    endingWritten: 'The ending follows the written version. No clear recording of it yet.',
     rhythmSource: (takes: number, bars: number, [low, high]: [number, number]) =>
       `Rhythm measured from ${takes} ${takes === 1 ? 'recording' : 'recordings'}: ${bars} bars from the first beat, ${low === high ? low : `${low} to ${high}`} BPM.`,
     close: 'Close',
@@ -286,12 +285,11 @@ const DICT = {
     videoAgain: 'もう一度',
     videoFailed: 'ここではYouTubeを再生できません。下のリンクから開いてください。',
     voiceCredit: `音声：${VOICE_CREDIT}`,
-    rhythmNotMeasured: 'リズムは未計測です。',
+    rhythmNotMeasured: 'リズムはまだありません。はっきり聞こえる録音も、書かれた譜割りも見つかっていません。',
     endingNotMeasured: '延長のリズムは未計測です。',
-    rhythmTaken: (from: string) =>
-      `リズムは「${from}」に合わせて並べたものです。このMIXの録音は計測していません。`,
-    endingTaken: (from: string) =>
-      `延長のリズムは「${from}」に合わせて並べたもので、計測していません。`,
+    rhythmWritten: '書かれた譜割り（1行＝2小節）どおりのリズムです。はっきり聞こえる録音はまだありません。',
+    rhythmPage: '譜割りの出典',
+    endingWritten: '延長は書かれた譜割りどおりです。はっきり聞こえる録音はまだありません。',
     rhythmSource: (takes: number, bars: number, [low, high]: [number, number]) =>
       `${takes}本の録音から測ったリズムです（本体${bars}小節、${low === high ? low : `${low}〜${high}`} BPM）。`,
     close: '閉じる',

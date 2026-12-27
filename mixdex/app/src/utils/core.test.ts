@@ -15,8 +15,8 @@ import {
   maskToken,
 } from './practiceLogic';
 
-test('catalog loads full 132-MIX dataset cleanly with valid sequences and readings', () => {
-  assert.ok(CATALOG.length >= 120, `Expected at least 120 MIXes, got ${CATALOG.length}`);
+test('catalog loads every MIX cleanly with valid sequences and readings', () => {
+  assert.ok(CATALOG.length >= 180, `Expected at least 180 MIXes, got ${CATALOG.length}`);
   for (const mix of CATALOG) {
     assert.ok(mix.slug.length > 0);
     assert.equal(
@@ -54,7 +54,7 @@ test('family grouping consolidates variants cleanly', () => {
   const groups = groupFamilies(CATALOG);
   assert.ok(groups.length < CATALOG.length);
   const stdVariants = getFamilyVariants('standard');
-  assert.equal(stdVariants.length, 2);
+  assert.equal(stdVariants.length, 4);
   assert.equal(stdVariants[0].slug, 'standard');
   assert.equal(stdVariants[1].slug, 'standard-10');
 });
@@ -151,6 +151,7 @@ test('measured rhythms name real words, run forward in time and cover the whole 
       const source = RHYTHMS[rhythm.takenFrom];
       assert.ok(source && !source.takenFrom, `${slug} takes over a rhythm nobody measured`);
       assert.equal(rhythm.takes + rhythm.clips.length, 0, `${slug} claims a recording`);
+      assert.match(rhythm.written ?? '', /^https:/, `${slug} has a rhythm nobody recorded or wrote down`);
     } else {
       assert.ok(rhythm.takes >= 1 && rhythm.clips.length >= 1, `${slug} has no recording behind it`);
     }

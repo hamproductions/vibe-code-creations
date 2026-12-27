@@ -8,12 +8,14 @@ import re
 import sys
 from pathlib import Path
 
+import added
 import derived
 import recorded
 from hits import CLAPS, SAME, hits
 from parts import copies, ending, lead, starter
 from spoken import blocks, bunched, morae, rows
 from variants import VARIANTS, build, ending_of
+from written import sourced
 
 ROOT = Path(__file__).parents[2]
 APP = ROOT / "app/src/data/rhythm.json"
@@ -49,7 +51,7 @@ if __name__ == "__main__":
     out = Path(sys.argv[1])
     published, full, app = json.loads(APP.read_text()), {}, {}
     for slug, item in published.items():
-        if slug in SAME or slug in VARIANTS or slug in derived.DERIVED:
+        if slug in SAME or slug in VARIANTS or slug in derived.DERIVED or slug in added.ADDED:
             continue
         base = [word for word in item["words"] if word["token"] >= 0]
         kana, (opening, claps) = list(sounds(slug, base)), starter(slug)
@@ -66,14 +68,15 @@ if __name__ == "__main__":
     full |= dict(copies(full))
     app |= {slug: {**item, "words": [shown(word) for word in item["words"]]} for slug, item in copies(app)}
     bpm = {slug: item["bpm"] for slug, item in full.items()}
-    for slug in [*VARIANTS, *derived.DERIVED]:
-        full[slug] = item = (build if slug in VARIANTS else derived.build)(slug, bpm)
+    for slug in [*VARIANTS, *derived.DERIVED, *added.ADDED]:
+        full[slug] = item = (build if slug in VARIANTS else derived.build if slug in derived.DERIVED else added.build)(slug, bpm)
         app[slug] = {**item, "bpmRange": [item["bpm"]] * 2, "clips": [], "words": [shown(word) for word in item["words"]]}
         if "ending" in item:
             app[slug]["ending"] = {**item["ending"], "words": [shown(word) for word in item["ending"]["words"]]}
     for slug in {**recorded.TAKES, **recorded.HITS}:
         full[slug] = recorded.confirm(slug, full[slug])
         app[slug] = {"bpmRange": app[slug]["bpmRange"], "clips": [], **full[slug], "words": [shown(word) for word in full[slug]["words"]]} | ({"ending": app[slug]["ending"]} if "ending" in app[slug] else {})
+    full, app = sourced(full), sourced(app)
     takes = recordings()
     for slug, item in app.items():
         for clip in item["clips"]:

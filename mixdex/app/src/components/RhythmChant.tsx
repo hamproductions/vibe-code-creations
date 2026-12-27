@@ -170,7 +170,10 @@ export function RhythmChant({ mix, rhythm, loopRow, onLoopRow, beat, playing }: 
                         data-from={word.at[0]}
                         data-to={word.end}
                         className="absolute bottom-1 flex flex-col whitespace-nowrap data-[state=now]:text-accent data-[state=past]:text-ink-3"
-                        style={{ left: x(row, word.at[0]) }}
+                        style={{
+                          left: x(row, word.at[0]),
+                          transform: `translateX(min(0px, ${width - x(row, word.at[0])}px - 100%))`,
+                        }}
                       >
                         <span
                           lang={scriptMode === 'romaji' ? undefined : 'ja'}

@@ -93,6 +93,12 @@ DERIVED = {
     "mikeneko-rebuild": ("S", "イイタイコトガ / アルンダヨ / ヤッパリミケネコ / シャーイクゾ / チロルー / リオンー / マドカー / カッチュミーン / オレガウマレテ / キタリユー / ソレワオマエト / シャーイクゾ / ウー / シシー / リュー / メガネー / オレトイッショニ / ジンセイアユモー / セカイデイチバン / シャーイクゾ", "", ""),
 }
 
+# The written versions of 音質派 have two bars in every line. Beats of the words where that is not what lay() makes of them.
+YORUBA = [[1, 1.5, 1.75, 2.25], [3, 3.5], [5, 5.5, 6, 6.5, 7, 7.25, 7.5], [9], [10 + n / 2 for n in range(8)], [14, 14.5, 15]]
+YORUBA_2 = [[17 + n / 2 for n in range(5)], [21 + n / 2 for n in range(6)], [25 + n / 2 for n in range(5)], [29 + n / 2 for n in range(5)], [33, 33.5, 34], [37, 37.5, 38, 38.5], [41, 41.5], [43 + n / 2 for n in range(9)]]
+YORUBA_3 = [[49, 49.5, 50], [53, 53.5, 54, 54.5], [57 + n / 2 for n in range(8)], [65 + n / 2 for n in range(8)], [69 + n / 2 for n in range(5)]]
+LINES = {"yoruba": (16, YORUBA), "yoruba-2": (48, YORUBA + YORUBA_2), "yoruba-3": (72, YORUBA + YORUBA_2 + YORUBA_3)}
+
 
 def heads(kana):
     return [m for m, (_, letters) in enumerate(morae(kana)) if letters and m not in bunched(kana)] or [0]
@@ -173,6 +179,9 @@ def ending(kind, text, token, start):
 def build(slug, bpm):
     kind, text, start, after = DERIVED[slug]
     words, claps, beats = lay(kind, text)
+    if slug in LINES:
+        beats, places = LINES[slug]
+        words = [word(one["text"], one["token"], 0, at) for one, at in zip(words, places, strict=True)]
     begin = opening(start) if start else []
     count = sum(len(row.split()) for row in text.split(" / "))
     common = {"beats": beats, "bpm": bpm[MODEL[kind]], "claps": claps, "lead": lead(begin + words, claps or [0]), "takes": 0, "takenFrom": MODEL[kind]}

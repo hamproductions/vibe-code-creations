@@ -199,7 +199,7 @@ function shuffleWithRng<T>(arr: T[], rng: () => number): T[] {
 }
 
 /**
- * Generate a balanced Quick Quiz round across ANY selected subset of MIXes (1 to 135).
+ * Generate a balanced Quick Quiz round across ANY selected subset of MIXes.
  * - If subset has 1 MIX: focuses on next-phrase chain recall for that MIX.
  * - If subset has 2+ MIXes: blends next-phrase recall, MIX name recognition, and opening-phrase recall.
  */

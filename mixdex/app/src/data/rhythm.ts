@@ -41,8 +41,9 @@ export interface MixRhythm {
     takes: number;
     takenFrom?: string;
   };
-  /** No recording of this MIX was measured: its words are laid out like the measured MIX named here. */
+  /** No clear recording: every line is where the page in `written` has it, and the words in it run like in the measured MIX named here. */
   takenFrom?: string;
+  written?: string;
 }
 
 export interface RhythmRow {
@@ -69,7 +70,7 @@ const PHONE_PX = 335;
 /** Two words closer than this many beats need the wider spacing. */
 const DENSE_GAP = 0.9;
 /** Raise this with every new set of voice files, or browsers play the old ones for a while. */
-const VOICE_VERSION = 4;
+const VOICE_VERSION = 5;
 
 export const RHYTHMS = measured as unknown as Record<string, MixRhythm>;
 
@@ -161,13 +162,25 @@ export function rhythmRows(mix: MixItem, rhythm: MixRhythm): RhythmRow[] {
   const isExtra = ([{ token }]: RhythmWord[]) =>
     token < 0 || (endingFrom !== undefined && token >= endingFrom);
   const longest = Math.max(...filled.map((words, i) => (isExtra(words) ? 0 : ends[i] - starts[i])));
-  return filled.flatMap((words, i) => {
+  const rows = filled.flatMap((words, i) => {
     const width = isExtra(words) && longest <= DENSE_ROW_BEATS ? DENSE_ROW_BEATS : size;
     const rows = splitRow(words, starts[i], ends[i], rhythm.claps, width);
     if (words[0].token < 0) rows[0].part = 'starter';
     else if (words[0].token === endingFrom) rows[0].part = 'ending';
     while (isExtra(words) && rows.at(-1)!.words.length === 0) rows.pop();
     return rows;
+  });
+  return withoutScraps(rows);
+}
+
+/** A line whose last sound reaches into the next bar leaves a row of a beat or two with nothing in it. The next row takes it. */
+function withoutScraps(rows: RhythmRow[]): RhythmRow[] {
+  return rows.flatMap((row, i) => {
+    const before = rows[i - 1];
+    const isScrap = (one?: RhythmRow) =>
+      one && !one.part && one.words.length + one.claps.length === 0 && one.end - one.start < DENSE_ROW_BEATS;
+    if (isScrap(row) && rows[i + 1] && !rows[i + 1].part) return [];
+    return isScrap(before) && !row.part ? [{ ...row, start: before.start }] : [row];
   });
 }
 

@@ -1,6 +1,4 @@
 import { useMemo } from 'react';
-import { findMix } from '../data/families';
-import { mixTitle } from '../data/i18n';
 import { endingStart, rhythmRows, voiceFile, type MixRhythm } from '../data/rhythm';
 import { useDisplay } from '../display';
 import { useRhythm } from '../hooks/useRhythm';
@@ -81,13 +79,9 @@ export function RhythmSection({
   settings: RhythmSettings;
   player: ReturnType<typeof useMixRhythm>;
 }) {
-  const { d, lang } = useDisplay();
+  const { d } = useDisplay();
   const { speed, line, ending, onChange } = settings;
   const playableEnding = !mix.baseSlug && rhythm.ending;
-  const titleOf = (slug: string) => {
-    const source = findMix(slug);
-    return source ? mixTitle(source, lang) : slug;
-  };
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
@@ -107,13 +101,16 @@ export function RhythmSection({
         </div>
       </div>
       <div className="space-y-1 text-xs text-ink-3">
-        {rhythm.takenFrom && (
-          <p className="font-semibold text-ink-2">{d.rhythmTaken(titleOf(rhythm.takenFrom))}</p>
+        {rhythm.written && (
+          <p>
+            {d.rhythmWritten}{' '}
+            <a href={rhythm.written} target="_blank" rel="noreferrer" className="ctl rounded font-semibold text-accent underline-offset-4 hover:underline">
+              {d.rhythmPage}
+            </a>
+          </p>
         )}
         {!rhythm.takenFrom && ending && rhythm.ending?.takenFrom && (
-          <p className="font-semibold text-ink-2">
-            {d.endingTaken(titleOf(rhythm.ending.takenFrom))}
-          </p>
+          <p>{d.endingWritten}</p>
         )}
         <p>{d.rhythmTip}</p>
       </div>

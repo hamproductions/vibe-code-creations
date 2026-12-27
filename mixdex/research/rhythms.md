@@ -1,6 +1,6 @@
 # Measured rhythms
 
-Last measured on 2026-12-28. **49 MIXes have a rhythm from a recording.** The other MIXes are laid out like a measured one, and MIXDEX says so on each of them.
+Last measured on 2026-12-28. **64 MIXes have a rhythm from a recording.** 68 more follow a written version, and MIXDEX links the page on each of them. The other 52 keep their words, without a rhythm and without a voice.
 
 ## Method
 
@@ -48,19 +48,20 @@ A hit is what people shout as one sound: ん, a lengthened vowel, small っ and 
 | アッチェレ終幕ジャパ可変 | `accele` | 64 | 5 | 14.2 | 160 to 187 |
 | チキパMIX（3連） | `chikipa-3ren` | 48 | 2 | 10.0 | 144 to 176 |
 | いつ行くの？ | `itsuikuno` | 48 | 1 | 5.8 | 190 to 190 |
-| チキパ | ジャパニーズ（倍速表裏） | `jp-baisoku` | 16 | 2 | 4.0 | 136 to 190 |
+| チキパ | `chikipa` | 48 | 2 | 7.2 | 200 to 200 |
+| ジャパニーズ（倍速表裏） | `jp-baisoku` | 16 | 2 | 4.0 | 136 to 190 |
 | 日本語MIX（虎火発動） | `jp-torahi` | 32 | 5 | 5.8 | 160 to 186 |
 | ドイツ3連 | `german-3` | 52 | 1 | 3.7 | 205 to 205 |
-| キャプテン翼可変3連 | `tsubasa` | 64 | 3 | 5.2 | 181 to 209 |
+| キャプテン翼可変3連 | `tsubasa` | 64 | 4 | 5.9 | 180 to 209 |
 | スペイン（2連～3連） | `spanish-3` | 32 | 1 | 2.8 | 176 to 176 |
 | 絶対領域なやつ | `zettai` | 64 | 2 | 4.5 | 170 to 185 |
-| イタリア | `italian` | 16 | 2 | 2.9 | 169 to 169 |
+| イタリア | `italian` | 16 | 1 | 2.4 | 169 to 169 |
 | 阿修羅混沌 | `ashura-konton` | 32 | 1 | 5.4 | 180 to 180 |
 | アルティメットMIX | `ultimate` | 64 | 3 | 14.6 | 181 to 190 |
 | 中国 | `chinese` | 16 | 1 | 2.8 | 160 to 160 |
 | ディアステ | `deastage` | 16 | 1 | 3.6 | 183 to 183 |
 | 妄キャリ | `moucarry` | 36 | 1 | 4.0 | 183 to 183 |
-| 桜並木の口上（蜂蜜★皇帝） | `sakura-namiki` | 52 | 1 | 4.0 | 158 to 158 |
+| 桜並木の口上（蜂蜜★皇帝） | `sakura-namiki` | 52 | 1 | 4.5 | 158 to 158 |
 | 童謡 | `douyou` | 64 | 1 | 3.4 | 184 to 184 |
 | 森光子 口上 | `morimitsuko` | 64 | 1 | 7.3 | 210 to 210 |
 | サクマー（drop） | `sakuma` | 48 | 1 | 7.4 | 187 to 187 |
@@ -72,8 +73,23 @@ A hit is what people shout as one sound: ん, a lengthened vowel, small っ and 
 | アイヌ語MIX（10小節・本家） | `ainu` | 20 | 1 | 2.6 | 199 to 199 |
 | 時折マーメイド | `mermaid` | 64 | 1 | 2.9 | 189 to 189 |
 | ミョーホンドライバー広場 | `myohon-driver` | 24 | 1 | 4.7 | 172 to 172 |
+| ダンソンMIX | `danson` | 24 | 1 | 2.8 | 190 to 190 |
+| どんぐりたけしMIX | `donguri` | 16 | 1 | 2.8 | 190 to 190 |
+| 勘定奉行MIX | `kanjo` | 32 | 1 | 3.0 | 200 to 200 |
+| サンリオMIX | `sanrio` | 40 | 1 | 4.4 | 184 to 184 |
+| ﾃﾞﾝｼｬMIX | `densha` | 64 | 1 | 3.9 | 190 to 190 |
+| 繋がりタイガー | `tsunagari` | 64 | 1 | 3.1 | 210 to 210 |
+| 修造口上 | `shuzo` | 64 | 1 | 6.0 | 200 to 200 |
+| ぷんぷく侍 | `punpuku` | 32 | 1 | 4.4 | 192 to 192 |
+| ポケモン口上 | `pokemon` | 72 | 1 | 7.1 | 165 to 165 |
+| ロケット団口上 | `rocket` | 32 | 1 | 5.1 | 185 to 185 |
+| ガチ恋あいうえお | `gachikoi-aiueo` | 64 | 1 | 6.5 | 165 to 165 |
+| ガチ恋ヨルバ（逆打ち） | `yoruba-gachikoi` | 40 | 1 | 3.8 | 195 to 195 |
+| ねるねるねるねMIX | `nerune` | 32 | 1 | 3.1 | 170 to 170 |
+| 中国版アッチェレ終幕ジャパ可変 | `chinese-accele` | 64 | 1 | 10.1 | 175 to 175 |
+| 可変3連（ワイパーキャンセル） | `kahen-waipa` | 64 | 2 | 9.8 | 177 to 200 |
 
-Only one recording: スペイン（1連で終わるやつ）、ドイツ、いつ行くの？、ドイツ3連、スペイン（2連～3連）、阿修羅混沌、中国、ディアステ、妄キャリ、桜並木の口上（蜂蜜★皇帝）、童謡、森光子 口上、サクマー（drop）、干支、花火、ガチ恋（まねケチャありきたりな言葉で）、まねケチャ君が笑えば（深瀬加入期）、アイヌ（倍速可変）、アイヌ語MIX（10小節・本家）、時折マーメイド、ミョーホンドライバー広場.
+Only one recording: スペイン（1連で終わるやつ）、ドイツ、いつ行くの？、ドイツ3連、スペイン（2連～3連）、阿修羅混沌、中国、ディアステ、妄キャリ、桜並木の口上（蜂蜜★皇帝）、童謡、森光子 口上、サクマー（drop）、干支、花火、ガチ恋（まねケチャありきたりな言葉で）、まねケチャ君が笑えば（深瀬加入期）、アイヌ（倍速可変）、アイヌ語MIX（10小節・本家）、時折マーメイド、ミョーホンドライバー広場、ダンソンMIX、どんぐりたけしMIX、勘定奉行MIX、サンリオMIX、ﾃﾞﾝｼｬMIX、繋がりタイガー、修造口上、ぷんぷく侍、ポケモン口上、ロケット団口上、ガチ恋あいうえお、ガチ恋ヨルバ（逆打ち）、ねるねるねるねMIX、中国版アッチェレ終幕ジャパ可変。
 
 - **Written scores beat a crowd that drags.** 音質派 publishes scores of the basic MIXes ([beginner guide](https://xn--nzwp98desh.com/post/2019/01/06/1741/)). ガチ恋口上 matches them sound by sound. 日本語MIX did not: the measurement had put ラ and all of 火 three quarters of a beat late, because crowds come in late and an "h" is heard late. The score has 虎 on beat 2 and 火 on beat 4, and that fits better in 5 of 5 recordings. Compare with a score before trusting a quarter-beat shift.
 - **Short words** of two sounds (トラ, アマ, チャペ) take half a beat between them, in every MIX. Words that end on a long vowel (タイガー) keep the later second sound.
@@ -123,7 +139,7 @@ An ending fills two bars after the MIX. It is only given a rhythm where a record
 
 `voices.py` makes the calls with VOICEVOX:ずんだもん. A word is said whole at the pace the model gives it, at most a quarter slower (half at full speed), and starts within 5 ms of its beat (`on_beat.py`). Words without a gap are said in one breath. At slow speeds the pauses grow, not the words. Cutting words at every hit, drawing vowels out or stretching the finished sound were all measured as less natural (UTMOS22). The speaking voice has no pitch on a held あー or a single あ, い or ひ: 90 % of an あー was noise. The singing voice of ずんだもん says those, on the note that stayed cleanest at every length. The voice is dry: copies and room sound are heard as an echo.
 
-The sound on the beat is the loud one. ずんだもん stresses the second sound of トラ or アマ by herself, which puts the stress behind the beat: this was so in 54 % of all pairs of sounds. `stress` in `voices.py` turns it around, and short words get their accent on the first sound. 8 % are left, all of them whispered シ or ス. Check this after every change of the voice.
+The sound on the beat is the loud one. ずんだもん stresses the second sound of トラ or アマ by herself, which puts the stress behind the beat: this was so in 54 % of all pairs of sounds. `stress` in `voices.py` turns it around, and short words get their accent on the first sound. 8 % are left, all of them whispered シ or ス. `stress.py` over all files is the check after every change of the voice. A whispered キ or ク on a beat is said with its vowel, so that the first sound of ギンガニ or スカイ is heard.
 
 ### Other voices, tried and stopped on 2026-12-28
 
@@ -136,27 +152,36 @@ A crowd of shouting men with a ダミ声 was tried and stopped. ずんだもん 
 - **Loudness:** the published files are at -16 LUFS. Everything else has to match that, or it is heard as too loud.
 - Takes, settings and scripts are kept outside the repository in `~/.local/state/mixdex/voice-recipe/`.
 
-## Laid-out rhythms
+## Rhythms from a written version
 
-MIXes without a clear recording get a rhythm from the measured MIX they are built like. The data names it (`takenFrom`), and the app says that the rhythm is laid out, shows no video and counts no recording.
+A MIX without a clear recording gets a rhythm only when a page writes it line by line (`written.py`). On the pages of 音質派 a line is two bars long, and the measured MIXes agree with that. The data names the page (`written`), and the app links it.
 
-- `variants.py`: versions of a measured MIX, word by word on the beats of the matching line. ヒンディーアッチェレ is here too: it is アッチェレ in Hindi, and the captions of a video show the same changes of speed.
-- `derived.py`: all others. Single words are laid out like スタンダード, sentences like ガチ恋口上. Every word of a language MIX takes two beats, also a long one: the measured スペイン, ドイツ and イタリア all do.
+- `variants.py`: versions of a measured MIX, word by word on the beats of the matching line.
+- `derived.py` and `added.py`: all others. Single words are laid out like スタンダード, sentences like ガチ恋口上.
 - `recorded.py`: the recordings such a rhythm was tested in. A MIX in `TAKES` counts as measured. `HITS` holds better places where the recordings ask for them.
-- `measure.py` does the test: the best place on any beat near the captions, and how far it stands out. A free search for every sound gives high scores for wrong places with one recording, so whole rhythms are compared with each other instead.
+- `measure.py` does the test: the best place on any beat near the captions, and how far it stands out.
 
-The laid-out rhythm was right more often than expected: 18 of the 25 MIXes passed without a change. Wrong were 虎火発動 (飛 a beat too late), チキパ, 干支 (the repeats are twice as fast), 童謡 (four beats too long), ミョーホンドライバー広場 (eight beats too long), イタリア and 絶対領域 (single words).
+**No guesses.** Until 2026-12-28 every MIX had a rhythm, also 49 with neither a recording nor a written version. The owner rejected that. Those rhythms and their voices are gone: `written.py` leaves them out, and a unit test fails when a rhythm has no recording and no page.
+
+**Lines start on the bar.** いつ行くの began half a beat early because one crowd did. On the bar it scores the same (5.8). サンリオ 3.2 to 4.4, ねるねるねるね 2.7 to 3.1, 桜並木 4.1 to 4.5 and 童謡 3.3 to 3.4 got better on the beat. イタリア is late in both recordings of one crowd (2.9 against 2.4); MIXDEX has it on the beat, as written.
+
+## New MIXes and popular ones
+
+`added.py` holds 49 MIXes that the first list did not have. Their words come from the pages it names. MIXes about sex, drugs or attacks on named people were left out, and so were calls that only fit one song.
+
+What is popular was taken from the yearly vote of 音質派 (今年の流行mix・口上大賞, 2018 to 2025). Every winner that is a MIX of words is in MIXDEX now, apart from 小池百合子口上, 名古屋式アイアイ and お会計.
+
+The words and the lines of the MIXes without a recording were compared with all 571 posts of the site. **Every line on the site is two bars long.** 裏ヨルバ and ヨルバ語3連 were eight beats too short because of that, and イジヤ came two beats late in ヨルバ.
 
 ## Looked for, not clear enough
 
 | MIX | id | What was found |
 |---|---|---|
 | ベトナム | `vietnamese` | Two captioned recordings, z 2.2 and 2.1, both on the same rhythm |
-| ガチ恋ヨルバ | `yoruba-gachikoi` | One captioned recording, z 2.1. The lines follow the captions. |
 | タケミン | `takemin` | One, z 1.7 |
 | ファボリアスター | `favoria`, `kahen-favoria` | Three captioned recordings, best z 1.8 |
 | ハングル | `korean` | One captioned recording, z 1.6 |
-| 混沌（折り返し） | `konton-gyaku` | Three captioned recordings, best z 1.4 |
+| 混沌（折り返し） | `konton-gyaku` | Four captioned recordings, best z 2.1, at the place the captions show |
 | 黒服 | `kurofuku` | One, z 2.0. A second one has no music to count on. |
 | ナナランド | `nanaland` | First third only, z 2.0 |
 | イタリア3連 | `italian-3` | One captioned recording, best z 2.0 |
@@ -167,6 +192,14 @@ The laid-out rhythm was right more often than expected: 18 of the 25 MIXes passe
 | ヒンディーアッチェレ | `hindi-accele` | One captioned recording, z 1.3 |
 | アンコール | `encore` | Two calls without music, so there is no beat to measure against |
 | フィーバーコール | `chape-tora` | No recording found |
+| ドイツキャンセル裏ドイツキャンセルイタリア | `german-cancel` | One crowd, z 2.6 at the wrong bar |
+| 意味不アイアイ | `aiai` | Two captioned recordings, z 2.2 and 2.1. The site also writes down the beat of every あい, and ours are the same. |
+| 意味不アニメ、意味不愛してる | `anime`, `aishiteru` | One each. Three or more tempos fit equally well, because every sound is the same. |
+| 日体大 | `nittaidai` | Two, z 2.2 and 2.4 at a tempo that is not the song's |
+| 可変3連（4連） | `kahen-4ren` | One without captions, z 3.0, not at the place the site names |
+| フランス語MIX | `french` | One, z 2.3 |
+
+A recording counts only when its captions or its title name the MIX. どんぐりたけし once reached z 3.1 in a crowd that called ドイツキャンセル.
 
 Where to look first: the 音質派 channels, the summary videos of 真っ白なキャンバス, UtaGe!, Lion net girl, SOMOSOMO and embellir, and 揃えよう!イェッタイガー. Some have a caption file with times.
 
@@ -280,8 +313,7 @@ Where to look first: the 音質派 channels, the summary videos of 真っ白な�
 | `spanish-3` | [evOIsHHUljc](https://www.youtube.com/watch?v=evOIsHHUljc&t=232s) | live | 2.8 | 233.9 s |
 | `zettai` | [uXb3ouNfznc](https://www.youtube.com/watch?v=uXb3ouNfznc&t=868s) | live | 4.5 | 869.3 s |
 | `zettai` | [XVasbtcex9M](https://www.youtube.com/watch?v=XVasbtcex9M&t=148s) | live | 2.8 | 149.2 s |
-| `italian` | [cHLwmTfnH14](https://www.youtube.com/watch?v=cHLwmTfnH14&t=209s) | live | 2.9 | 210.9 s |
-| `italian` | [DIdvgZMTJ10](https://www.youtube.com/watch?v=DIdvgZMTJ10&t=208s) | live | 2.7 | 209.2 s |
+| `italian` | [cHLwmTfnH14](https://www.youtube.com/watch?v=cHLwmTfnH14&t=209s) | live | 2.4 | 210.9 s |
 | `ashura-konton` | [gI0P6iL3KLA](https://www.youtube.com/watch?v=gI0P6iL3KLA&t=5s) | guide | 5.4 | 6.6 s |
 | `ultimate` | [3kyx386yLAA](https://www.youtube.com/watch?v=3kyx386yLAA&t=14s) | guide | 14.6 | 15.6 s |
 | `ultimate` | [1jSrK4A_eck](https://www.youtube.com/watch?v=1jSrK4A_eck&t=83s) | live | 6.3 | 84.2 s |
@@ -289,7 +321,7 @@ Where to look first: the 音質派 channels, the summary videos of 真っ白な�
 | `chinese` | [OWuOJ3h2h7U](https://www.youtube.com/watch?v=OWuOJ3h2h7U&t=221s) | guide | 2.8 | 222.2 s |
 | `deastage` | [k9C_UMV4Gzc](https://www.youtube.com/watch?v=k9C_UMV4Gzc&t=258s) | guide | 3.6 | 259.8 s |
 | `moucarry` | [Wgzaf5MDy0M](https://www.youtube.com/watch?v=Wgzaf5MDy0M&t=205s) | live | 4.0 | 206.7 s |
-| `sakura-namiki` | [2XJA3A3b8uQ](https://www.youtube.com/watch?v=2XJA3A3b8uQ&t=5s) | live | 4.0 | 6.7 s |
+| `sakura-namiki` | [2XJA3A3b8uQ](https://www.youtube.com/watch?v=2XJA3A3b8uQ&t=5s) | live | 4.5 | 6.7 s |
 | `douyou` | [5CjtkKPXhjs](https://www.youtube.com/watch?v=5CjtkKPXhjs&t=137s) | live | 3.4 | 138.7 s |
 | `morimitsuko` | [tsUpK4dIJDA](https://www.youtube.com/watch?v=tsUpK4dIJDA&t=160s) | guide | 7.3 | 161.6 s |
 | `sakuma` | [tsUpK4dIJDA](https://www.youtube.com/watch?v=tsUpK4dIJDA&t=456s) | guide | 7.4 | 457.0 s |
@@ -301,3 +333,20 @@ Where to look first: the 音質派 channels, the summary videos of 真っ白な�
 | `ainu` | [uXb3ouNfznc](https://www.youtube.com/watch?v=uXb3ouNfznc&t=511s) | live | 2.6 | 512.2 s |
 | `mermaid` | [V1id8db2Vto](https://www.youtube.com/watch?v=V1id8db2Vto&t=125s) | live | 2.9 | 126.6 s |
 | `myohon-driver` | [eS2OZo6GsQk](https://www.youtube.com/watch?v=eS2OZo6GsQk&t=2s) | live | 4.7 | 3.4 s |
+| `danson` | [FPCw7jpBtcw](https://www.youtube.com/watch?v=FPCw7jpBtcw&t=51s) | live | 2.8 | 53.0 s |
+| `donguri` | [jMrs0-L-X9A](https://www.youtube.com/watch?v=jMrs0-L-X9A&t=170s) | live | 2.8 | 171.5 s |
+| `kanjo` | [xSdwEU_1bgE](https://www.youtube.com/watch?v=xSdwEU_1bgE&t=0s) | live | 3.0 | 0.8 s |
+| `sanrio` | [5CjtkKPXhjs](https://www.youtube.com/watch?v=5CjtkKPXhjs&t=69s) | live | 4.4 | 70.9 s |
+| `densha` | [jMrs0-L-X9A](https://www.youtube.com/watch?v=jMrs0-L-X9A&t=356s) | live | 3.9 | 357.6 s |
+| `tsunagari` | [jMrs0-L-X9A](https://www.youtube.com/watch?v=jMrs0-L-X9A&t=65s) | live | 3.1 | 66.2 s |
+| `shuzo` | [jMrs0-L-X9A](https://www.youtube.com/watch?v=jMrs0-L-X9A&t=278s) | live | 6.0 | 279.9 s |
+| `punpuku` | [jwaF4Vg4tKY](https://www.youtube.com/watch?v=jwaF4Vg4tKY&t=55s) | live | 4.4 | 56.7 s |
+| `pokemon` | [tsUpK4dIJDA](https://www.youtube.com/watch?v=tsUpK4dIJDA&t=195s) | guide | 7.1 | 196.9 s |
+| `rocket` | [tsUpK4dIJDA](https://www.youtube.com/watch?v=tsUpK4dIJDA&t=303s) | guide | 5.1 | 304.6 s |
+| `gachikoi-aiueo` | [tsUpK4dIJDA](https://www.youtube.com/watch?v=tsUpK4dIJDA&t=48s) | guide | 6.5 | 49.1 s |
+| `yoruba-gachikoi` | [JiWDdgWfpko](https://www.youtube.com/watch?v=JiWDdgWfpko&t=54s) | live | 3.8 | 55.0 s |
+| `nerune` | [mOMZw4hNqd8](https://www.youtube.com/watch?v=mOMZw4hNqd8&t=2s) | guide | 3.1 | 3.3 s |
+| `chinese-accele` | [wc4Uz2hR7x0](https://www.youtube.com/watch?v=wc4Uz2hR7x0&t=0s) | guide | 10.1 | 0.1 s |
+| `kahen-waipa` | [fUf9ggsT81M](https://www.youtube.com/watch?v=fUf9ggsT81M&t=91s) | guide | 9.8 | 92.4 s |
+| `kahen-waipa` | [fflj6SjuEio](https://www.youtube.com/watch?v=fflj6SjuEio&t=515s) | live | 6.8 | 516.6 s |
+| `tsubasa` | [TeW1KNa1JNc](https://www.youtube.com/watch?v=TeW1KNa1JNc&t=192s) | live | 5.9 | 193.4 s |

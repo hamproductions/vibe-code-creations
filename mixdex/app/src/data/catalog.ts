@@ -1,6 +1,7 @@
 import type { MixCategory, MixFamilyGroup, MixItem, SongFlowPreset } from '../types';
 import { parseBody, parseSeedFile, type RawSeedEntry } from './parse';
 import { titleCase, toRomaji } from './romaji';
+import { ADDED_SOURCES, ADDED_TEXT } from './addedText';
 import { SEED_TEXT } from './seedText';
 
 const TIER1 = ['standard', 'japanese', 'ainu-zenkyou'];
@@ -14,22 +15,24 @@ const TIER2 = [
 ];
 
 const FAMILIES: string[][] = [
-  ['standard', 'standard-10'],
+  ['standard', 'standard-10', 'standard-ura', 'standard-3'],
   ['japanese', 'japanese-10', 'jp-short', 'jp-torahi', 'jp-gyaku', 'jp-baisoku', 'jp-3x'],
   ['ainu-zenkyou', 'ainu', 'ainu-baisoku'],
   ['world-chaos', 'world-chaos-10', 'konton-short', 'konton-reverse', 'konton-gyaku', 'ashura-konton'],
-  ['kahen-3ren', 'kahen-4ren', 'kahen-2', 'tsubasa', 'ultimate'],
+  ['kahen-3ren', 'kahen-4ren', 'kahen-2', 'kahen-waipa', 'tsubasa', 'ultimate'],
   ['myohon-square', 'kahen-starter'],
   ['pan', 'pan-short', 'pan-2'],
   ['yoruba', 'yoruba-2', 'yoruba-3', 'yoruba-gachikoi'],
-  ['spanish-1', 'spanish-3'],
-  ['german', 'german-ura', 'german-3'],
+  ['spanish-1', 'spanish-3', 'spanish-koujou'],
+  ['german', 'german-ura', 'german-3', 'german-cancel'],
   ['italian', 'italian-ura', 'italian-3'],
+  ['korean', 'kankokugo'],
+  ['aiai', 'aishiteru', 'anime'],
   ['ginga', 'ginga-italian'],
   ['rascal', 'rascal-gachikoi', 'rascal-ultimate'],
   ['tata-3', 'tata-3-full'],
   ['chikipa', 'chikipa-latolata', 'chikipa-sagozo', 'chikipa-3ren', 'chikipa-perfect', 'chikipa-kahen'],
-  ['gachikoi', 'gachikoi-short', 'gachikoi-shin', 'gachikoi-kahen', 'gachikoi-mane', 'gachikoi-mix'],
+  ['gachikoi', 'gachikoi-short', 'gachikoi-shin', 'gachikoi-kahen', 'gachikoi-mane', 'gachikoi-mix', 'gachikoi-aiueo'],
   ['deastage', 'deastage-en'],
   ['mikeneko', 'mikeneko-rebuild'],
   ['thomas', 'thomas-james'],
@@ -81,7 +84,7 @@ const REFERENCES: { slugs: string[]; title: string; url: string }[] = [
   { slugs: ['chikipa-latolata', 'chikipa-sagozo', 'chikipa-3ren', 'chikipa-perfect', 'chikipa-kahen'], title: 'Idol Sengoku Jidai: MIX', url: 'https://seesaawiki.jp/idoljapan2010/d/MIX' },
   { slugs: ['world-chaos', 'konton-short', 'konton-reverse', 'konton-gyaku', 'ashura-konton'], title: 'Onshitsuha: Konton MIX and variants', url: 'https://xn--nzwp98desh.com/post/2018/07/17/1098/' },
   { slugs: ['kahen-3ren', 'tsubasa', 'ultimate', 'kahen-2'], title: 'Onshitsuha: variable three-part MIX', url: 'https://xn--nzwp98desh.com/post/2018/08/22/1304/' },
-  { slugs: ['spanish-1', 'spanish-3'], title: 'Onshitsuha: Spanish MIX and variants', url: 'https://xn--nzwp98desh.com/post/2018/09/28/1484/' },
+  { slugs: ['spanish-1', 'spanish-3', 'spanish-koujou'], title: 'Onshitsuha: Spanish MIX and variants', url: 'https://xn--nzwp98desh.com/post/2018/09/28/1484/' },
   { slugs: ['thomas', 'hindi-accele', 'suirenka'], title: 'Onshitsuha: 2025 MIX roundup', url: 'https://xn--nzwp98desh.com/post/2025/12/31/11895/' },
   { slugs: ['ginga', 'ginga-italian'], title: 'Onshitsuha: Ginga koujou', url: 'https://xn--nzwp98desh.com/post/2025/12/31/11924/' },
   { slugs: ['rascal', 'rascal-gachikoi', 'rascal-ultimate'], title: 'Onshitsuha: Rascal MIX variants', url: 'https://xn--nzwp98desh.com/post/2025/12/31/11897/' },
@@ -349,8 +352,13 @@ function fromText(e: RawSeedEntry): MixItem {
   };
 }
 
+function sourceTitle(url: string): string {
+  if (url.includes('youtube.com')) return 'YouTube: captioned recording';
+  return url.includes('taiyoro') ? 'MIX Taiyoro blog' : 'Onshitsuha: MIX article';
+}
+
 export function buildCatalog(): MixItem[] {
-  const list: MixItem[] = [...CORE.map(fromCore), ...parseSeedFile(SEED_TEXT).map(fromText)];
+  const list: MixItem[] = [...CORE.map(fromCore), ...[SEED_TEXT, ADDED_TEXT].flatMap(parseSeedFile).map(fromText)];
 
   // Merge Tanbo excerpts cleanly
   const tanbo = list.find((m) => m.slug === 'tanbo');
@@ -410,6 +418,8 @@ export function buildCatalog(): MixItem[] {
     const references = REFERENCES.filter((r) => r.slugs.includes(m.baseSlug || m.slug)).map(
       ({ title, url }) => ({ title, url })
     );
+    const added = ADDED_SOURCES[m.slug];
+    if (added) references.push({ title: sourceTitle(added), url: added });
     const timing = m.baseSlug ? m.timing : TIMING[m.slug] ?? m.timing ?? 0;
     const ctx = CONTEXT[m.baseSlug || m.slug];
     const timingOptions =

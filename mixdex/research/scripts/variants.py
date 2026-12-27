@@ -181,7 +181,7 @@ VARIANTS = {
 シグレ@21,21.25,21.5
 コグレ@23,23.25,23.5
 ショギョー@25,25.5
-ワールド=ワールド@27,28.25 カオス=カオス@29,30"""),
+ワールド=ワールド@27,28 カオス=カオス@29,30"""),
     "konton-reverse": ("world-chaos", 28, """ムジョー@1,1.5
 コクウン@3,3.5
 翔=ショー@5 襲=シュー@6 叉=シャ@7
@@ -190,7 +190,7 @@ VARIANTS = {
 シグレ@13,13.25,13.5
 コグレ@17,17.25,17.5
 ショギョー@19,19.5
-ワールド=ワールド@21,22.25 カオス=カオス@23,24"""),
+ワールド=ワールド@21,22 カオス=カオス@23,24"""),
     "gachikoi-short": ("gachikoi", 32, GACHIKOI + """
 セカイデイチバン@24,24.5,25.5,26,26.5,27
 アイシテル@28,29,29.5,30"""),
@@ -424,7 +424,7 @@ VARIANTS = {
 VARIANT_STARTS = {
     "ainu": STARTS["ainu-zenkyou"], "jp-short": STARTS["japanese"], "thomas-james": STARTS["thomas"], "spanish-3": STARTS["spanish-1"],
     **dict.fromkeys(("german-ura", "german-3"), STARTS["german"]),
-    **dict.fromkeys(("konton-short", "ashura-konton"), ("ワールド カオス", "-4 -2.75, -2 -1", [])),
+    **dict.fromkeys(("konton-short", "ashura-konton"), ("ワールド カオス", "-4 -3, -2 -1", [])),
     "konton-reverse": ("セカイコントン", "-4 -3.5 -2.5 -1.5", []),
 }
 
