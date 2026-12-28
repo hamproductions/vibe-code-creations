@@ -70,7 +70,7 @@ const PHONE_PX = 335;
 /** Two words closer than this many beats need the wider spacing. */
 const DENSE_GAP = 0.9;
 /** Raise this with every new set of voice files, or browsers play the old ones for a while. */
-const VOICE_VERSION = 6;
+const VOICE_VERSION = 7;
 
 export const RHYTHMS = measured as unknown as Record<string, MixRhythm>;
 

@@ -32,6 +32,8 @@ export function QrModal({ mix, onClose }: { mix: MixItem; onClose: () => void })
   }, [mix.slug, lang]);
   const qr = useMemo(() => qrPath(shareUrl), [shareUrl]);
 
+  const copyLabel = copyState === 'copied' ? d.copied : copyState === 'failed' ? d.copyFailed : d.copyLink;
+
   return (
     <Dialog
       title={d.shareTitle}
@@ -63,6 +65,7 @@ export function QrModal({ mix, onClose }: { mix: MixItem; onClose: () => void })
             />
           </label>
           <Button
+            aria-label={copyLabel}
             variant="primary"
             icon={copyState === 'copied' ? Check : Copy}
             onClick={() => {
@@ -70,9 +73,7 @@ export function QrModal({ mix, onClose }: { mix: MixItem; onClose: () => void })
               void copy(shareUrl);
             }}
           >
-            <span role="status">
-              {copyState === 'copied' ? d.copied : copyState === 'failed' ? d.copyFailed : d.copyLink}
-            </span>
+            <span role="status">{copyLabel}</span>
           </Button>
         </div>
       </div>

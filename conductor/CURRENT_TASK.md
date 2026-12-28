@@ -20,6 +20,21 @@
 - MIX view: words on their beats, one dot per hit, 4-beat count-in, tap a line to repeat it, voice, crowd clap, YouTube example on the same clock. Links keep `speed`, `line` and `ext=1`. Rows get shorter when a word does not fit on a phone (`rowBeats`), and the last word of a row moves left before it leaves the page.
 - Memory Fade: a MIX without a status opens in full, and its main button hides the words.
 
+## This round: easier to learn, and clearer words (2026-12-28, not published)
+
+Request: repair the words that speech recognition does not understand with better source audio (reading, accent, split), keep ずんだもん, say how many are left. Make a MIX easy to learn on a phone: open, slow, loop one line, then the whole. The called line is the biggest thing on the screen. Clear out piled-up buttons. Show pictures before and after and a clip with sound. No push before the owner's yes.
+
+| Decision | Problem or source | Expected benefit |
+|---|---|---|
+| `CallStage`: the called line up to 68px, its beats, the next line, a count-in | The called word was 13 to 26px and the title 20px | One place to look at while calling |
+| `LearnDock` under the thumb: 1行ずつ / 通し, speed, play | 19 to 23 controls came before the first line, which started at 383 to 551px | Slow, one line, whole MIX without scrolling |
+| Tapping a line plays it at once and repeats it | It took a tap on the line and a second one on play | One step |
+| Script, sound, notes and sources in two folds at the end | Needed once, not while calling | 6 to 7 controls on the first screen, no function lost |
+| 練習する next to Close | It was the largest button in the way | Practice still starts from the MIX |
+| Lower stage and one-row dock under 480px height (`short`) | On a phone held sideways the play button was cut off | Line, list and play all visible |
+
+UIZZE, free search on 2026-12-28 for lyrics, karaoke and listen-and-repeat: only icons and marketing pages came back, so the earlier reference (one phrase, docked actions) stays the basis.
+
 ## Rules
 
 - Rhythm data comes only from `mixdex/research/scripts`. No guesses: a rhythm needs a clear recording or a page that writes the MIX line by line (`written`). Everything else shows words only. Lines start on the bar.

@@ -9,14 +9,16 @@ interface VideoExampleProps {
   clips: RhythmClip[];
   clipRef: RefObject<{ clip: Clip; source: RhythmClip } | null>;
   onPlaying: (playing: boolean) => void;
+  playing: boolean;
 }
 
-export function VideoExample({ clips, clipRef, onPlaying }: VideoExampleProps) {
+export function VideoExample({ clips, clipRef, onPlaying, playing }: VideoExampleProps) {
   const { d } = useDisplay();
   const [chosen, setChosen] = useState(0);
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   const host = useRef<HTMLDivElement>(null);
+  const picture = useRef<HTMLDivElement>(null);
   const report = useRef(onPlaying);
   report.current = onPlaying;
   const source = clips[chosen];
@@ -44,6 +46,10 @@ export function VideoExample({ clips, clipRef, onPlaying }: VideoExampleProps) {
     };
   }, [open, source, clipRef]);
 
+  useEffect(() => {
+    if (playing) picture.current?.scrollIntoView({ block: 'nearest' });
+  }, [playing]);
+
   const watchUrl = `https://www.youtube.com/watch?v=${source.video}&t=${Math.floor(source.start)}s`;
 
   return (
@@ -65,7 +71,10 @@ export function VideoExample({ clips, clipRef, onPlaying }: VideoExampleProps) {
           ))}
         </ScrollRow>
       )}
-      <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-sunken">
+      <div
+        ref={picture}
+        className="relative mx-auto aspect-video w-full overflow-hidden rounded-lg bg-sunken short:w-[min(100%,calc((100dvh-14rem)*16/9))]"
+      >
         {open && !failed ? (
           <div ref={host} className="absolute inset-0 [&>iframe]:size-full" />
         ) : (

@@ -23,12 +23,14 @@ RATE, CLEAR = 16000, 0.25
 WHISPER, HIRAGANA = "openai/whisper-large-v3-turbo", "vumichien/wav2vec2-large-xlsr-japanese-hiragana"
 ROWS = {"ア": "アカガサザタダナハバパマヤラワァャ", "イ": "イキギシジチヂニヒビピミリィ", "ウ": "ウクグスズツヅヌフブプムユルゥュヴ", "エ": "エケゲセゼテデネヘベペメレェ", "オ": "オコゴソゾトドノホボポモヨロヲォョ"}
 VOWEL = {kana: vowel for vowel, row in ROWS.items() for kana in row}
+DIGITS = dict(zip("0123456789", ("ゼロ", "イチ", "ニ", "サン", "ヨン", "ゴ", "ロク", "ナナ", "ハチ", "キュー")))
 kakasi = pykakasi.kakasi()
 
 
 def kana(text):
-    """Katakana without long vowels and small っ, so that spelling does not count as a mistake."""
-    text = "".join(part["kana"] for part in kakasi.convert(unicodedata.normalize("NFKC", text)))
+    """Katakana without long vowels and small っ, so that spelling does not count as a mistake: also not a digit, or は and へ for ワ and エ."""
+    text = "".join(DIGITS.get(sign, sign) for sign in unicodedata.normalize("NFKC", text))
+    text = "".join({"は": "ワ", "へ": "エ"}.get(part["orig"], part["kana"]) for part in kakasi.convert(text)).translate(str.maketrans("ォァゥ", "オアウ"))
     out = ""
     for sound in re.sub(r"[^ァ-ヴー]", "", text):
         before = VOWEL.get(out[-1:])

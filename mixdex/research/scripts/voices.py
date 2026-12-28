@@ -43,9 +43,25 @@ PRE, RUN_UP = 5 * 256 / 24000, 13 * 256 / 24000
 RUN_UP_SOUND = {"a": "マ", "i": "ミ", "u": "ム", "e": "メ", "o": "モ"}
 # Said without the raised melody: two recognisers understand these words only then (listen.py).
 CALM = {
-    "アグ", "アマ", "アルティフィシャル", "アーティフィシャル", "アーボ", "イエスクレイパー", "イシェオウォエニヤン", "オシト", "オーコー", "キタリユー", "クレルヒトワイル", "シベー", "ジンセイアラスカ", "ストストストスト",
-    "チャペ", "ティグリス", "ナウダ", "ナニヌネノ", "ニルティヤ", "ハイニー", "パエゼデレ", "ファールフライ", "フェイ", "ベリエ", "ライ", "ララ",
+    "アグ", "アペ", "アマ", "アルティフィシャル", "アーティフィシャル", "アーボ", "イエスクレイパー", "イシェオウォエニヤン", "イレアライェアジェサラ", "インビテーション", "ウィースペ", "ウシ", "オシト",
+    "オシヨ", "オレト", "オーコー", "キタリユー", "キョーゴー", "クレルヒトワイル", "シベー", "ジンセイアラスカ", "ストストストスト", "チスパ", "チャペ", "ティグリス", "ナウダ",
+    "ナニヌネノ", "ニルティヤ", "ハイニー", "パエゼデレ", "ピンガー", "ファールフライ", "フェイ", "ベリエ", "ライ", "ララ", "レンザオ", "レンナ", "ヴンダーランド",
 }
+
+
+# Words with a reading of their own: AquesTalk kana, ' behind the accent, / between phrases. As many sounds as the word has.
+SAID = {
+    "アペ": "アペ'", "イレアライェアジェサラ": "イレアライェア'/ジェ'サラ", "インビテーション": "インビテエ'ション", "ウシ": "ウシ'", "ウダーン": "ウダ'アン", "ウツドン": "ウツドン'",
+    "ウーハイ": "ウ'ウハイ", "エリモティオネ": "エリモティ'オネ", "キョーゴー": "キョオゴオ'", "クリトリマタントゥー": "ク'リトリマタントゥウ", "ケレシメシ": "ケ'レシメシ", "ゴッデス": "ゴ'ッデス",
+    "ショーロンポー": "ショ'オロンポオ", "タケウティン": "タ'ケウティン", "チーグル": "チイグル'", "ディグル": "ディグ'ル", "ニルティヤ": "ニル'ティア", "ハイシェンハイシェンレンザオフオ": "ハイシェンハ'イシェンレンザオフオ",
+    "ピンガー": "ピンガ'ア", "ベリエ": "ベ'リイェ", "レンザオ": "レンザオ'", "レンナ": "レンナ'", "ヴンダーランド": "ブンダアラ'ンド",
+}
+# How much longer the first consonant of a word is held.
+FIRM = {
+    "ゴッデス": 2.4, "ショーロンポー": 1.6, "タケウティン": 1.6, "ニルティヤ": 1.6, "ハイシェンハイシェンレンザオフオ": 1.6, "ピンガー": 2.4, "ベリエ": 1.6, "レンザオ": 2.4, "ヴンダーランド": 1.6,
+}
+# The consonant of the run-up, where an m blurs the vowel after it.
+RUN_UP_WITH = {"ウシ": "h", "ウーハイ": "w", "エリモティオネ": "g"}
 
 
 def post(path, body=None, **query):
@@ -59,6 +75,12 @@ def post(path, body=None, **query):
 def asked(text):
     """How the model says the word by itself. Unusual words are given to it sound by sound."""
     query = json.loads(post("/audio_query", text=text, speaker=STYLE))
+    if text in SAID:
+        query["accent_phrases"] = json.loads(post("/accent_phrases", text=SAID[text], speaker=STYLE, is_kana="true"))
+        for part in query["accent_phrases"]:
+            part["pause_mora"] = None
+        assert sum(len(part["moras"]) for part in query["accent_phrases"]) == len(morae(text)), text
+        return json.dumps(query)
     if sum(len(phrase["moras"]) for phrase in query["accent_phrases"]) != len(morae(text)):
         kana, vowel = "", "ア"
         for sound, letters in morae(text):
@@ -73,7 +95,11 @@ def asked(text):
 
 
 def spoken(text):
-    return json.loads(asked(text))
+    query = json.loads(asked(text))
+    first = query["accent_phrases"][0]["moras"][0]
+    if text in FIRM and first["consonant"]:
+        first["consonant_length"] *= FIRM[text]
+    return query
 
 
 def faded(sound, rise, fall):
@@ -180,7 +206,7 @@ def say(words, following, spb, slowest):
         moras[0]["consonant_length"] = round(moras[0]["consonant_length"] / FRAME) * FRAME
     first = moras[0]["consonant_length"] or 0
     vowel = moras[0]["vowel"].lower() if moras[0]["vowel"].lower() in RUN_UP_SOUND else "a"
-    run_up = [] if moras[0]["consonant"] else [{"text": RUN_UP_SOUND[vowel], "consonant": "m", "consonant_length": 6 * FRAME, "vowel": vowel, "vowel_length": RUN_UP, "pitch": moras[0]["pitch"] or middle}]
+    run_up = [] if moras[0]["consonant"] else [{"text": RUN_UP_SOUND[vowel], "consonant": RUN_UP_WITH.get(words[0]["text"], "m"), "consonant_length": 6 * FRAME, "vowel": vowel, "vowel_length": RUN_UP, "pitch": moras[0]["pitch"] or middle}]
     phrases[0]["moras"] = run_up + phrases[0]["moras"]
     phrases[0]["accent"] += len(run_up)
     for part in phrases:

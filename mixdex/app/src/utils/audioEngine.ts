@@ -33,6 +33,7 @@ class MixAudioEngine {
 
   public setMuted(muted: boolean): void {
     this.muted = muted;
+    if (this.cues) this.cues.gain.value = muted ? 0 : 1;
   }
 
   public isMuted(): boolean {
@@ -76,7 +77,7 @@ class MixAudioEngine {
   }
 
   public cueAt(kind: CueKind, time: number): void {
-    const ctx = this.ensureContext();
+    const ctx = this.openContext();
     const out = this.cueBus();
     if (!ctx || !out) return;
     const at = Math.max(time, ctx.currentTime);
@@ -96,7 +97,7 @@ class MixAudioEngine {
   }
 
   public clipAt(clip: AudioBuffer, time: number, offset: number, duration: number): void {
-    const ctx = this.ensureContext();
+    const ctx = this.openContext();
     const out = this.cueBus();
     if (!ctx || !out) return;
     const source = ctx.createBufferSource();
@@ -109,6 +110,7 @@ class MixAudioEngine {
     if (!this.ctx) return null;
     if (!this.cues) {
       this.cues = this.ctx.createGain();
+      this.cues.gain.value = this.muted ? 0 : 1;
       this.cues.connect(this.ctx.destination);
     }
     return this.cues;

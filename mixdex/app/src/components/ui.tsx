@@ -254,6 +254,8 @@ export function Dialog({
   meta,
   variant = 'center',
   className,
+  action,
+  top,
   footer,
   onClose,
   children,
@@ -264,6 +266,10 @@ export function Dialog({
   meta?: ReactNode;
   variant?: keyof typeof DIALOG_SHAPE;
   className?: string;
+  /** Beside the close button. */
+  action?: ReactNode;
+  /** Stays above the part that scrolls. */
+  top?: ReactNode;
   footer?: ReactNode;
   onClose: () => void;
   children: ReactNode;
@@ -296,6 +302,7 @@ export function Dialog({
     el.addEventListener('cancel', onCancel);
     el.addEventListener('close', onNativeClose);
     el.showModal();
+    el.querySelector<HTMLElement>('[data-first]')?.focus({ preventScroll: true });
     return () => {
       el.removeEventListener('pointerdown', onDown);
       el.removeEventListener('click', onClick);
@@ -316,7 +323,7 @@ export function Dialog({
       )}
     >
       <div className={cx('flex flex-col', variant === 'side' ? 'h-full' : 'max-h-[inherit]')}>
-        <header className="flex items-start justify-between gap-3 border-b border-line py-3 pl-4 pr-2 sm:pl-6 sm:pr-4">
+        <header className="flex items-start justify-between gap-3 border-b border-line py-3 pl-4 pr-2 short:py-0 sm:pl-6 sm:pr-4">
           <div className="min-w-0 py-1.5">
             {meta}
             <h2 className="text-xl font-extrabold leading-tight tracking-tight text-balance">
@@ -328,11 +335,15 @@ export function Dialog({
               </p>
             )}
           </div>
-          <IconButton label={d.close} icon={X} onClick={onClose} />
+          <div className="flex shrink-0 items-center">
+            {action}
+            <IconButton label={d.close} icon={X} onClick={onClose} />
+          </div>
         </header>
+        {top}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
         {footer && (
-          <footer className="border-t border-line bg-canvas px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:px-6">
+          <footer className="border-t border-line bg-canvas px-4 short:has-data-away:hidden pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 short:pb-[calc(0.375rem+env(safe-area-inset-bottom))] short:pt-1.5 sm:px-6">
             {footer}
           </footer>
         )}

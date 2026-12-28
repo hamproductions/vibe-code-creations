@@ -11,7 +11,7 @@ import type { FadeLevel, LearnStatus, MixItem, RhythmSpeed } from '../types';
 import { ChantStage, StarterCall } from './chant';
 import { DrillCard, KeyTip, MixHeader, type QueueState } from './drill';
 import { SoundToggle } from './controls';
-import { SpeedControl, useMixRhythm } from './RhythmSection';
+import { SpeedControl, useMixRhythm } from './mixRhythm';
 import { Button, IconButton, Segmented } from './ui';
 
 interface FadeDrillProps {

@@ -174,7 +174,16 @@ The sound on the beat is the loud one. ずんだもん stresses the second sound
 - **The raised melody** (`MELODY`, `LIFT`) blurs some words. The 26 words in `CALM` are said without it. ナニヌネノ, ジンセイアラスカ, ファールフライ and チャペ got clearer.
 - **The run-up** before a word that starts with a vowel was always マ, and イーブイ came out as アイブイ. It has the vowel of the word now.
 
-Of the 135 words this touches, 35 are heard better and 9 worse. The 751 words it does not touch move by 14 up and 14 down, so that much is chance. Still unclear at every speed are 29 words, among them アペ, ピンガー, ウシ, チスパ, レンナ and ゴッデス. Leaving out the stress on the beat would make 8 more clear, but the stress matters more.
+Of the 135 words this touched, 35 were heard better and 9 worse, and 30 stayed unclear at every speed.
+
+**Third round (2026-12-28).** Those words were said again with other accents, phrase splits, a firmer first consonant and another run-up (`SAID`, `FIRM`, `RUN_UP_WITH`, more words in `CALM`), about 6,000 clips heard by both recognisers.
+
+- Six of the 30 were mistakes of the check. It counted は for ワ, digits and small vowels as errors (ゴー, ヨー, ヨースイロ, デンワワニバン). シ and ルー are single held sounds of アイシテルー, and that phrase is heard as 愛してる.
+- 27 words were repaired in 35 MIXes: 8 of their 81 clips were understood, now 38. The words that were not touched stayed the same (672 and 671 of 804).
+- **Four are left** that are not understood at any speed: ウィースペ (heard as ビースペ), タケウティン (たけうきん), チスパ (ジスパ) and レンザオ. The 9 that had got worse are back where they were, or better.
+- **Test a word inside its breath, not alone.** アペ, キョーゴー and レンナ were clear alone and lost again after the word before them. The settings that won inside the phrase are the ones in use.
+
+Leaving out the stress on the beat would make some more clear, but the stress matters more.
 
 ### Other voices, tried and stopped on 2026-12-28
 
