@@ -12,7 +12,7 @@
 
 - MIXDEX has 186 MIXes. 149 rhythms: 98 from recordings and 51 from a page that writes the MIX line by line (`written.py`, linked in the app). Each has the ずんだもん voice at 50, 75 and 100%.
 - 34 MIXes show their words only, because nothing proves a rhythm. Three longer versions share the rhythm of their MIX.
-- The round after the first publication settled 16 of the 49 that had been guesses, with titled shorts of one MIX each (`solo.py`). **It is committed on branch `mixdex-sources` and waits for the owner's yes before the push.**
+- The round after the first publication settled 16 of the 49 that had been guesses, with titled shorts of one MIX each (`solo.py`). Published on 2026-12-28 with the owner's yes.
 - 49 MIXes are new (`added.py`): the winners of the yearly 音質派 vote from 2018 to 2025 that were missing, ダンソン, 修造口上 and others from the 音質派 site.
 - The popular existing MIXes were checked against the written versions of 音質派, the other laid-out ones line by line against all 571 posts. ヨルバ, 裏ヨルバ and ヨルバ語3連 had wrong places and lengths.
 - `mixdex/research/rhythms.md` has the method, scores, recordings and what was looked for without success.
