@@ -6,11 +6,13 @@
 2. ずんだもん (VOICEVOX) calls every MIX. Snap to the beat, and include the starter call (始動).
 3. 2026-12-28: finish the rest. Every MIX gets a rhythm and the voice. Look for recordings first, 音質派 before others, then publish.
 4. 2026-12-28: more MIXes and more recordings, popular MIXes first, with the yearly vote as the list.
+5. 2026-12-28: find a real source for the 49 MIXes with words only, let speech recognition hear every voice, repair what it does not recognise. Show the owner before the push.
 
 ## Result
 
-- MIXDEX has 184 MIXes. 132 rhythms: 64 from recordings and 68 from a page that writes the MIX line by line (`written.py`, linked in the app). Each has the ずんだもん voice at 50, 75 and 100%.
-- 49 rhythms that were guesses were taken out on the owner's word. Those MIXes show their words only. Three longer versions share the rhythm of their MIX.
+- MIXDEX has 186 MIXes. 149 rhythms: 98 from recordings and 51 from a page that writes the MIX line by line (`written.py`, linked in the app). Each has the ずんだもん voice at 50, 75 and 100%.
+- 34 MIXes show their words only, because nothing proves a rhythm. Three longer versions share the rhythm of their MIX.
+- The round after the first publication settled 16 of the 49 that had been guesses, with titled shorts of one MIX each (`solo.py`). **It is committed on branch `mixdex-sources` and waits for the owner's yes before the push.**
 - 49 MIXes are new (`added.py`): the winners of the yearly 音質派 vote from 2018 to 2025 that were missing, ダンソン, 修造口上 and others from the 音質派 site.
 - The popular existing MIXes were checked against the written versions of 音質派, the other laid-out ones line by line against all 571 posts. ヨルバ, 裏ヨルバ and ヨルバ語3連 had wrong places and lengths.
 - `mixdex/research/rhythms.md` has the method, scores, recordings and what was looked for without success.
@@ -29,11 +31,11 @@
 
 - Every measured rhythm scored z 2.4 or more in a recording whose captions or title name the MIX.
 - Voices: 396 of 396 files have the length of their rhythm, no word starts more than 5 ms off its beat, and the sound on the beat is the loud one in 93 % of the pairs.
-- Production build: types clean, unit tests 11 of 11. 132 of 132 rhythms open at 390px and no word runs into the next one or off the page. All 132 play in the page.
+- Production build: types clean, unit tests 11 of 11. 149 of 149 rhythms open at 390px and no word runs into the next one or off the page. All 149 play in the page.
 
 ## Open
 
-- 68 MIXes follow a written version without a clear recording. The closest to proof are 意味不アイアイ, 混沌（折り返し）, ベトナム and 黒服 (see "Looked for, not clear enough").
+- 51 MIXes follow a written version without a clear recording. The closest to proof are 混沌（折り返し）, 三角関数, 世界平和 and ゴージャス (see "Looked for, not clear enough").
 - No recording calls the endings of ホグワーツ and ラスカル. Their rhythm is laid out and marked.
 - Beat 1 is open for トーマス, ドイツ3連 and ミョーホンドライバー広場.
 - Vote winners left out: 小池百合子口上, 名古屋式アイアイ, お会計.

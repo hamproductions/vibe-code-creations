@@ -1,6 +1,7 @@
 """Recordings that a laid-out rhythm was tested on (measure.py). A MIX in here counts as measured.
 
-TAKES: the recordings in which the rhythm stands out with z >= 2.4: video, live or guide, z, second of beat 0, tempo.
+TAKES: the recordings in which the rhythm stands out with z >= 2.4: video, live or guide or alone, z, second of beat 0, tempo.
+       "alone" is a guide without music (solo.py). It proves the rhythm, but its tempo is only the caller's, so it does not count.
 HITS: only where the recordings ask for other places than variants.py or derived.py: one entry for every called word, in their order.
       A MIX with HITS but no TAKES has its lines where the captions of a video show them, but the voices there are too unclear to count.
 """
@@ -47,6 +48,54 @@ VIDEOS = {
     "wc4Uz2hR7x0": ("中国語版 アッチェレ終幕ジャパ可変", "過激派。音質派サブチャンネル"),
     "xSdwEU_1bgE": ("勘定奉行mix ピリラブリューション/UtaGe!", "過激派。音質派サブチャンネル"),
 }
+SHORTS = {
+    "-JVSEzruz0w": "中華料理MIX",
+    "0Ru3na4HbPQ": "チスパ可変フルバージョン",
+    "0gtK7upRXaQ": "ガチ恋可変三連",
+    "4KeMwihCWqs": "意味不アイアイ",
+    "4zgPDgnwX_0": "ジャパ三倍速可変",
+    "5oQHXMFJg2w": "チスパ可変フル",
+    "6thbZJMZL8M": "スタジャパアイヌ混合MIX",
+    "85kgnFfLeKA": "闇MIX",
+    "AbB53_SDqHE": "林修MIX",
+    "B385VWNWHOM": "パンMIX2",
+    "BISVSV8Kp9o": "ナナランドMIX",
+    "D4nWJcek1Ds": "チェルガ口上",
+    "DDlbS4I5j1Y": "スタンダード３連MIX",
+    "DnmBGAzovgU": "米MIX",
+    "GXGZkX21lf0": "ピザMIX",
+    "Jj_CCnKa8W4": "神激MIX",
+    "NBQDa0iY6OU": "裏スタンダードMIX",
+    "NiMwXvbWGEU": "七福神MIX",
+    "QF8Lev3rkSg": "可変三連２",
+    "Qi9ZypUQTIg": "黒服MIX",
+    "RqD88Zhzqos": "日本語三倍速可変",
+    "UEUZsElhZ30": "ガチ恋口上 真",
+    "UL1xvhnz_Bo": "ハングルMIX",
+    "VdLQ9y_BkTI": "ガチ恋口上真",
+    "XxKgWIk9S6M": "イタリア語MIX",
+    "ZYUGw38Huvs": "極意MIX",
+    "aO2L5saUquU": "ポルトガル語MIX",
+    "culsLU5grF0": "マザコン口上",
+    "dErdj2z_MpI": "文明堂MIX",
+    "echMZbunLMM": "林修MIX",
+    "f1LjOjId494": "ロシア語MIX",
+    "hwVqPOb5iKQ": "裏イタリア語MIX",
+    "iG42IVW6hKY": "ショートガチ恋口上",
+    "kJ5bW_-zW1c": "イタリア語３連MIX",
+    "l2XQKgfDjWc": "テイルズMIX",
+    "oxs9fB8lu88": "ナナランドMIX",
+    "pCBy0ulSI1o": "タケミンオリジナルパーフェクト",
+    "qz1NIN5zOAk": "ガチ恋可変3連",
+    "uPwqByRr4P0": "意味不アイアイ",
+    "uoHSE3uBAQo": "チェルガ口上",
+    "vblmhpwxP4g": "林修MIX",
+    "x1Eu5VKqZhk": "ベトナム語１連",
+    "xPyjO526EEk": "麺mix",
+    "xhlWweeWB1U": "チスパ可変",
+    "yRE2FqwvGj4": "ポルトガル語MIX",
+}
+VIDEOS |= {video: (title, "全日本チェキ券足りない連合「全チェキ」") for video, title in SHORTS.items()}
 TAKES = {
     "chikipa": [("XOkwZFLcJ5w", "live", 7.19, 97.519, 199.88), ("fflj6SjuEio", "live", 2.83, 450.341, 199.5)],
     "jp-baisoku": [("umrBaUsOI74", "guide", 3.95, 13.336, 135.78), ("UL5e_rINdb8", "live", 2.88, 40.536, 190.11)],
@@ -55,7 +104,7 @@ TAKES = {
     "tsubasa": [("TeW1KNa1JNc", "live", 5.94, 193.368, 180.08), ("1jSrK4A_eck", "live", 5.21, 142.248, 180.8), ("fflj6SjuEio", "live", 3.33, 390.587, 208.94), ("XOkwZFLcJ5w", "live", 2.74, 262.614, 185.07)],
     "spanish-3": [("evOIsHHUljc", "live", 2.79, 233.894, 175.8)],
     "zettai": [("uXb3ouNfznc", "live", 4.55, 869.33, 169.93), ("XVasbtcex9M", "live", 2.77, 149.186, 184.54)],
-    "italian": [("cHLwmTfnH14", "live", 2.42, 210.853, 168.96)],
+    "italian": [("cHLwmTfnH14", "live", 2.42, 210.853, 168.96), ("XxKgWIk9S6M", "alone", 4.71, 6.08, 187.0)],
     "ashura-konton": [("gI0P6iL3KLA", "guide", 5.42, 6.612, 180.06)],
     "ultimate": [("3kyx386yLAA", "guide", 14.62, 15.555, 189.83), ("1jSrK4A_eck", "live", 6.26, 84.156, 180.72), ("K8zJ2shxPuk", "live", 5.81, 5.606, 182.09)],
     "chinese": [("OWuOJ3h2h7U", "guide", 3.02, 222.161, 159.9)],
@@ -88,6 +137,40 @@ TAKES = {
     "nerune": [("mOMZw4hNqd8", "guide", 3.06, 3.313, 170.03)],
     "chinese-accele": [("wc4Uz2hR7x0", "guide", 10.12, 0.113, 174.69)],
     "kahen-waipa": [("fUf9ggsT81M", "guide", 9.77, 92.437, 176.68), ("fflj6SjuEio", "live", 6.76, 516.568, 200.18)],
+    "hayashi": [("echMZbunLMM", "alone", 4.69, 0.88, 190.5), ("vblmhpwxP4g", "guide", 5.25, 3.62, 180.0), ("AbB53_SDqHE", "guide", 6.85, 13.32, 187.5)],
+    "men": [("xPyjO526EEk", "alone", 5.11, 0.42, 221.0)],
+    "takemin": [("pCBy0ulSI1o", "alone", 4.97, 3.41, 196.0)],
+    "gokui": [("ZYUGw38Huvs", "alone", 6.07, 5.34, 188.5)],
+    "tales": [("l2XQKgfDjWc", "alone", 6.44, 7.28, 185.5)],
+    "gachikoi-short": [("iG42IVW6hKY", "alone", 6.54, 2.8, 206.0)],
+    "gachikoi-kahen": [("0gtK7upRXaQ", "alone", 6.54, 1.68, 221.5), ("qz1NIN5zOAk", "guide", 5.4, 2.94, 181.0)],
+    "blend": [("6thbZJMZL8M", "alone", 4.25, 2.0, 204.5)],
+    "jp-3x": [("RqD88Zhzqos", "alone", 4.9, 1.3, 220.0), ("4zgPDgnwX_0", "alone", 6.41, 4.76, 189.0)],
+    "kahen-unnamed": [("0Ru3na4HbPQ", "guide", 6.2, 1.36, 207.5), ("5oQHXMFJg2w", "guide", 5.18, 8.26, 188.5), ("xhlWweeWB1U", "alone", 5.85, 2.18, 205.5)],
+    "mazakon": [("culsLU5grF0", "alone", 6.39, 2.8, 217.5)],
+    "chuka": [("-JVSEzruz0w", "guide", 5.74, 5.74, 196.5)],
+    "bunmeido": [("dErdj2z_MpI", "guide", 6.02, 3.54, 196.5)],
+    "nanaland": [("BISVSV8Kp9o", "alone", 5.79, 7.43, 183.0)],
+    "nanaland-jp": [("oxs9fB8lu88", "guide", 6.19, 5.59, 182.5)],
+    "god": [("Jj_CCnKa8W4", "guide", 2.86, 2.77, 170.5)],
+    "russian": [("f1LjOjId494", "alone", 4.32, 6.45, 191.5)],
+    "aiai": [("4KeMwihCWqs", "alone", 2.75, 3.1, 195.5), ("uPwqByRr4P0", "guide", 2.5, 20.76, 189.0)],
+    "cheruga": [("D4nWJcek1Ds", "alone", 7.5, 8.12, 187.0), ("uoHSE3uBAQo", "alone", 5.21, 2.04, 208.5)],
+    "gachikoi-shin": [("VdLQ9y_BkTI", "alone", 6.75, 2.38, 217.0), ("UEUZsElhZ30", "alone", 6.19, 1.4, 222.0)],
+    "italian-3": [("kJ5bW_-zW1c", "alone", 5.15, 5.33, 192.5)],
+    "italian-ura": [("hwVqPOb5iKQ", "alone", 4.89, 5.81, 184.0)],
+    "kahen-2": [("QF8Lev3rkSg", "guide", 5.36, 1.92, 206.0)],
+    "kome": [("DnmBGAzovgU", "alone", 4.32, 1.76, 221.5)],
+    "korean": [("UL1xvhnz_Bo", "alone", 6.44, 7.56, 175.5)],
+    "kurofuku": [("Qi9ZypUQTIg", "alone", 6.02, 8.72, 177.5)],
+    "pan-2": [("B385VWNWHOM", "alone", 5.26, 1.48, 220.0)],
+    "pizza": [("GXGZkX21lf0", "alone", 4.33, 7.21, 182.0)],
+    "portuguese": [("aO2L5saUquU", "alone", 5.36, 5.4, 189.5), ("yRE2FqwvGj4", "alone", 4.22, 6.75, 192.5)],
+    "shichifuku": [("NiMwXvbWGEU", "alone", 5.36, 5.6, 186.0)],
+    "standard-3": [("DDlbS4I5j1Y", "alone", 4.76, 5.4, 185.0)],
+    "standard-ura": [("NBQDa0iY6OU", "alone", 4.81, 5.28, 185.0)],
+    "vietnamese": [("x1Eu5VKqZhk", "alone", 6.07, 2.64, 188.5)],
+    "yami": [("85kgnFfLeKA", "guide", 5.1, 6.85, 182.0)],
 }
 HITS = {
     "jp-torahi": "0 0.5, 1 1.5, 2 2.5, 3 3.5, 4 4.5, 5 5.5, 6 6.5, 7 7.5, 8 8.5, 9 9.5, 10 10.5, 11 11.5, 12 13, 14, 17 17.5, 19 19.5, 21 21.5, 23 23.5, 25 25.5, 27 27.5, 29 30",
@@ -100,9 +183,18 @@ HITS = {
     "sakura-namiki": "0 0.5 1 1.5 2 2.5 3, 4 4.5 5 5.5, 8 8.5 9 9.5 10 10.5, 12 12.5 13 13.5 14, 16 16.5 17 17.5 18 18.5 19, 20 20.5 21 21.5, 24 24.5 25 25.5 26 26.5, 28 28.5 29 29.5 30, 32 32.5 33 33.5 34 34.5 35, 36 36.5 37, 40, 42, 44 44.5 45 45.5, 48 48.5 49",
     "sanrio": "1 1.5, 3 3.5, 5 5.5 6, 8 8.5 9, 10 10.5 11 11.5, 12 12.5 13 13.5, 16 16.5 17, 20 20.5 21 21.5, 24 24.5 25 25.5 26, 28 28.5 29, 32 32.5 33 33.5 34, 36 36.5 37 37.5 38 38.5",
     "nerune": "0 0.5 1 1.5 2 2.5 3 3.5, 4 4.5 5 5.5 6 6.5 7 7.5, 8 8.5 9 9.5 10 10.5 11 11.5, 12 12.5 13, 16 16.5 17 17.5 18 18.5 19, 20 20.5 21 21.5 22 22.5, 26 26.5, 28 28.5 29 29.5",
+    "hayashi": "0 0.5, 1, 2 2.5, 3, 4 4.5, 5, 6 6.5, 7, 12 12.5 13 13.5, 16 16.5, 17, 18 18.5, 19, 20 20.5, 21, 22 22.5, 23, 28 28.5 29 29.5, 32 32.5 33 33.5, 36 36.5 37 37.5, 40, 44, 46 46.5 47",
+    "men": "0 1 2 3, 4 5 6, 8 8.5 9 9.5 10 10.5 11, 12 12.5 13 13.5, 16 16.5 17.5, 20 20.5 21.5, 24 24.5 26 26.5 27 27.5, 28 28.5 29 29.5 30 30.5 31",
+    "chuka": "0 0.5 1 1.5, 2 3, 4 5 6, 8 9, 10 11, 12 13 14, 16 17 18, 20 21 22, 24 25, 26 26.5 27 27.5, 28 28.5 29 29.5",
+    "nanaland-jp": "1, 3, 5, 7, 9 9.5, 11, 12, 13 13.5 14 14.5",
+    "bunmeido": "0 0.5 1 1.5 2 2.5, 4 5 5.5 6 6.5, 8 9 9.5 10 10.5 11, 12 13 14, 16 17 18, 20 21 22, 24 25 25.5 26 26.5 27, 28 29 30",
+    "tales": "1 1.5, 3 3.5, 5 5.5, 7 7.5, 9 9.5, 11 11.5 12, 13 13.5 14 14.5 15",
+    "god": "1 1.5 2, 3 3.5, 5 5.5 6, 7 7.5, 9 9.5 10, 11 11.5, 13 13.5 14 14.5",
+    "kahen-unnamed": "0 0.5 1, 2 2.5, 4 5 6, 8 8.5 9 9.5 10 10.5, 12 12.5 13 14, 16 16.5 17 17.5 18 18.5, 20 20.5 21 21.5 22 22.5, 24 24.5 25 25.5 26 26.5 27 27.5, 28 28.5 29 29.5 30",
+    "blend": "0 0.5 1 1.5 2 2.5, 4 4.5 5 5.5 6, 8 8.5 9 9.5 10 10.5, 12 12.5 13 13.5 14 14.5, 16 16.5 17 17.5 18 18.5, 20 20.25 20.5 21 21.5 22 22.5, 24, 26 26.5, 28 28.5 29 30",
 }
 
-CLAPS = {"douyou": [28]}
+CLAPS = {"douyou": [28], "hayashi": [9, 9.5, 10, 11, 25, 25.5, 26, 27]}
 
 
 def held(words, claps, until):
@@ -133,7 +225,7 @@ def clips(slug, item):
     for video, kind, _, zero, bpm in TAKES[slug]:
         title, channel = VIDEOS[video]
         beat = 60 / bpm
-        yield {"video": video, "title": title, "channel": channel, "kind": kind, "start": round(max(0, zero - (item["lead"] + 1) * beat), 2),
+        yield {"video": video, "title": title, "channel": channel, "kind": "guide" if kind == "alone" else kind, "start": round(max(0, zero - (item["lead"] + 1) * beat), 2),
                "end": round(zero + (item["beats"] + 1) * beat, 2), "beatZero": round(zero, 3), "bpm": bpm,
                **({"endingEnd": round(zero + item["ending"]["beats"] * beat, 2)} if video in ENDINGS.get(slug, [[]])[-1] else {})}
 
@@ -144,12 +236,12 @@ def confirm(slug, item):
         moved(slug, item)
     if slug not in TAKES:
         return item
-    tempos = [take[4] for take in TAKES[slug]]
+    tempos = [take[4] for take in TAKES[slug] if take[1] != "alone"] or [item["bpm"]]
     item = {key: value for key, value in item.items() if key != "takenFrom"}
-    return {**item, "bpm": round(sorted(tempos)[len(tempos) // 2]), "bpmRange": [round(min(tempos)), round(max(tempos))], "takes": len(tempos), "clips": list(clips(slug, item))}
+    return {**item, "bpm": round(sorted(tempos)[len(tempos) // 2]), "bpmRange": [round(min(tempos)), round(max(tempos))], "takes": len(TAKES[slug]), "clips": list(clips(slug, item))}
 
 
 if __name__ == "__main__":
     for name, takes in TAKES.items():
-        assert all(take[0] in VIDEOS and take[1] in ("live", "guide") and take[2] >= 2.4 for take in takes), name
+        assert all(take[0] in VIDEOS and take[1] in ("live", "guide", "alone") and take[2] >= 2.4 for take in takes), name
     print(len(TAKES), "MIXes checked in", sum(map(len, TAKES.values())), "recordings")

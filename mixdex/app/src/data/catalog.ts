@@ -15,6 +15,7 @@ const TIER2 = [
 ];
 
 const FAMILIES: string[][] = [
+  ['nanaland', 'nanaland-jp', 'nanaland-ainu'],
   ['standard', 'standard-10', 'standard-ura', 'standard-3'],
   ['japanese', 'japanese-10', 'jp-short', 'jp-torahi', 'jp-gyaku', 'jp-baisoku', 'jp-3x'],
   ['ainu-zenkyou', 'ainu', 'ainu-baisoku'],
@@ -48,7 +49,7 @@ const REFERENCES: { slugs: string[]; title: string; url: string }[] = [
       'myohon-driver', 'kahen-orig', 'kahen-4ren', 'kahen-2', 'ainu-nichi', 'tsubasa', 'hogwarts',
       'ultimate', 'jp-3x', 'kahen-unnamed', 'kahen-mange', 'kahen-favoria', 'jp-baisoku', 'ainu-baisoku',
       'blend', 'karan', 'hanabi', 'shichifuku', 'tales', 'gokui', 'konton-short', 'ashura-konton',
-      'tata-3', 'tata-3-full', 'chikipa', 'deastage', 'deastage-en', 'sakuma', 'nanaland', 'moucarry',
+      'tata-3', 'tata-3-full', 'chikipa', 'deastage', 'deastage-en', 'sakuma', 'nanaland', 'nanaland-jp', 'nanaland-ainu', 'moucarry',
       'kishoten', 'god', 'kuji', 'itsuikuno', 'yoshiikuzo', 'morimitsuko', 'encore', 'zettai', 'pan',
       'pan-2', 'bunmeido', 'excalibur', 'pegasus', 'magic', 'burning', 'gundam', 'men', 'pizza',
       'mermaid', 'accele', 'eto', 'seiza', 'douyou', 'sankaku', 'gachikoi', 'gachikoi-short',

@@ -1,6 +1,6 @@
 # Measured rhythms
 
-Last measured on 2026-12-28. **64 MIXes have a rhythm from a recording.** 68 more follow a written version, and MIXDEX links the page on each of them. Three longer versions (10 bars) use the rhythm of their MIX with its ending. The other 49 keep their words, without a rhythm and without a voice.
+Last measured on 2026-12-28. **98 MIXes have a rhythm from a recording.** 51 more follow a written version, and MIXDEX links the page on each of them. Three longer versions (10 bars) use the rhythm of their MIX with its ending. The other 34 keep their words, without a rhythm and without a voice.
 
 ## Method
 
@@ -55,7 +55,7 @@ A hit is what people shout as one sound: ん, a lengthened vowel, small っ and 
 | キャプテン翼可変3連 | `tsubasa` | 64 | 4 | 5.9 | 180 to 209 |
 | スペイン（2連～3連） | `spanish-3` | 32 | 1 | 2.8 | 176 to 176 |
 | 絶対領域なやつ | `zettai` | 64 | 2 | 4.5 | 170 to 185 |
-| イタリア | `italian` | 16 | 1 | 2.4 | 169 to 169 |
+| イタリア | `italian` | 16 | 2 | 4.7 | 169 to 169 |
 | 阿修羅混沌 | `ashura-konton` | 32 | 1 | 5.4 | 180 to 180 |
 | アルティメットMIX | `ultimate` | 64 | 3 | 14.6 | 181 to 190 |
 | 中国 | `chinese` | 16 | 1 | 2.8 | 160 to 160 |
@@ -88,8 +88,36 @@ A hit is what people shout as one sound: ん, a lengthened vowel, small っ and 
 | ねるねるねるねMIX | `nerune` | 32 | 1 | 3.1 | 170 to 170 |
 | 中国版アッチェレ終幕ジャパ可変 | `chinese-accele` | 64 | 1 | 10.1 | 175 to 175 |
 | 可変3連（ワイパーキャンセル） | `kahen-waipa` | 64 | 2 | 9.8 | 177 to 200 |
+| 林先生MIX | `hayashi` | 48 | 3 | 6.8 | 180 to 188 |
+| 麺MIX | `men` | 32 | 1 | 5.1 | 170 to 170 |
+| 極意 | `gokui` | 36 | 1 | 6.1 | 186 to 186 |
+| テイルズ | `tales` | 16 | 1 | 6.4 | 186 to 186 |
+| ガチ恋（ショート） | `gachikoi-short` | 32 | 1 | 6.5 | 170 to 170 |
+| ガチ恋可変3連 | `gachikoi-kahen` | 64 | 2 | 6.5 | 181 to 181 |
+| スタジャパアイヌ混合 | `blend` | 32 | 1 | 4.2 | 170 to 170 |
+| ジャパニーズ3倍速可変 | `jp-3x` | 32 | 2 | 6.4 | 170 to 170 |
+| チスパ可変 | `kahen-unnamed` | 32 | 3 | 6.2 | 188 to 208 |
+| マザコン | `mazakon` | 64 | 1 | 6.4 | 170 to 170 |
+| 中華料理MIX | `chuka` | 32 | 1 | 5.7 | 196 to 196 |
+| 文明堂 | `bunmeido` | 32 | 1 | 6.0 | 196 to 196 |
+| ナナランド | `nanaland` | 16 | 1 | 5.8 | 186 to 186 |
+| ナナランド（ジャパニーズ） | `nanaland-jp` | 16 | 1 | 6.2 | 182 to 182 |
+| G.O.D（神激） | `god` | 16 | 1 | 2.9 | 170 to 170 |
+| ロシア | `russian` | 16 | 1 | 4.3 | 186 to 186 |
+| チェルガ口上 | `cheruga` | 32 | 2 | 7.5 | 170 to 170 |
+| ガチ恋口上（真） | `gachikoi-shin` | 64 | 2 | 6.8 | 170 to 170 |
+| 裏イタリア | `italian-ura` | 36 | 1 | 4.9 | 186 to 186 |
+| 可変3連2 | `kahen-2` | 64 | 1 | 5.4 | 206 to 206 |
+| 米MIX | `kome` | 32 | 1 | 4.3 | 170 to 170 |
+| パン2 | `pan-2` | 32 | 1 | 5.3 | 168 to 168 |
+| ピザMIX | `pizza` | 20 | 1 | 4.3 | 186 to 186 |
+| ポルトガル語MIX | `portuguese` | 16 | 2 | 5.4 | 186 to 186 |
+| 七福神 | `shichifuku` | 16 | 1 | 5.4 | 186 to 186 |
+| スタンダード3連 | `standard-3` | 48 | 1 | 4.8 | 186 to 186 |
+| 裏スタンダード | `standard-ura` | 32 | 1 | 4.8 | 186 to 186 |
+| 闇MIX | `yami` | 16 | 1 | 5.1 | 182 to 182 |
 
-Only one recording: スペイン（1連で終わるやつ）、ドイツ、いつ行くの？、ドイツ3連、スペイン（2連～3連）、阿修羅混沌、中国、ディアステ、妄キャリ、桜並木の口上（蜂蜜★皇帝）、童謡、森光子 口上、サクマー（drop）、干支、花火、ガチ恋（まねケチャありきたりな言葉で）、まねケチャ君が笑えば（深瀬加入期）、アイヌ（倍速可変）、アイヌ語MIX（10小節・本家）、時折マーメイド、ミョーホンドライバー広場、ダンソンMIX、どんぐりたけしMIX、勘定奉行MIX、サンリオMIX、ﾃﾞﾝｼｬMIX、繋がりタイガー、修造口上、ぷんぷく侍、ポケモン口上、ロケット団口上、ガチ恋あいうえお、ガチ恋ヨルバ（逆打ち）、ねるねるねるねMIX、中国版アッチェレ終幕ジャパ可変。
+Only one recording: スペイン（1連で終わるやつ）、ドイツ、いつ行くの？、ドイツ3連、スペイン（2連～3連）、阿修羅混沌、中国、ディアステ、妄キャリ、桜並木の口上（蜂蜜★皇帝）、童謡、森光子 口上、サクマー（drop）、干支、花火、ガチ恋（まねケチャありきたりな言葉で）、まねケチャ君が笑えば（深瀬加入期）、アイヌ（倍速可変）、アイヌ語MIX（10小節・本家）、時折マーメイド、ミョーホンドライバー広場、ダンソンMIX、どんぐりたけしMIX、勘定奉行MIX、サンリオMIX、ﾃﾞﾝｼｬMIX、繋がりタイガー、修造口上、ぷんぷく侍、ポケモン口上、ロケット団口上、ガチ恋あいうえお、ガチ恋ヨルバ（逆打ち）、ねるねるねるねMIX、中国版アッチェレ終幕ジャパ可変、麺MIX、タケミンオリジナルパーフェクト、極意、テイルズ、ガチ恋（ショート）、スタジャパアイヌ混合、マザコン、中華料理MIX、文明堂、ナナランド、ナナランド（ジャパニーズ）、G.O.D（神激）、ロシア、イタリア3連、裏イタリア、可変3連2、米MIX、ハングル、黒服、パン2、ピザMIX、七福神、スタンダード3連、裏スタンダード、ベトナム、闇MIX。
 
 - **Written scores beat a crowd that drags.** 音質派 publishes scores of the basic MIXes ([beginner guide](https://xn--nzwp98desh.com/post/2019/01/06/1741/)). ガチ恋口上 matches them sound by sound. 日本語MIX did not: the measurement had put ラ and all of 火 three quarters of a beat late, because crowds come in late and an "h" is heard late. The score has 虎 on beat 2 and 火 on beat 4, and that fits better in 5 of 5 recordings. Compare with a score before trusting a quarter-beat shift.
 - **Short words** of two sounds (トラ, アマ, チャペ) take half a beat between them, in every MIX. Words that end on a long vowel (タイガー) keep the later second sound.
@@ -173,27 +201,35 @@ What is popular was taken from the yearly vote of 音質派 (今年の流行mix�
 
 The words and the lines of the MIXes without a recording were compared with all 571 posts of the site. **Every line on the site is two bars long.** 裏ヨルバ and ヨルバ語3連 were eight beats too short because of that, and イジヤ came two beats late in ヨルバ.
 
+## Short guides of one MIX each
+
+The channel 全日本チェキ券足りない連合「全チェキ」 has about 430 shorts, most of them one MIX called by one or two people with its name and words on the screen. They settled 34 MIXes on 2026-12-28, 16 of them from the 49 that had been guesses. Most have no music, so `solo.py` leaves the tempo free. It tries every tempo and every start, and then lets every word move by itself.
+
+- Such a clip proves the distances between the words. The tempo is only the caller's, and it is marked `alone` in `recorded.py` so that it does not count.
+- 林先生MIX is called 林修MIX by most people. Its rhythm is that of いつ行くの, and its claps come on 9, 9½, 10 and 11.
+- Words were corrected to what is called: ロシア has シンテス and no バーバラ, 神激 has セレネ, 文明堂 begins with お前が1番, 3倍速 says センイ in full. ナナランド is three MIXes; nobody calls the アイヌ one in a clip, so it has words only.
+- イタリア is on the beat in its clip as well, as decided against the late crowd.
+- There are clips of MIXes that MIXDEX does not have, for example 裏ロシア, 大蛇丸, お酒, 桜 and 七大罪.
+
 ## Looked for, not clear enough
 
 | MIX | id | What was found |
 |---|---|---|
-| ベトナム | `vietnamese` | Two captioned recordings, z 2.2 and 2.1, both on the same rhythm |
-| タケミン | `takemin` | One, z 1.7 |
 | ファボリアスター | `favoria`, `kahen-favoria` | Three captioned recordings, best z 1.8 |
-| ハングル | `korean` | One captioned recording, z 1.6 |
 | 混沌（折り返し） | `konton-gyaku` | Four captioned recordings, best z 2.1, at the place the captions show |
-| 黒服 | `kurofuku` | One, z 2.0. A second one has no music to count on. |
 | ナナランド | `nanaland` | First third only, z 2.0 |
-| イタリア3連 | `italian-3` | One captioned recording, best z 2.0 |
 | いろは唄 | `iroha` | One lesson, z 2.0 |
 | 睡蓮花 | `suirenka` | One, z 1.9 |
 | まねケチャきみわずらい | `manekecha-kimiwazurai` | One, z 1.7 |
-| ゴージャス、宮本武蔵 | `gorgeous`, `musashi` | Official live videos, no clear call |
+| ゴージャス | `gorgeous` | One titled clip, z 2.7, but half a beat off the music and 4 words of 19 elsewhere |
+| 宮本武蔵 | `musashi` | Official live videos, no clear call |
 | ヒンディーアッチェレ | `hindi-accele` | One captioned recording, z 1.3 |
-| アンコール | `encore` | Two calls without music, so there is no beat to measure against |
+| アンコール | `encore` | One titled crowd: every アンコール takes four beats, on 0, 1 and 2 (z 6.8). Where しゃー行くぞ follows is not clear, three places score the same. |
+| 吉幾三 | `yoshiikuzo` | One titled clip in a car, z 2.4 at the tempo of the music, 4 of 6 words elsewhere |
+| 三角関数、日体大、世界平和、転調、うんち3連 | `sankaku`, `nittaidai`, `world-peace`, `tenchou`, `tata-3-full` | Titled clips, z 3 to 5, but only part of the words in place or only part of the MIX called |
+| タイ | `thai` | Only the first half is called, in a crowd |
 | フィーバーコール | `chape-tora` | No recording found |
 | ドイツキャンセル裏ドイツキャンセルイタリア | `german-cancel` | One crowd, z 2.6 at the wrong bar |
-| 意味不アイアイ | `aiai` | Two captioned recordings, z 2.2 and 2.1. The site also writes down the beat of every あい, and ours are the same. |
 | 意味不アニメ、意味不愛してる | `anime`, `aishiteru` | One each. Three or more tempos fit equally well, because every sound is the same. |
 | 日体大 | `nittaidai` | Two, z 2.2 and 2.4 at a tempo that is not the song's |
 | 可変3連（4連） | `kahen-4ren` | One without captions, z 3.0, not at the place the site names |
@@ -350,3 +386,48 @@ Where to look first: the 音質派 channels, the summary videos of 真っ白な�
 | `kahen-waipa` | [fUf9ggsT81M](https://www.youtube.com/watch?v=fUf9ggsT81M&t=91s) | guide | 9.8 | 92.4 s |
 | `kahen-waipa` | [fflj6SjuEio](https://www.youtube.com/watch?v=fflj6SjuEio&t=515s) | live | 6.8 | 516.6 s |
 | `tsubasa` | [TeW1KNa1JNc](https://www.youtube.com/watch?v=TeW1KNa1JNc&t=192s) | live | 5.9 | 193.4 s |
+| `italian` | [XxKgWIk9S6M](https://www.youtube.com/watch?v=XxKgWIk9S6M&t=5s) | alone | 4.7 | 6.1 s |
+| `hayashi` | [echMZbunLMM](https://www.youtube.com/watch?v=echMZbunLMM&t=0s) | alone | 4.7 | 0.9 s |
+| `hayashi` | [vblmhpwxP4g](https://www.youtube.com/watch?v=vblmhpwxP4g&t=2s) | guide | 5.2 | 3.6 s |
+| `hayashi` | [AbB53_SDqHE](https://www.youtube.com/watch?v=AbB53_SDqHE&t=12s) | guide | 6.8 | 13.3 s |
+| `men` | [xPyjO526EEk](https://www.youtube.com/watch?v=xPyjO526EEk&t=0s) | alone | 5.1 | 0.4 s |
+| `takemin` | [pCBy0ulSI1o](https://www.youtube.com/watch?v=pCBy0ulSI1o&t=2s) | alone | 5.0 | 3.4 s |
+| `gokui` | [ZYUGw38Huvs](https://www.youtube.com/watch?v=ZYUGw38Huvs&t=4s) | alone | 6.1 | 5.3 s |
+| `tales` | [l2XQKgfDjWc](https://www.youtube.com/watch?v=l2XQKgfDjWc&t=6s) | alone | 6.4 | 7.3 s |
+| `gachikoi-short` | [iG42IVW6hKY](https://www.youtube.com/watch?v=iG42IVW6hKY&t=1s) | alone | 6.5 | 2.8 s |
+| `gachikoi-kahen` | [0gtK7upRXaQ](https://www.youtube.com/watch?v=0gtK7upRXaQ&t=0s) | alone | 6.5 | 1.7 s |
+| `gachikoi-kahen` | [qz1NIN5zOAk](https://www.youtube.com/watch?v=qz1NIN5zOAk&t=1s) | guide | 5.4 | 2.9 s |
+| `blend` | [6thbZJMZL8M](https://www.youtube.com/watch?v=6thbZJMZL8M&t=1s) | alone | 4.2 | 2.0 s |
+| `jp-3x` | [RqD88Zhzqos](https://www.youtube.com/watch?v=RqD88Zhzqos&t=0s) | alone | 4.9 | 1.3 s |
+| `jp-3x` | [4zgPDgnwX_0](https://www.youtube.com/watch?v=4zgPDgnwX_0&t=3s) | alone | 6.4 | 4.8 s |
+| `kahen-unnamed` | [0Ru3na4HbPQ](https://www.youtube.com/watch?v=0Ru3na4HbPQ&t=0s) | guide | 6.2 | 1.4 s |
+| `kahen-unnamed` | [5oQHXMFJg2w](https://www.youtube.com/watch?v=5oQHXMFJg2w&t=7s) | guide | 5.2 | 8.3 s |
+| `kahen-unnamed` | [xhlWweeWB1U](https://www.youtube.com/watch?v=xhlWweeWB1U&t=1s) | alone | 5.8 | 2.2 s |
+| `mazakon` | [culsLU5grF0](https://www.youtube.com/watch?v=culsLU5grF0&t=1s) | alone | 6.4 | 2.8 s |
+| `chuka` | [-JVSEzruz0w](https://www.youtube.com/watch?v=-JVSEzruz0w&t=4s) | guide | 5.7 | 5.7 s |
+| `bunmeido` | [dErdj2z_MpI](https://www.youtube.com/watch?v=dErdj2z_MpI&t=2s) | guide | 6.0 | 3.5 s |
+| `nanaland` | [BISVSV8Kp9o](https://www.youtube.com/watch?v=BISVSV8Kp9o&t=6s) | alone | 5.8 | 7.4 s |
+| `nanaland-jp` | [oxs9fB8lu88](https://www.youtube.com/watch?v=oxs9fB8lu88&t=4s) | guide | 6.2 | 5.6 s |
+| `god` | [Jj_CCnKa8W4](https://www.youtube.com/watch?v=Jj_CCnKa8W4&t=1s) | guide | 2.9 | 2.8 s |
+| `russian` | [f1LjOjId494](https://www.youtube.com/watch?v=f1LjOjId494&t=5s) | alone | 4.3 | 6.5 s |
+| `aiai` | [4KeMwihCWqs](https://www.youtube.com/watch?v=4KeMwihCWqs&t=2s) | alone | 2.8 | 3.1 s |
+| `aiai` | [uPwqByRr4P0](https://www.youtube.com/watch?v=uPwqByRr4P0&t=19s) | guide | 2.5 | 20.8 s |
+| `cheruga` | [D4nWJcek1Ds](https://www.youtube.com/watch?v=D4nWJcek1Ds&t=7s) | alone | 7.5 | 8.1 s |
+| `cheruga` | [uoHSE3uBAQo](https://www.youtube.com/watch?v=uoHSE3uBAQo&t=1s) | alone | 5.2 | 2.0 s |
+| `gachikoi-shin` | [VdLQ9y_BkTI](https://www.youtube.com/watch?v=VdLQ9y_BkTI&t=1s) | alone | 6.8 | 2.4 s |
+| `gachikoi-shin` | [UEUZsElhZ30](https://www.youtube.com/watch?v=UEUZsElhZ30&t=0s) | alone | 6.2 | 1.4 s |
+| `italian-3` | [kJ5bW_-zW1c](https://www.youtube.com/watch?v=kJ5bW_-zW1c&t=4s) | alone | 5.2 | 5.3 s |
+| `italian-ura` | [hwVqPOb5iKQ](https://www.youtube.com/watch?v=hwVqPOb5iKQ&t=4s) | alone | 4.9 | 5.8 s |
+| `kahen-2` | [QF8Lev3rkSg](https://www.youtube.com/watch?v=QF8Lev3rkSg&t=0s) | guide | 5.4 | 1.9 s |
+| `kome` | [DnmBGAzovgU](https://www.youtube.com/watch?v=DnmBGAzovgU&t=0s) | alone | 4.3 | 1.8 s |
+| `korean` | [UL1xvhnz_Bo](https://www.youtube.com/watch?v=UL1xvhnz_Bo&t=6s) | alone | 6.4 | 7.6 s |
+| `kurofuku` | [Qi9ZypUQTIg](https://www.youtube.com/watch?v=Qi9ZypUQTIg&t=7s) | alone | 6.0 | 8.7 s |
+| `pan-2` | [B385VWNWHOM](https://www.youtube.com/watch?v=B385VWNWHOM&t=0s) | alone | 5.3 | 1.5 s |
+| `pizza` | [GXGZkX21lf0](https://www.youtube.com/watch?v=GXGZkX21lf0&t=6s) | alone | 4.3 | 7.2 s |
+| `portuguese` | [aO2L5saUquU](https://www.youtube.com/watch?v=aO2L5saUquU&t=4s) | alone | 5.4 | 5.4 s |
+| `portuguese` | [yRE2FqwvGj4](https://www.youtube.com/watch?v=yRE2FqwvGj4&t=5s) | alone | 4.2 | 6.8 s |
+| `shichifuku` | [NiMwXvbWGEU](https://www.youtube.com/watch?v=NiMwXvbWGEU&t=4s) | alone | 5.4 | 5.6 s |
+| `standard-3` | [DDlbS4I5j1Y](https://www.youtube.com/watch?v=DDlbS4I5j1Y&t=4s) | alone | 4.8 | 5.4 s |
+| `standard-ura` | [NBQDa0iY6OU](https://www.youtube.com/watch?v=NBQDa0iY6OU&t=4s) | alone | 4.8 | 5.3 s |
+| `vietnamese` | [x1Eu5VKqZhk](https://www.youtube.com/watch?v=x1Eu5VKqZhk&t=1s) | alone | 6.1 | 2.6 s |
+| `yami` | [85kgnFfLeKA](https://www.youtube.com/watch?v=85kgnFfLeKA&t=5s) | guide | 5.1 | 6.8 s |

@@ -26,7 +26,7 @@ export const SEED_TEXT: string = String.raw`
 木暮 諸行 ワールドカオス
 
 # Hayashi-sensei MIX / 林先生MIX | Basic | 0 |  | pending | id=hayashi
-> No provided source documents this full named chant or call-and-response. The Ginga article separately documents a repeated うりゃおい lead-in, but does not attribute this stanza to Hayashi or verify its placement.
+> Also called 林修MIX. スタンダードMIX usually follows it.
 ウリャ オイ ウリャ オイ
 ウリャ オイ ウリャ オイ
 👏 👏 👏 👏
@@ -331,11 +331,11 @@ export const SEED_TEXT: string = String.raw`
 ハイトゥンシナーイ
 
 # Russian MIX / ロシア | Language Variant | 0 |  | id=russian
-> The rhythm is uncertain in the source memo.
+> As called in the recordings. An older memo has キビェル for シンテス, and バーバラ after モーリェ.
 チーグル アゴーニ
-キビェル ヴァラクノ
-モーリェ バーバラ
-ヴィバラツィヤ ヒーミャ
+シンテス ヴァラクノ
+モーリェ ヴィバラツィヤ
+ヒーミャ
 [リターチ ウダリェニエ]
 
 # Vietnamese MIX / ベトナム | Language Variant | 0 |  | id=vietnamese
@@ -533,14 +533,14 @@ export const SEED_TEXT: string = String.raw`
 海女虎人造(あまとらじんぞう)
 海女虎化繊(あまとらかせん)
 除去虎人造(じょきょとらじんぞう)
-海女繊維虎(あませんとら)
+海女繊維虎(あませんいとら)
 
-海女繊維除去飛(あませんじょきょとび)
-振動繊維化繊飛(しんせんかせとび)
+海女繊維除去飛(あませんいじょきょとび)
+振動繊維化繊飛(しんどうせんいかせんとび)
 除去虎振動(じょきょとらしんどう)
 海女虎火(あまとらひ)
 
-# Kahen (Unnamed) / 可変（そのうち名前つける） | Advanced | 0 |  | id=kahen-unnamed
+# Chispa Kahen / チスパ可変 | Advanced | 0 |  | id=kahen-unnamed
 チスパ ジャーマ
 舞農場
 チャペ虎タイガー
@@ -548,7 +548,7 @@ export const SEED_TEXT: string = String.raw`
 
 除去飛除去
 虎虎虎
-振繊除去飛
+振繊除去飛(しんどうせんいじょきょとび)
 海女虎火
 
 # Kahen (Mange) / 可変（まんげ） | Advanced | 0 |  | id=kahen-mange
@@ -838,11 +838,13 @@ export const SEED_TEXT: string = String.raw`
 ネイチャー ウインド
 ラブリー
 
+# Nanaland (Japanese) / ナナランド（ジャパニーズ） | Theme | 0 |  | id=nanaland-jp
 陽 炎
 星(せい) 水
 緑 風(ふう)
-愛ナナランド
+愛 ナナランド
 
+# Nanaland (Ainu) / ナナランド（アイヌ） | Theme | 0 |  | id=nanaland-ainu
 チュプ ウヒュイ
 ノチウ ワッカ
 カムイ レラ
@@ -869,7 +871,7 @@ export const SEED_TEXT: string = String.raw`
 【発動】よっしゃ降臨
 アテナ ゼウス
 アレス ガイア
-セレス カオス
+セレネ カオス
 ヘリオス
 
 # Kuji Chant / 九字 | Koujou | 0 |  | phrases | id=kuji
@@ -985,8 +987,14 @@ export const SEED_TEXT: string = String.raw`
 パン祭り
 
 # Bunmeido / 文明堂 | Theme | 0 |  | id=bunmeido
-カステラ1番
+> As called in the recording. The jingle it comes from begins with カステラ1番.
+お前が1番(おまえがいちばん)
 電話は2番
+3時のおやつは
+文明堂
+
+文明堂
+文明堂
 3時のおやつは
 文明堂
 
