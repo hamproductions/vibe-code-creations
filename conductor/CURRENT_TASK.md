@@ -35,6 +35,13 @@ Request: repair the words that speech recognition does not understand with bette
 
 UIZZE, free search on 2026-12-28 for lyrics, karaoke and listen-and-repeat: only icons and marketing pages came back, so the earlier reference (one phrase, docked actions) stays the basis.
 
+State: committed on the local branch `mixdex-learn`, not pushed. Voices: the 105 files of 35 MIXes replaced, `VOICE_VERSION` 7, 4 words left (see `rhythms.md`).
+
+- Every line of every rhythm on the stage: 1,215 of 1,215 fit at 360x640 and 844x390, in both scripts. No words collide in the list at 360 and 390px. 149 of 149 play. Unit tests 11 of 11, types and build clean.
+- Sweeps that change the link must wait 55 ms per step: Chrome drops more than 200 changes in 10 seconds without a word.
+- Independent review: round 1 found 4 defects, round 2 found 8 (none high, 3 older than this change). All 12 were confirmed and fixed. The fixes of round 2 were replayed by the author, not by a third reviewer.
+- Not tested: a physical phone, Safari, a real screen reader. Nobody has judged the voices by ear.
+
 ## Rules
 
 - Rhythm data comes only from `mixdex/research/scripts`. No guesses: a rhythm needs a clear recording or a page that writes the MIX line by line (`written`). Everything else shows words only. Lines start on the bar.
@@ -45,7 +52,7 @@ UIZZE, free search on 2026-12-28 for lyrics, karaoke and listen-and-repeat: only
 ## Verification
 
 - Every measured rhythm scored z 2.4 or more in a recording whose captions or title name the MIX.
-- Voices: 447 of 447 files have the length of their rhythm, no word starts more than 5 ms off its beat, and the sound on the beat is the loud one in 94 % of the pairs. Speech recognition heard every different word (`listen.py`): 35 words were repaired, 29 stay unclear at every speed.
+- Voices: 447 of 447 files have the length of their rhythm, no word starts more than 5 ms off its beat, and the sound on the beat is the loud one in 94 % of the pairs. Speech recognition heard every different word (`listen.py`): 4 words stay unclear at every speed.
 - Production build: types clean, unit tests 11 of 11. 149 of 149 rhythms open at 390px and no word runs into the next one or off the page. All 149 play in the page.
 
 ## Open
