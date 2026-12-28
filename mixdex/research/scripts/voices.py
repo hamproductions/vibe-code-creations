@@ -40,6 +40,12 @@ EVEN, MOST_GAIN = 0.75, 3.0
 STRESS, VOICED_LENGTH, VOICE_TOP = 1.25, 0.08, 3000
 HISS = ("s", "sh", "ts", "ch")
 PRE, RUN_UP = 5 * 256 / 24000, 13 * 256 / 24000
+RUN_UP_SOUND = {"a": "マ", "i": "ミ", "u": "ム", "e": "メ", "o": "モ"}
+# Said without the raised melody: two recognisers understand these words only then (listen.py).
+CALM = {
+    "アグ", "アマ", "アルティフィシャル", "アーティフィシャル", "アーボ", "イエスクレイパー", "イシェオウォエニヤン", "オシト", "オーコー", "キタリユー", "クレルヒトワイル", "シベー", "ジンセイアラスカ", "ストストストスト",
+    "チャペ", "ティグリス", "ナウダ", "ナニヌネノ", "ニルティヤ", "ハイニー", "パエゼデレ", "ファールフライ", "フェイ", "ベリエ", "ライ", "ララ",
+}
 
 
 def post(path, body=None, **query):
@@ -137,7 +143,7 @@ def stress(hits, levels, beats, opens):
 def say(words, following, spb, slowest):
     """The words of one breath. Returns the sound and the second of its first vowel.
 
-    The model swallows a vowel at the start of a word, so it gets a run-up (マ) that is cut off.
+    The model swallows a vowel at the start of a word, so it gets a run-up that is cut off: an m with the same vowel.
     """
     query = spoken(words[0]["text"])
     phrases = [part for word in words for part in spoken(word["text"])["accent_phrases"]]
@@ -153,8 +159,9 @@ def say(words, following, spb, slowest):
     opening = [mora["consonant_length"] or 0 for mora in moras]
     heights = [mora["pitch"] for mora in moras if mora["pitch"] > 0]
     middle = float(np.mean(heights)) if heights else math.log(300)
-    for mora in moras:
-        if mora["pitch"] > 0:
+    calm = [word["text"] in CALM for word in words for _ in word["at"]]
+    for mora, plain in zip(moras, calm):
+        if mora["pitch"] > 0 and not plain:
             mora["pitch"] = middle + (mora["pitch"] - middle) * MELODY + LIFT
     length = lambda some: sum((mora["consonant_length"] or 0) + mora["vowel_length"] for mora in some)
     natural = [length(moras[a:b]) - opening[a] + opening[b] for a, b in zip(heads, heads[1:])]
@@ -172,7 +179,8 @@ def say(words, following, spb, slowest):
     if moras[0]["consonant"]:
         moras[0]["consonant_length"] = round(moras[0]["consonant_length"] / FRAME) * FRAME
     first = moras[0]["consonant_length"] or 0
-    run_up = [] if moras[0]["consonant"] else [{"text": "マ", "consonant": "m", "consonant_length": 6 * FRAME, "vowel": "a", "vowel_length": RUN_UP, "pitch": moras[0]["pitch"] or middle}]
+    vowel = moras[0]["vowel"].lower() if moras[0]["vowel"].lower() in RUN_UP_SOUND else "a"
+    run_up = [] if moras[0]["consonant"] else [{"text": RUN_UP_SOUND[vowel], "consonant": "m", "consonant_length": 6 * FRAME, "vowel": vowel, "vowel_length": RUN_UP, "pitch": moras[0]["pitch"] or middle}]
     phrases[0]["moras"] = run_up + phrases[0]["moras"]
     phrases[0]["accent"] += len(run_up)
     for part in phrases:

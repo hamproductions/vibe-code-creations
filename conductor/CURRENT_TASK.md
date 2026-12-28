@@ -30,7 +30,7 @@
 ## Verification
 
 - Every measured rhythm scored z 2.4 or more in a recording whose captions or title name the MIX.
-- Voices: 396 of 396 files have the length of their rhythm, no word starts more than 5 ms off its beat, and the sound on the beat is the loud one in 93 % of the pairs.
+- Voices: 447 of 447 files have the length of their rhythm, no word starts more than 5 ms off its beat, and the sound on the beat is the loud one in 94 % of the pairs. Speech recognition heard every different word (`listen.py`): 35 words were repaired, 29 stay unclear at every speed.
 - Production build: types clean, unit tests 11 of 11. 149 of 149 rhythms open at 390px and no word runs into the next one or off the page. All 149 play in the page.
 
 ## Open
@@ -39,7 +39,7 @@
 - No recording calls the endings of ホグワーツ and ラスカル. Their rhythm is laid out and marked.
 - Beat 1 is open for トーマス, ドイツ3連 and ミョーホンドライバー広場.
 - Vote winners left out: 小池百合子口上, 名古屋式アイアイ, お会計.
-- Nobody has checked the new voices by ear. Not tested on a physical phone or in Safari.
+- Nobody has checked the voices by ear. Not tested on a physical phone or in Safari.
 - With the ending switched on, the line under a rhythm counts the bars of the ending as 本体.
 
 # Earlier: UI and UX overhaul

@@ -169,6 +169,13 @@ An ending fills two bars after the MIX. It is only given a rhythm where a record
 
 The sound on the beat is the loud one. ずんだもん stresses the second sound of トラ or アマ by herself, which puts the stress behind the beat: this was so in 54 % of all pairs of sounds. `stress` in `voices.py` turns it around, and short words get their accent on the first sound. 8 % are left, all of them whispered シ or ス. `stress.py` over all files is the check after every change of the voice. A whispered キ or ク on a beat is said with its vowel, so that the first sound of ギンガニ or スカイ is heard.
 
+`listen.py` lets two speech recognisers hear every different word at every speed (2026-12-28). They never hear 197 of the 1084 words right, even when ずんだもん says them plainly, so those say nothing. Of the other 887 words, 84 % of the clips were clear, now 86 %. Two causes were found by saying the unclear words alone in ten ways:
+
+- **The raised melody** (`MELODY`, `LIFT`) blurs some words. The 26 words in `CALM` are said without it. ナニヌネノ, ジンセイアラスカ, ファールフライ and チャペ got clearer.
+- **The run-up** before a word that starts with a vowel was always マ, and イーブイ came out as アイブイ. It has the vowel of the word now.
+
+Of the 135 words this touches, 35 are heard better and 9 worse. The 751 words it does not touch move by 14 up and 14 down, so that much is chance. Still unclear at every speed are 29 words, among them アペ, ピンガー, ウシ, チスパ, レンナ and ゴッデス. Leaving out the stress on the beat would make 8 more clear, but the stress matters more.
+
 ### Other voices, tried and stopped on 2026-12-28
 
 A crowd of shouting men with a ダミ声 was tried and stopped. ずんだもん stays. None of it is in the app.
