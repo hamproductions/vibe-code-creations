@@ -9,36 +9,56 @@ export interface Label {
   sub?: string;
 }
 
-const FACES = { main: ['900', '--font-jp'], sub: ['500', '--font-sans'] } as const;
 const PROBE = 100;
+/** The same families as --font-jp and --font-sans. Safari runs this before the stylesheet is there to be asked. */
+const FACES = {
+  main: `900 ${PROBE}px "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif`,
+  sub: `500 ${PROBE}px "Plus Jakarta Sans", "Noto Sans JP", system-ui, sans-serif`,
+};
 const pen = document.createElement('canvas').getContext('2d');
 const known = new Map<string, number>();
+const waiting = new Set<string>();
+const readers = new Set<() => void>();
 
-/** How wide a text is in its own face, as a share of the type size. */
+const forget = () => {
+  known.clear();
+  readers.forEach((read) => read());
+};
+window.addEventListener('load', forget);
+document.fonts.addEventListener('loadingdone', forget);
+
+/** Kana and kanji are one em wide, letters about two thirds. */
+const roughly = (text: string) =>
+  [...text].reduce((sum, char) => sum + (/[\u0000-\u024f]/.test(char) ? 0.66 : 1), 0);
+
+/** How wide a text is in its own face, as a share of the type size. Until that face has arrived, a safe guess. */
 export function widthInEm(text: string, face: keyof typeof FACES): number {
+  if (!pen || !text) return roughly(text);
   const key = `${face} ${text}`;
-  let width = known.get(key);
-  if (width === undefined) {
-    const [weight, family] = FACES[face];
-    if (pen) pen.font = `${weight} ${PROBE}px ${getComputedStyle(document.documentElement).getPropertyValue(family)}`;
-    width = pen ? pen.measureText(text).width / PROBE : text.length;
-    known.set(key, width);
+  const measured = known.get(key);
+  if (measured !== undefined) return measured;
+  const font = FACES[face];
+  if (!document.fonts.check(font, text)) {
+    if (!waiting.has(key)) {
+      waiting.add(key);
+      void document.fonts.load(font, text).then(forget, () => {});
+    }
+    return roughly(text);
   }
+  pen.font = font;
+  const width = pen.measureText(text).width / PROBE;
+  known.set(key, width);
   return width;
 }
 
-/** Counts the fonts that arrive, because every width changes with them. */
-export function useFonts(): number {
-  const [arrived, setArrived] = useState(0);
+/** Draws again when a font arrives, because every width changes with it. */
+export function useFonts(): void {
+  const [, setArrived] = useState(0);
   useEffect(() => {
-    const forget = () => {
-      known.clear();
-      setArrived((n) => n + 1);
-    };
-    document.fonts.addEventListener('loadingdone', forget);
-    return () => document.fonts.removeEventListener('loadingdone', forget);
+    const read = () => setArrived((n) => n + 1);
+    readers.add(read);
+    return () => void readers.delete(read);
   }, []);
-  return arrived;
 }
 
 function labelOf(word: RhythmWord, mix: MixItem, alone: boolean, script: ScriptMode, oshi: string): Label {

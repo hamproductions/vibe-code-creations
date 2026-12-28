@@ -35,12 +35,13 @@ Request: repair the words that speech recognition does not understand with bette
 
 UIZZE, free search on 2026-12-28 for lyrics, karaoke and listen-and-repeat: only icons and marketing pages came back, so the earlier reference (one phrase, docked actions) stays the basis.
 
-State: committed on the local branch `mixdex-learn`, not pushed. Voices: the 105 files of 35 MIXes replaced, `VOICE_VERSION` 7, 4 words left (see `rhythms.md`).
+State: published on 2026-12-29 with the owner's yes. Voices: the 105 files of 35 MIXes replaced, `VOICE_VERSION` 7, 4 words left (see `rhythms.md`).
 
 - Every line of every rhythm on the stage: 1,215 of 1,215 fit at 360x640 and 844x390, in both scripts. No words collide in the list at 360 and 390px. 149 of 149 play. Unit tests 11 of 11, types and build clean.
 - Sweeps that change the link must wait 55 ms per step: Chrome drops more than 200 changes in 10 seconds without a word.
 - Independent review: round 1 found 4 defects, round 2 found 8 (none high, 3 older than this change). All 12 were confirmed and fixed. The fixes of round 2 were replayed by the author, not by a third reviewer.
-- Not tested: a physical phone, Safari, a real screen reader. Nobody has judged the voices by ear.
+- Safari's engine (Playwright WebKit) runs the app before the stylesheet is applied and never fires `loadingdone`, so text was measured at 10px and came out far too big. The font names are in `rhythmLabels.ts` now, and a text is measured only once its font is there. Check every change of the stage in WebKit too.
+- Not tested: a physical phone, a real screen reader. Nobody has judged the voices by ear.
 
 ## Rules
 
