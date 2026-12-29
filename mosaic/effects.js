@@ -6,6 +6,8 @@ import { keepsShape } from "./soft-check.js";
 const MASK_ALPHA_THRESHOLD = 25;
 const OVERVIEW_SIDE = 1024;
 const BAND_POINTS = 1500000;
+// Up to this size the strength counts points of the photo. In a larger one a face has more points, so the blocks grow along.
+const REFERENCE_SIDE = 1600;
 
 export function bounds(region, width, height) {
   const x = Math.max(0, Math.min(width, Math.floor(region.x)));
@@ -118,7 +120,10 @@ function surroundings(strip, area, shift, size, reach, width, height) {
 // Covers the photo that is already drawn on `ctx`. Answers whether every cover really hides what is under it.
 // An edge that lies exactly between two blocks survives pixelation. Half a block further it does not.
 export function applyCovers(options) {
-  return coverWith(options, 0) || (options.type === "pixelate" && options.strength > 1 && coverWith(options, Math.floor(options.strength / 2)));
+  const { width, height } = options.ctx.canvas;
+  const strength = Math.round(options.strength * Math.max(1, Math.max(width, height) / REFERENCE_SIDE));
+  const scaled = { ...options, strength };
+  return coverWith(scaled, 0) || (options.type === "pixelate" && strength > 1 && coverWith(scaled, Math.floor(strength / 2)));
 }
 
 function coverWith({ ctx, image, covers, type, strength }, shift) {

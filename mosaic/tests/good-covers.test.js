@@ -50,3 +50,19 @@ for (const [name, make] of Object.entries(PICTURES))
           assert.ok(applyCovers({ ctx, image, covers, type, strength }), `${type}, strength ${strength}, picture ${i + 1}`);
         }
   });
+
+test('a large photo gets blocks that are larger by as much, a photo up to 1600 points the chosen ones', () => {
+  const blockIn = (width) => {
+    const canvas = makeCanvas();
+    Object.assign(canvas, { width, height: 40 });
+    const image = { naturalWidth: width, naturalHeight: 40, read: (x) => [(x * 97) % 256, (x * 57) % 256, (x * 23) % 256, 255] };
+    const ctx = canvas.getContext();
+    ctx.drawImage(image, 0, 0);
+    assert.ok(applyCovers({ ctx, image, covers: [{ kind: 'rectangle', x: 0, y: 0, width: 400, height: 40 }], type: 'pixelate', strength: 20 }));
+    const { data } = ctx.getImageData(0, 5, 400, 1);
+    let end = 1;
+    while (data[end * 4] === data[0] && data[end * 4 + 1] === data[1]) end++;
+    return end;
+  };
+  assert.deepEqual([800, 1600, 3200].map(blockIn), [20, 20, 40]);
+});
