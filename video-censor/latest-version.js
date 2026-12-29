@@ -16,10 +16,12 @@ export async function newerVersion() {
   }
 }
 
-// One automatic try per version: a server that still hands out the old page must not cause a loop.
+const tried = () => (sessionStorage.getItem(TRIED) ?? '').split('\n');
+
+// One automatic try per version: a server that still hands out the old page, or old and new in turn, must not cause a loop.
 export function wasTried(version) {
   try {
-    return sessionStorage.getItem(TRIED) === version;
+    return tried().includes(version);
   } catch {
     return true;
   }
@@ -27,7 +29,7 @@ export function wasTried(version) {
 
 export function loadVersion(version, settings) {
   try {
-    sessionStorage.setItem(TRIED, version);
+    sessionStorage.setItem(TRIED, [...tried(), version].join('\n'));
     sessionStorage.setItem(SETTINGS, JSON.stringify(settings));
   } catch (error) {
     console.warn('The settings could not be kept:', error);

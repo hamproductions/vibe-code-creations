@@ -34,3 +34,13 @@ test('one version is loaded by itself only once, and the settings come along', (
   assert.deepEqual(keptSettings({ style: 'pixelate', pixelSize: 25 }), { style: 'black', pixelSize: 25 });
   assert.deepEqual(keptSettings({ style: 'pixelate', pixelSize: 25 }), { style: 'pixelate', pixelSize: 25 });
 });
+
+test('a server that hands out the old and the new page in turn does not cause a loop', () => {
+  store.clear();
+  const automatic = ['new', 'old', 'new', 'old', 'new'].filter((version) => {
+    if (wasTried(version)) return false;
+    loadVersion(version, {});
+    return true;
+  });
+  assert.deepEqual(automatic, ['new', 'old']);
+});
