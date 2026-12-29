@@ -132,23 +132,31 @@ export function soften(map, w, h, r) {
 
 const smoothstep = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
+// How fast a person who is no longer found fades out of the memory. A detection that misses somebody for four frames
+// in a row does not show them.
+const FORGET = 0.1;
+
 // How much of each point has to be hidden, 0 to 1. Smoothing and soft edges only ever add cover: whatever this frame
 // shows of the target is hidden completely, also when the person has just moved there.
 export function hideMap({ person, w, h }, settings, memory, pixelsPerPoint, fresh) {
   const { target, smoothing, threshold, offset, feather } = settings;
+  if (target !== 'human' && target !== 'background') throw new Error(`Unknown choice: ${target}`);
   const human = target === 'human';
   const known = !fresh && memory.map && memory.w === w && memory.h === h;
   const before = known ? memory.map : person;
+  const seen = known ? memory.seen : person;
+  const nowSeen = new Float32Array(person.length);
   const held = new Float32Array(person.length);
   const hide = new Float32Array(person.length);
   const slope = Math.max(0.01, Math.min(0.2, human ? threshold : 1 - threshold));
   for (let i = 0; i < person.length; i++) {
     held[i] = before[i] * smoothing + person[i] * (1 - smoothing);
+    nowSeen[i] = Math.max(person[i], seen[i] - FORGET);
     hide[i] = human
-      ? smoothstep((Math.max(held[i], person[i]) - threshold) / slope + 1)
+      ? smoothstep((Math.max(held[i], nowSeen[i]) - threshold) / slope + 1)
       : 1 - smoothstep((Math.min(held[i], person[i]) - threshold) / slope);
   }
-  Object.assign(memory, { map: held, w, h });
+  Object.assign(memory, { map: held, seen: nowSeen, w, h });
 
   const edge = Math.round(feather / pixelsPerPoint / 2);
   const reach = Math.ceil(Math.abs(offset) / pixelsPerPoint);

@@ -72,6 +72,51 @@ test('somebody who moves is hidden at once, however strong the smoothing is', ()
   }
 });
 
+test('a detection that overlooks somebody for four frames does not show them', () => {
+  const { draw, clear, video } = scene({ smoothing: 0, offset: 10 });
+  draw();
+  for (let i = 0; i < 4; i++) {
+    video.personX += 1;
+    draw({}, fakeDetector(video, () => 0.02 + i / 1000));
+    assert.equal(clear(), 0, `frame ${i + 2}`);
+  }
+});
+
+test('a detection that repeats its last answer for another picture is not believed', () => {
+  const { draw, all, video } = scene();
+  const answer = fakeDetector(video).detect({ width: 96, height: 72 });
+  const stuck = { detect: () => ({ ...answer, person: answer.person.slice() }) };
+  assert.equal(draw({}, stuck), null);
+  assert.equal(draw({}, stuck), null, 'the same picture may give the same answer');
+  video.personX += 40;
+  assert.match(draw({}, stuck).message, /repeats its last answer/);
+  assert.ok(black(all()));
+});
+
+test('after a cut the contrast for the detection is that of the new scene', () => {
+  const dark = scene({ enhance: 0.7 });
+  const { pixel } = dark.video;
+  const lit = (x, y) => pixel(x, y).map((value, channel) => (channel < 3 ? value : 1));
+  const dim = (x, y) => pixel(x, y).map((value, channel) => (channel < 3 ? value / 10 : 1));
+  dark.video.pixel = dim;
+  for (let i = 0; i < 5; i++) dark.draw();
+  dark.video.pixel = lit;
+  dark.draw();
+  const fresh = scene({ enhance: 0.7 });
+  fresh.draw();
+  const { width, height } = fresh.graphics.modelInput.canvas;
+  const [after, expected] = [dark, fresh].map(({ graphics }) => graphics.modelInput.ctx.getImageData(0, 0, width, height).data);
+  let worst = 0;
+  for (let i = 0; i < after.length; i++) worst = Math.max(worst, Math.abs(after[i] - expected[i]));
+  assert.ok(worst <= 1, `a point differs by ${worst}`);
+});
+
+test('an unknown choice covers everything', () => {
+  const { draw, all } = scene({ target: 'person' });
+  assert.match(draw().message, /Unknown choice/);
+  assert.ok(black(all()));
+});
+
 test('background that appears behind somebody is hidden at once', () => {
   const { draw, canvas, video } = scene({ target: 'background', smoothing: 0.9 });
   draw();

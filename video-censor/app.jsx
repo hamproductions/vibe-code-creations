@@ -20,6 +20,7 @@ const DEFAULTS = {
   view: 'result',
   maxRes: 1080
 };
+const TARGETS = [['full', 'Whole video'], ['background', 'Background only'], ['human', 'Person only']];
 const DETECTION_TEXT = {
   loading: 'Loading segmentation model...',
   ready: 'Model ready.',
@@ -46,7 +47,9 @@ const savedText = ({ broken, black, missed }) => [
 function App() {
   const [settings, setSettings] = useState(() => {
     const kept = keptSettings(DEFAULTS);
-    return MODELS[kept.model] ? kept : { ...kept, model: DEFAULTS.model };
+    if (!MODELS[kept.model]) kept.model = DEFAULTS.model;
+    if (!TARGETS.some(([name]) => name === kept.target)) kept.target = DEFAULTS.target;
+    return kept;
   });
   const [detection, setDetection] = useState('off');
   const [attempt, setAttempt] = useState(0);
@@ -137,7 +140,8 @@ function App() {
     const graphics = graphicsRef.current;
     const video = videoRef.current;
     const job = jobRef.current;
-    if (!graphics || (!job && video.readyState < 2)) return null;
+    if (!graphics) return job ? { kind: 'picture', message: 'Nothing to draw on.' } : null;
+    if (!job && video.readyState < 2) return null;
     const start = performance.now();
     const used = job?.settings ?? settingsRef.current;
     const problem = drawFrame(graphics, video, used, detectorRef.current, { fresh, view: job ? 'result' : used.view });
@@ -382,7 +386,7 @@ function App() {
           <Line />
 
           <Select label="Censor" value={target} onChange={change('target')} disabled={isExporting}
-            options={[['full', 'Whole video'], ['background', 'Background only'], ['human', 'Person only']]}
+            options={TARGETS}
             hint={partial && 'The detection can miss people. Watch the result before you share it.'} />
           <Select label="Style" value={style} onChange={change('style')} disabled={isExporting}
             options={[['pixelate', 'Pixelate'], ['blur', 'Blur'], ['black', 'Solid black']]}
@@ -449,7 +453,7 @@ function App() {
             onError={onError}
             onResize={() => { if (loaded) prepare(); }}
             onCanPlay={() => { if (videoRef.current.paused && graphicsRef.current) drawNow(true); }}
-            onPlay={() => { setIsPlaying(true); startLoop(); }}
+            onPlay={() => { setIsPlaying(true); startLoop(); jobRef.current?.played(); }}
             onPause={() => { setIsPlaying(false); stopLoop(); jobRef.current?.paused(); }}
             onSeeked={() => { if (videoRef.current.paused) drawNow(true); }}
             onEnded={() => { stopLoop(); setIsPlaying(false); if (jobRef.current) jobRef.current.ended(); else draw(false); }}></video>

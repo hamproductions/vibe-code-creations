@@ -32,12 +32,16 @@ export function createExport({ video, canvas, sound, settings, draw, report }) {
   let missed = 0;
   let lag = 0;
   let turns = 0;
+  let drawnAt = 0;
+  let stoodAt = 0;
+  let watch;
 
   const tell = (more) => report({ phase, holds: [...holds], ...more });
 
   const end = (result) => {
     if (phase === 'over') return;
     phase = 'over';
+    clearInterval(watch);
     if (recorder && recorder.state !== 'inactive') recorder.stop();
     recorder?.stream.getVideoTracks().forEach((track) => track.stop());
     video.pause();
@@ -46,8 +50,11 @@ export function createExport({ video, canvas, sound, settings, draw, report }) {
     tell(result);
   };
 
+  const endsHere = (reason) => `${reason} at ${Math.floor(video.currentTime)} seconds. The file ends there.`;
+
   const stopped = () => {
     if (phase === 'cancelled') return end({ result: 'cancelled' });
+    if (phase === 'recording') broken ||= endsHere('The recording stopped');
     const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
     if (!blob.size) return end({ result: 'failed', message: broken || 'Nothing was recorded.' });
     end({ result: 'saved', blob, extension: blob.type.startsWith('video/mp4') ? 'mp4' : 'webm', broken, black, missed: shown ? missed / shown : 0 });
@@ -59,7 +66,8 @@ export function createExport({ video, canvas, sound, settings, draw, report }) {
   };
 
   const drawCounted = (fresh) => {
-    const recorded = phase === 'recording' && recorder.state === 'recording';
+    const recorded = recorder?.state === 'recording';
+    drawnAt = video.currentTime;
     const problem = draw(fresh);
     if (problem && recorded) {
       if (!black.frames++) black.from = video.currentTime;
@@ -70,6 +78,7 @@ export function createExport({ video, canvas, sound, settings, draw, report }) {
 
   const standStill = () => {
     video.pause();
+    stoodAt = video.currentTime;
     if (recorder.state === 'recording') recorder.pause();
     sound.pause();
   };
@@ -132,6 +141,10 @@ export function createExport({ video, canvas, sound, settings, draw, report }) {
         await recording;
         if (phase !== 'starting') return;
         phase = 'recording';
+        // Some browsers stop announcing frames while the window is covered. The picture must not stay behind then.
+        watch = setInterval(() => {
+          if (phase === 'recording' && !holds.size && video.currentTime - drawnAt > Math.max(0.5, 3 * lag)) drawCounted(true);
+        }, 250);
         tell();
         if (holds.size) standStill();
         else await go();
@@ -166,6 +179,13 @@ export function createExport({ video, canvas, sound, settings, draw, report }) {
       if (!holds.size && phase === 'recording') go();
     },
 
+    // The video was started from outside (media key) while the export stands still: that part would be missing.
+    played() {
+      if (phase !== 'recording' || !holds.size) return;
+      video.pause();
+      video.currentTime = stoodAt;
+    },
+
     // The video was paused: by a hold, by its end, or from outside (media key, headphones, the system).
     paused() {
       if (phase === 'recording' && video.paused && !video.ended && !holds.size) job.hold('stopped');
@@ -183,7 +203,7 @@ export function createExport({ video, canvas, sound, settings, draw, report }) {
     breakOff(reason) {
       if (phase === 'over' || phase === 'cancelled') return;
       if (phase === 'starting') return end({ result: 'failed', message: `${reason}.` });
-      broken ||= `${reason} at ${Math.floor(video.currentTime)} seconds. The file ends there.`;
+      broken ||= endsHere(reason);
       stop();
     },
 

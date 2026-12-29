@@ -3,6 +3,8 @@ import { applyClahe, createClahe, hideMap } from './image-math.js';
 const MODEL_LONG_SIDE = 384;
 const PROBE_COLUMNS = 48;
 const REFERENCE_SIZE = 1080;
+const OTHER_PICTURE = 2;
+const OTHER_SCENE = 20;
 const UNREADABLE = 'This browser does not let the page read pictures (fingerprint protection), so it cannot find people. "Whole video" still works.';
 
 function makeCanvas(w, h, readback) {
@@ -53,6 +55,7 @@ export function createGraphics(canvas, video, longSide) {
     mask: null,
     steps: [],
     memory: {},
+    last: {},
     clahe: createClahe()
   };
 }
@@ -96,19 +99,37 @@ function drawCover(g, { style, pixelSize }) {
   cover.ctx.drawImage(small, 0, 0, W, H);
 }
 
+// Mean difference of two pictures, from every seventh point.
+function changeBetween(before, now) {
+  if (before?.length !== now.length) return Infinity;
+  let sum = 0;
+  let count = 0;
+  for (let i = 0; i < now.length; i += 28, count++) sum += Math.abs(now[i] - before[i]) + Math.abs(now[i + 1] - before[i + 1]) + Math.abs(now[i + 2] - before[i + 2]);
+  return sum / count / 3;
+}
+
+const isEven = (values) => values.every((value) => value === values[0]);
+const isSame = (a, b) => a?.length === b.length && b.every((value, i) => value === a[i]);
+
 function detect(g, settings, detector, fresh) {
-  const { modelInput, frame, W } = g;
+  const { modelInput, frame, last, W, H } = g;
   const { width, height } = modelInput.canvas;
   if (!detector) throw new Error('The person detection is not ready.');
   if (!g.readable) throw Object.assign(new Error(UNREADABLE), { kind: 'unreadable' });
   copy(modelInput, frame.canvas);
+  const image = modelInput.ctx.getImageData(0, 0, width, height);
+  const change = changeBetween(last.picture, image.data);
+  last.picture = image.data.slice();
   if (settings.enhance > 0.01) {
-    const image = modelInput.ctx.getImageData(0, 0, width, height);
-    applyClahe(image, width, height, g.clahe, settings.enhance, fresh);
+    // the contrast of the scene before does not fit a new one: people could be missed there for some frames
+    applyClahe(image, width, height, g.clahe, settings.enhance, fresh || change > OTHER_SCENE);
     modelInput.ctx.putImageData(image, 0, 0);
   }
   const found = detector.detect(modelInput.canvas);
-  return { hide: hideMap(found, settings, g.memory, W / found.w, fresh), w: found.w, h: found.h };
+  const stuck = !fresh && last.detector === detector && change > OTHER_PICTURE && isSame(last.person, found.person) && !isEven(found.person);
+  Object.assign(last, { detector, person: found.person });
+  if (stuck) throw new Error('The person detection repeats its last answer.');
+  return { hide: hideMap(found, settings, g.memory, Math.min(W / found.w, H / found.h), fresh), w: found.w, h: found.h };
 }
 
 // Opaque where the picture may be shown, transparent where it has to be hidden.

@@ -116,6 +116,36 @@ test('a video that is stopped from outside waits for "Continue"', async () => {
   job.cancel();
 });
 
+test('a video started by a media key while the export stands still goes back to where it stood', async () => {
+  const { job, video, recorder } = await exporting();
+  video.currentTime = 5;
+  job.hold('hidden');
+  video.paused = false;
+  video.currentTime = 9;
+  job.played();
+  assert.deepEqual([video.paused, video.currentTime, recorder.state], [true, 5, 'paused']);
+  job.cancel();
+});
+
+test('a recording that ends by itself is not passed off as the whole video', async () => {
+  const run = await exporting();
+  run.video.currentTime = 42;
+  run.recorder.stop();
+  await soon();
+  assert.equal(run.last().result, 'saved');
+  assert.match(run.last().broken, /stopped at 42 seconds/);
+});
+
+test('when the browser announces no frames the picture is drawn all the same', async () => {
+  let drawn = 0;
+  const { job, video } = await exporting({ draw: () => { drawn++; return null; } });
+  const before = drawn;
+  video.currentTime = 1;
+  await soon(300);
+  assert.equal(drawn, before + 1);
+  job.cancel();
+});
+
 test('a browser that refuses to play waits for a click and loses nothing', async () => {
   const run = await exporting();
   const { play } = run.video;
