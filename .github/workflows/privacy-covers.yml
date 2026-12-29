@@ -24,7 +24,6 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --prefix tools/apps --no-audit --no-fund
-      - run: npm run build --prefix tools/apps
       - run: npm run check --prefix tools/apps
       - uses: actions/upload-artifact@v7
         with:
@@ -36,14 +35,48 @@ jobs:
             mosaic/index.html
           retention-days: 1
       - run: npm install --prefix "$RUNNER_TEMP/browser-qa" --no-save --ignore-scripts --no-audit --no-fund playwright@1.66.1
-      - run: node "$RUNNER_TEMP/browser-qa/node_modules/playwright/cli.js" install --with-deps chromium
+      - run: node "$RUNNER_TEMP/browser-qa/node_modules/playwright/cli.js" install --with-deps chromium webkit
       - run: sudo -n apt-get install -y ffmpeg
       - run: ffmpeg -v error -f lavfi -i testsrc2=size=240x160:rate=15:duration=1.2 -an -c:v libvpx -threads 1 -y "$RUNNER_TEMP/privacy-pattern.webm"
-      - run: node tools/qa/privacy-covers.mjs
+      - run: curl --fail --location https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/astronaut.png --output "$RUNNER_TEMP/privacy-public-domain-face.png"
+      - name: Chromium desktop privacy cases
+        run: node tools/qa/privacy-covers.mjs
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/browser-qa/node_modules/playwright/index.mjs
           PRIVACY_VIDEO: ${{ runner.temp }}/privacy-pattern.webm
+          PRIVACY_FACE: ${{ runner.temp }}/privacy-public-domain-face.png
           PRIVACY_PHASE: after
+          PRIVACY_ENGINE: chromium
+      - name: WebKit phone portrait privacy cases
+        if: ${{ !cancelled() }}
+        run: node tools/qa/privacy-covers.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/browser-qa/node_modules/playwright/index.mjs
+          PRIVACY_VIDEO: ${{ runner.temp }}/privacy-pattern.webm
+          PRIVACY_FACE: ${{ runner.temp }}/privacy-public-domain-face.png
+          PRIVACY_PHASE: after
+          PRIVACY_ENGINE: webkit
+          PRIVACY_VIEWPORT: '{"width":390,"height":844}'
+      - name: WebKit phone landscape privacy cases
+        if: ${{ !cancelled() }}
+        run: node tools/qa/privacy-covers.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/browser-qa/node_modules/playwright/index.mjs
+          PRIVACY_VIDEO: ${{ runner.temp }}/privacy-pattern.webm
+          PRIVACY_FACE: ${{ runner.temp }}/privacy-public-domain-face.png
+          PRIVACY_PHASE: after
+          PRIVACY_ENGINE: webkit
+          PRIVACY_VIEWPORT: '{"width":844,"height":390}'
+      - name: WebKit tablet landscape privacy cases
+        if: ${{ !cancelled() }}
+        run: node tools/qa/privacy-covers.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/browser-qa/node_modules/playwright/index.mjs
+          PRIVACY_VIDEO: ${{ runner.temp }}/privacy-pattern.webm
+          PRIVACY_FACE: ${{ runner.temp }}/privacy-public-domain-face.png
+          PRIVACY_PHASE: after
+          PRIVACY_ENGINE: webkit
+          PRIVACY_VIEWPORT: '{"width":1180,"height":820}'
       - uses: actions/upload-artifact@v7
         if: always()
         with:

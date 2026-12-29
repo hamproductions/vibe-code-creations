@@ -3,10 +3,14 @@ import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
+import { runExtra } from './privacy-extra.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+const engines = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+const engine = process.env.PRIVACY_ENGINE ?? 'chromium';
+const viewport = JSON.parse(process.env.PRIVACY_VIEWPORT ?? '{"width":1100,"height":900}');
+const viewName = `${viewport.width}x${viewport.height}`;
 const root = resolve('.');
-const output = resolve('qa-results');
+const output = resolve('qa-results', engine, viewName);
 await mkdir(output, { recursive: true });
 const phase = process.env.PRIVACY_PHASE ?? 'before';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webm': 'video/webm' };
@@ -21,14 +25,12 @@ const server = createServer(async (request, response) => {
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const results = { at: new Date().toISOString(), phase, media: 'Generated silent test pattern and drawn checkerboard; no photographs or real people', cases: [] };
+const results = { at: new Date().toISOString(), phase, viewport, media: 'Generated silent pattern/checkerboard and the public-domain NASA astronaut from scikit-image; no private photographs', cases: [] };
 let browser;
 try {
-  browser = await chromium.launch({ headless: true, args: ['--use-mock-keychain', '--password-store=basic', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] });
-  for (const name of ['video-export-debug-input', 'mosaic-manual-cover']) {
-    const context = await browser.newContext({ viewport: { width: 1100, height: 900 }, serviceWorkers: 'allow' });
-    const item = { name, browser: browser.version(), errors: [], unwritten: [] };
-    results.cases.push(item);
+  browser = await engines[engine].launch({ headless: true, ...(engine === 'chromium' ? { args: ['--use-mock-keychain', '--password-store=basic', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] } : {}) });
+  const createContext = async (item) => {
+    const context = await browser.newContext({ viewport, serviceWorkers: 'allow' });
     await context.route('**/*', (route) => {
       const request = route.request();
       const url = new URL(request.url());
@@ -41,6 +43,12 @@ try {
       }
       return route.continue();
     });
+    return context;
+  };
+  for (const name of ['video-export-debug-input', 'mosaic-manual-cover']) {
+    const item = { name, browser: browser.version(), errors: [], unwritten: [] };
+    results.cases.push(item);
+    const context = await createContext(item);
     const page = await context.newPage();
     page.setDefaultTimeout(20000);
     page.on('pageerror', (error) => item.errors.push(error.message));
@@ -82,6 +90,7 @@ try {
         await page.evaluate(async () => { if (window.faceapi?.tf) await faceapi.tf.setBackend('cpu'); });
         await page.locator('#rectangleToolBtn').click();
         await page.waitForTimeout(30);
+        await page.locator('#selectionCanvas').scrollIntoViewIfNeeded();
         const box = await page.locator('#selectionCanvas').boundingBox();
         await page.mouse.move(box.x + box.width * 0.15, box.y + box.height * 0.2);
         await page.mouse.down();
@@ -120,10 +129,12 @@ try {
     }
     console.log(JSON.stringify(item));
   }
+  assert.equal(results.cases.length, 2);
+  await runExtra({ browser, createContext, origin, output, results });
 } finally {
   await browser?.close();
   server.close();
   await writeFile(resolve(output, `${phase}-privacy.json`), JSON.stringify(results, null, 2) + '\n');
 }
-assert.equal(results.cases.length, 2);
+assert.equal(results.cases.length, 11);
 assert.ok(results.cases.every((item) => item.pass));
