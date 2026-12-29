@@ -6,8 +6,10 @@ import { keepsShape } from "./soft-check.js";
 const MASK_ALPHA_THRESHOLD = 25;
 const OVERVIEW_SIDE = 1024;
 const BAND_POINTS = 1500000;
-// Up to this size the strength counts points of the photo. In a larger one a face has more points, so the blocks grow along.
+// Up to these sizes the strength counts points of the photo. A larger photo or a larger covered place shows more of a face
+// in the same number of points, so the effect grows along: about six blocks across the place at the usual strength.
 const REFERENCE_SIDE = 1600;
+const REFERENCE_COVER = 150;
 
 export function bounds(region, width, height) {
   const x = Math.max(0, Math.min(width, Math.floor(region.x)));
@@ -60,7 +62,7 @@ function join(boxes) {
       const [other] = joined.splice(i, 1);
       const x = Math.min(box.x, other.x);
       const y = Math.min(box.y, other.y);
-      box = { x, y, width: Math.max(box.x + box.width, other.x + other.width) - x, height: Math.max(box.y + box.height, other.y + other.height) - y };
+      box = { x, y, width: Math.max(box.x + box.width, other.x + other.width) - x, height: Math.max(box.y + box.height, other.y + other.height) - y, points: box.points + other.points };
       i = joined.length;
     }
     joined.push(box);
@@ -88,7 +90,8 @@ function brushBoxes(covers, scale, width, height) {
       top = Math.min(top, y);
       bottom = Math.max(bottom, y + 1);
     }
-    return bounds({ x: left / small - spare, y: top / small - spare, width: (right - left) / small + 2 * spare, height: (bottom - top) / small + 2 * spare }, width, height);
+    const box = bounds({ x: left / small - spare, y: top / small - spare, width: (right - left) / small + 2 * spare, height: (bottom - top) / small + 2 * spare }, width, height);
+    return { ...box, points: pixels.length / small ** 2 };
   }));
 }
 
@@ -106,70 +109,75 @@ function* strips(area) {
     yield { x: area.x, y, width: area.width, height: Math.min(height, area.y + area.height - y) };
 }
 
-// The strip together with everything the effect mixes into it, cut so that no block is torn.
-function surroundings(strip, area, shift, size, reach, width, height) {
-  const start = (from, edge) => Math.max(0, from <= edge ? from : edge - shift + Math.floor((from - edge + shift) / size) * size);
-  const end = (to, edge, last, limit) => Math.min(limit, to >= last ? to : edge - shift + Math.ceil((to - edge + shift) / size) * size);
-  const x = start(strip.x - reach, area.x);
-  const y = start(strip.y - reach, area.y);
-  const right = end(strip.x + strip.width + reach, area.x, area.x + area.width, width);
-  const bottom = end(strip.y + strip.height + reach, area.y, area.y + area.height, height);
-  return { x, y, width: right - x, height: bottom - y };
+// The effect over one place, calculated on a copy of the photo that is smaller by `grain`. What is left is coarser than that copy anyway.
+function effectOver({ image, type, strength }, { area, brush, thick }, shift, width, height) {
+  const grain = Math.max(1, Math.max(width, height) / REFERENCE_SIDE, thick / REFERENCE_COVER);
+  const w = Math.max(1, Math.round(width / grain));
+  const h = Math.max(1, Math.round(height / grain));
+  const [across, down] = [w / width, h / height];
+  const size = type === "blur" ? 1 : Math.max(1, type === "pixelate" ? strength : Math.round(strength * 0.7));
+  const radius = type === "pixelate" ? 0 : Math.max(1, Math.round(type === "blur" ? strength * 0.5 : size * 0.6));
+  // Blocks torn at the edge of the copy must not reach the place, not even through the blur.
+  const margin = size + (radius ? radius * 3 + 1 : 0);
+  const place = { x: area.x * across, y: area.y * down, width: area.width * across, height: area.height * down };
+  const part = bounds({ x: place.x - margin, y: place.y - margin, width: place.width + 2 * margin, height: place.height + 2 * margin }, w, h);
+  const grid = brush ? { x: 0, y: 0, width: w, height: h } : bounds(place, w, h);
+  const context = makeContext(part.width, part.height);
+  context.drawImage(image, -part.x, -part.y, w, h);
+  let effect = context.getImageData(0, 0, part.width, part.height);
+  if (size > 1) {
+    const inner = bounds({ x: grid.x - part.x, y: grid.y - part.y, width: grid.width, height: grid.height }, part.width, part.height);
+    effect = pixelate(effect, size, inner, { x: grid.x - shift - part.x, y: grid.y - shift - part.y });
+  }
+  if (radius) effect = blur(effect, radius);
+  context.putImageData(effect, 0, 0);
+  return (strip) => {
+    const target = makeContext(strip.width, strip.height);
+    target.imageSmoothingEnabled = type !== "pixelate";
+    target.drawImage(context.canvas, part.x / across - strip.x, part.y / down - strip.y, part.width / across, part.height / down);
+    return target.getImageData(0, 0, strip.width, strip.height).data;
+  };
 }
 
 // Covers the photo that is already drawn on `ctx`. Answers whether every cover really hides what is under it.
 // An edge that lies exactly between two blocks survives pixelation. Half a block further it does not.
 export function applyCovers(options) {
-  const { width, height } = options.ctx.canvas;
-  const strength = Math.round(options.strength * Math.max(1, Math.max(width, height) / REFERENCE_SIDE));
-  const scaled = { ...options, strength };
-  return coverWith(scaled, 0) || (options.type === "pixelate" && strength > 1 && coverWith(scaled, Math.floor(strength / 2)));
+  return coverWith(options, 0) || (options.type === "pixelate" && options.strength > 1 && coverWith(options, Math.floor(options.strength / 2)));
 }
 
 function coverWith({ ctx, image, covers, type, strength }, shift) {
   const { width, height } = ctx.canvas;
   const scale = width / image.naturalWidth;
   const down = height / image.naturalHeight;
-  const size = type === "blur" ? 1 : Math.max(1, type === "pixelate" ? strength : Math.round(strength * 0.7));
-  const radius = type === "pixelate" ? 0 : Math.max(1, Math.round(type === "blur" ? strength * 0.5 : size * 0.6));
-  const reach = radius ? radius * 3 + 1 : 0;
-  const whole = { x: 0, y: 0, width, height };
   const areas = [
     ...rectanglesOf(covers)
       .map((cover) => bounds({ x: cover.x * scale, y: cover.y * down, width: cover.width * scale, height: cover.height * down }, width, height))
       .filter((area) => area.width && area.height)
-      .map((area) => ({ area, grid: area })),
-    ...brushBoxes(covers, scale, width, height).map((area) => ({ area, grid: whole, brush: true }))
+      .map((area) => ({ area, thick: Math.min(area.width, area.height) })),
+    ...brushBoxes(covers, scale, width, height).map(({ points, ...area }) => ({ area, thick: points / Math.max(area.width, area.height), brush: true }))
   ];
+  const maskOf = (strip, brush) => (brush ? brushMask(covers, scale, strip) : new Uint8Array(strip.width * strip.height).fill(1));
+
+  for (const place of areas) {
+    const coverOf = effectOver({ image, type, strength }, place, shift, width, height);
+    for (const strip of strips(place.area)) {
+      const mask = maskOf(strip, place.brush);
+      const cover = coverOf(strip);
+      const result = ctx.getImageData(strip.x, strip.y, strip.width, strip.height);
+      for (let pixel = 0; pixel < mask.length; pixel++)
+        if (mask[pixel]) for (let i = pixel * 4; i < pixel * 4 + 4; i++) result.data[i] = cover[i];
+      ctx.putImageData(result, strip.x, strip.y);
+    }
+  }
+
   const photo = ({ x, y, width: w, height: h }) => {
     const context = makeContext(w, h);
     context.drawImage(image, -x, -y, width, height);
-    return context.getImageData(0, 0, w, h);
+    return context.getImageData(0, 0, w, h).data;
   };
-  const maskOf = (strip, brush) => (brush ? brushMask(covers, scale, strip) : new Uint8Array(strip.width * strip.height).fill(1));
-
-  for (const { area, grid, brush } of areas) for (const strip of strips(area)) {
-    const mask = maskOf(strip, brush);
-    const part = surroundings(strip, grid, shift, size, reach, width, height);
-    let effect = photo(part);
-    if (size > 1) {
-      const inner = bounds({ x: grid.x - part.x, y: grid.y - part.y, width: grid.width, height: grid.height }, part.width, part.height);
-      effect = pixelate(effect, size, inner, { x: grid.x - shift - part.x, y: grid.y - shift - part.y });
-    }
-    if (radius) effect = blur(effect, radius);
-    const result = ctx.getImageData(strip.x, strip.y, strip.width, strip.height);
-    for (let y = 0; y < strip.height; y++) for (let x = 0; x < strip.width; x++) {
-      const pixel = y * strip.width + x;
-      if (!mask[pixel]) continue;
-      const from = ((y + strip.y - part.y) * part.width + x + strip.x - part.x) * 4;
-      for (let channel = 0; channel < 4; channel++) result.data[pixel * 4 + channel] = effect.data[from + channel];
-    }
-    ctx.putImageData(result, strip.x, strip.y);
-  }
-
   for (const { area, brush } of areas) for (const strip of strips(area)) {
     const mask = maskOf(strip, brush);
-    const before = photo(strip).data;
+    const before = photo(strip);
     const after = ctx.getImageData(strip.x, strip.y, strip.width, strip.height).data;
     if (keepsShape(before, after, mask, strip.width, strip.height)) return false;
     const covered = (pixel) => mask[pixel] > 0;

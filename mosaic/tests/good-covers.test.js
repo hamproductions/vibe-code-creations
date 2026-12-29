@@ -66,3 +66,19 @@ test('a large photo gets blocks that are larger by as much, a photo up to 1600 p
   };
   assert.deepEqual([800, 1600, 3200].map(blockIn), [20, 20, 40]);
 });
+
+for (const kind of ['rectangle', 'brush'])
+  test(`${kind}: a face that fills much of the photo is covered by few blocks, not by many small ones`, () => {
+    const side = 600;
+    const canvas = makeCanvas();
+    Object.assign(canvas, { width: 700, height: 700 });
+    const image = { naturalWidth: 700, naturalHeight: 700, read: (x, y) => [(x * 97 + y * 31) % 256, (x * 57) % 256, (y * 23) % 256, 255] };
+    const ctx = canvas.getContext();
+    ctx.drawImage(image, 0, 0);
+    const cover = kind === 'rectangle' ? { kind, x: 50, y: 50, width: side, height: side } : { kind: 'stroke', erase: false, size: side, points: [[350, 350]] };
+    assert.ok(applyCovers({ ctx, image, covers: [cover], type: 'pixelate', strength: 35 }));
+    const { data } = ctx.getImageData(60, 350, side - 20, 1);
+    let blocks = 1;
+    for (let i = 4; i < data.length; i += 4) if (data[i] !== data[i - 4] || data[i + 1] !== data[i - 3]) blocks++;
+    assert.ok(blocks <= 7, `${blocks} blocks across`);
+  });
