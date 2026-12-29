@@ -1,78 +1,34 @@
-const CACHE = 'mixdex-offline-v1';
-const HOME = new URL('./', self.registration.scope).href;
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
-const SLOW_MS = 3000;
+// MIXDEX lives at /mixdex/ now. This worker replaces the one of the old address: it deletes the old copy and sends every opened page on, also without a connection.
+const HOME = self.registration.scope;
+const MOVED_TO = new URL('/mixdex/', HOME).href;
+const ITS_COPY = 'mixdex:offline-v1';
 
-const inScope = (url) => url.href.startsWith(HOME);
-const isShellFile = (url) => url.startsWith(new URL('./assets/', HOME).href);
+const NOT_YET = `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MIXDEX</title>
+<style>html{color-scheme:light dark;font:500 17px/1.7 system-ui,sans-serif}body{max-width:30rem;margin:18vh auto 0;padding:0 1.25rem}h1{font-size:1.5rem;line-height:1.35}a{display:inline-block;margin-top:.5rem;padding:.75rem 1.25rem;border-radius:.5rem;background:#e11d48;color:#fff;font-weight:700;text-decoration:none}p[lang=en]{opacity:.8;font-size:.95rem}</style>
+<h1>電波のあるところで一度開いてください</h1>
+<p>MIXDEXは新しいアドレスに移りました。一度開けば、次からは圏外でも使えます。覚えたMIXと設定はそのまま残っています。</p>
+<p lang="en">MIXDEX has moved. Open it once with a connection, and it works offline from then on. What you have learned is still here.</p>
+<a href="">もう一度試す / Try again</a></html>`;
 
-async function saveShell(response) {
-  const cache = await caches.open(CACHE);
-  const html = await response.clone().text();
-  const files = [...html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g)].map(([, path]) => new URL(path, HOME).href);
-  if (!files.some(isShellFile)) return;
-  await Promise.all(files.map(async (file) => (await cache.match(file)) || cache.add(file)));
-  await cache.put(HOME, response);
-  const kept = new Set(files);
-  for (const { url } of await cache.keys()) if (isShellFile(url) && !kept.has(url)) await cache.delete(url);
+async function sendOn(request) {
+  const there = MOVED_TO + new URL(request.url).search;
+  if (await caches.match(MOVED_TO, { cacheName: ITS_COPY })) return Response.redirect(there);
+  return fetch(request).catch(() => new Response(NOT_YET, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
 }
 
-async function openPage(event) {
-  const cached = await caches.match(HOME, { cacheName: CACHE });
-  const network = fetch(event.request, { cache: 'no-cache' }).then((response) => {
-    if (response.ok) event.waitUntil(saveShell(response.clone()).catch(() => undefined));
-    return response;
-  });
-  if (!cached) return network;
-  const slow = new Promise((resolve) => setTimeout(resolve, SLOW_MS, cached));
-  return Promise.race([network.then((response) => (response.ok ? response : cached)), slow]).catch(() => cached);
-}
-
-async function dropOlderVersions(cache, url) {
-  const path = url.split('?')[0];
-  if (path === url || !path.startsWith(HOME)) return;
-  for (const request of await cache.keys()) {
-    if (request.url !== url && request.url.split('?')[0] === path) await cache.delete(request);
-  }
-}
-
-async function cacheFirst(event) {
-  const cache = await caches.open(CACHE);
-  const cached = await cache.match(event.request);
-  if (cached) return cached;
-  const response = await fetch(event.request);
-  if (response.ok) {
-    const copy = response.clone();
-    event.waitUntil(
-      cache
-        .put(event.request, copy)
-        .then(() => dropOlderVersions(cache, event.request.url))
-        .catch(() => undefined)
-    );
-  }
-  return response;
-}
-
-self.addEventListener('install', (event) => {
-  self.skipWaiting();
-  event.waitUntil(fetch(HOME, { cache: 'no-cache' }).then(saveShell));
-});
+self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((names) =>
-        Promise.all(names.filter((name) => name.startsWith('mixdex-') && name !== CACHE).map((name) => caches.delete(name)))
-      )
+      .then((names) => Promise.all(names.filter((name) => name.startsWith('mixdex-')).map((name) => caches.delete(name))))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  if (request.method !== 'GET') return;
-  const url = new URL(request.url);
-  if (request.mode === 'navigate') event.respondWith(openPage(event));
-  else if (inScope(url) || FONT_HOSTS.includes(url.hostname)) event.respondWith(cacheFirst(event));
+  const { origin, pathname } = new URL(event.request.url);
+  const page = origin + pathname;
+  if (event.request.mode === 'navigate' && (page === HOME || page === `${HOME}index.html`)) event.respondWith(sendOn(event.request));
 });
