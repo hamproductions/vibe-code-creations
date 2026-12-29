@@ -76,6 +76,17 @@ test('the recording gets a picture the moment it starts', async () => {
   job.cancel();
 });
 
+test('a recorder that says "started" only after moving pictures gives no standing picture at the beginning', async () => {
+  const { start } = FakeRecorder.prototype;
+  FakeRecorder.prototype.start = function () { this.state = 'recording'; };
+  const from = performance.now();
+  const { job, video } = await exporting();
+  FakeRecorder.prototype.start = start;
+  assert.equal(video.paused, false);
+  assert.ok(performance.now() - from < 500, `the video began ${Math.round(performance.now() - from)} ms after the recording`);
+  job.cancel();
+});
+
 test('it waits for every reason to be gone', async () => {
   const { job, recorder } = await exporting();
   job.hold('hidden');

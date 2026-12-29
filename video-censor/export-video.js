@@ -1,5 +1,7 @@
 const TYPES = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
 const TAIL = 250;
+// Chrome only says that a recording has started after it got moving pictures, so nobody may wait for that word.
+const START_WAIT = 100;
 
 const once = (target, event, limit) => new Promise((resolve) => {
   const timer = setTimeout(() => finish(false), limit);
@@ -134,7 +136,7 @@ export function createExport({ video, canvas, sound, settings, draw, report }) {
         recorder.ondataavailable = ({ data }) => { if (data.size) chunks.push(data); };
         recorder.onstop = stopped;
         recorder.onerror = () => job.breakOff('The recording stopped');
-        const recording = once(recorder, 'start', 2000);
+        const recording = once(recorder, 'start', START_WAIT);
         recorder.start(1000);
         // Chrome counts picture and sound from their own first piece, so the picture must not wait for the first drawn frame
         canvas.getContext('2d').drawImage(canvas, 0, 0);
