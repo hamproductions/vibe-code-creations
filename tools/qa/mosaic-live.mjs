@@ -72,12 +72,21 @@ try {
         if (test.tool === 'brush') await page.locator('#brushSizeRange').fill('100');
         await page.locator('#censorType').selectOption('blur');
         await page.locator('#effectLevelRange').fill('100');
-        await page.locator('#selectionCanvas').scrollIntoViewIfNeeded();
+        await page.locator('#selectionCanvas').evaluate((canvas) => {
+          const box = canvas.getBoundingClientRect();
+          window.scrollBy(0, box.y + box.height / 2 - window.innerHeight / 2);
+        });
         const box = await page.locator('#selectionCanvas').boundingBox();
-        await page.mouse.move(box.x + box.width * 0.05, box.y + box.height * (test.tool === 'brush' ? 0.5 : 0.2));
+        item.gesture = { box, viewport: page.viewportSize() };
+        const startY = box.y + box.height * (test.tool === 'brush' ? 0.5 : 0.35);
+        const endY = box.y + box.height * (test.tool === 'brush' ? 0.5 : 0.65);
+        assert.ok(startY >= 0 && endY < page.viewportSize().height);
+        await page.mouse.move(box.x + box.width * 0.05, startY);
         await page.mouse.down();
-        await page.mouse.move(box.x + box.width * 0.95, box.y + box.height * (test.tool === 'brush' ? 0.5 : 0.8), { steps: 10 });
+        await page.mouse.move(box.x + box.width * 0.95, endY, { steps: 10 });
         await page.mouse.up();
+        item.selectionAlpha = await page.locator('#selectionCanvas').evaluate((canvas) => canvas.getContext('2d').getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1).data[3]);
+        assert.ok(item.selectionAlpha > 0);
         const downloading = page.waitForEvent('download');
         await page.locator('#downloadBtn').click();
         const download = await downloading;
