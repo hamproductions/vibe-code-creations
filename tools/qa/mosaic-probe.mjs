@@ -49,7 +49,7 @@ export async function probeMosaicNavigation(browser) {
   });
   if (!process.env.MOSAIC_LIVE_ORIGIN) await new Promise((done) => server.listen(0, '127.0.0.1', done));
   const origin = process.env.MOSAIC_LIVE_ORIGIN ?? ('http://127.0.0.1:' + server.address().port);
-  const result = { at: new Date().toISOString(), browser: browser.browserType().name(), version: browser.version(), interception: 'telemetry-only', cases: [] };
+  const result = { at: new Date().toISOString(), origin, browser: browser.browserType().name(), version: browser.version(), interception: 'models-and-telemetry-only', cases: [] };
   try {
     for (const version of ['patched', 'patched-closed']) {
       mode = version;
@@ -61,7 +61,17 @@ export async function probeMosaicNavigation(browser) {
       let page = await context.newPage();
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      const record = { version };
+      const record = { version, diagnostics: [] };
+      const observe = (page) => {
+        page.on('console', (message) => {
+          if (message.type() === 'error' || message.type() === 'warning') record.diagnostics.push({ console: message.text() });
+        });
+        page.on('requestfailed', (request) => record.diagnostics.push({ failed: request.url(), reason: request.failure()?.errorText }));
+        page.on('response', (response) => {
+          if (response.status() >= 400 || response.url().includes('shared-images/')) record.diagnostics.push({ response: response.url(), status: response.status() });
+        });
+      };
+      observe(page);
       result.cases.push(record);
       try {
         await page.goto(origin + prefix);
@@ -89,6 +99,7 @@ export async function probeMosaicNavigation(browser) {
           await page.close();
           page = await context.newPage();
           page.on('pageerror', (error) => errors.push(error.message));
+          observe(page);
           await page.goto(origin + (process.env.MOSAIC_LIVE_ORIGIN ? '/vibe-code-creations/' : '/share-source/'));
         }
         const navigation = page.waitForNavigation({ waitUntil: 'load' });
@@ -153,11 +164,13 @@ export async function probeMosaicNavigation(browser) {
       } catch (error) {
         record.error = error.message;
       } finally {
+        record.errors = errors;
+        record.currentUrl = page.url();
         await context.close();
       }
     }
   } finally {
-    server.close();
+    if (server.listening) server.close();
     result.requests = requests;
     await writeFile(new URL((process.env.MOSAIC_LABEL ?? '') + 'navigation-runtime.json', output), JSON.stringify(result, null, 2) + '\n');
   }

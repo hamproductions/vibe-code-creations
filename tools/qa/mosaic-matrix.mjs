@@ -8,7 +8,7 @@ await mkdir(process.cwd() + '/qa-results', { recursive: true });
 let browser;
 const deadline = setTimeout(() => { void browser?.close(); }, 8 * 60 * 1000);
 try {
-  for (const engine of ['WebKit', 'Chromium']) {
+  for (const engine of ['Chromium', 'WebKit']) {
     browser = engine === 'WebKit' ? await webkit.launch({ headless: true }) : await chromium.launch({ headless: true, args: ['--use-mock-keychain', '--password-store=basic', '--mute-audio'] });
     const record = { engine, version: browser.version(), images: [] };
     result.engines.push(record);
