@@ -27,6 +27,7 @@ jobs:
       - run: npm run check --prefix tools/apps
       - run: npm install --prefix "$RUNNER_TEMP/browser-qa" --no-save --ignore-scripts --no-audit --no-fund playwright@1.66.1
       - run: node "$RUNNER_TEMP/browser-qa/node_modules/playwright/cli.js" install --with-deps chromium
+      - run: sudo -n apt-get install -y ffmpeg
       - run: ffmpeg -v error -f lavfi -i testsrc2=size=240x160:rate=15:duration=1.2 -an -c:v libvpx -threads 1 -y "$RUNNER_TEMP/privacy-pattern.webm"
       - run: node tools/qa/privacy-covers.mjs
         env:
