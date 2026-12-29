@@ -1,110 +1,52 @@
-export default function create(context) {
-  const { state, clearSelectionBtn, selectionCanvas, selectionCtx, HIDDEN_CLASS, ACTIVE_TOOL_RECTANGLE, ACTIVE_TOOL_BRUSH, MASK_ALPHA_THRESHOLD, MAX_HISTORY_SIZE, setButtonLoading, setControlsDisabled, applyEffect, updateUndoButtonState } = context;
-  function saveSelectionState() {
-    if (state.currentHistoryIndex < state.selectionHistory.length - 1) {
-      state.selectionHistory = state.selectionHistory.slice(0, state.currentHistoryIndex + 1);
+// The covers are kept as shapes in the coordinates of the photo, never as a picture of the screen. So a phone that is
+// turned, a page that moves and Undo cannot shift, blur or lose them. Every step holds all covers of that moment.
+export default function createHistory() {
+  let steps = [[]];
+  const covers = () => steps[steps.length - 1];
+  return {
+    covers,
+    add(...shapes) {
+      if (shapes.length) steps.push([...covers(), ...shapes]);
+    },
+    remove(shape) {
+      steps.push(covers().filter((other) => other !== shape));
+    },
+    clear() {
+      if (covers().length) steps.push([]);
+    },
+    undo() {
+      if (steps.length > 1) steps.pop();
+    },
+    canUndo: () => steps.length > 1,
+    reset() {
+      steps = [[]];
     }
-    let stateData;
-    if (state.activeTool === ACTIVE_TOOL_BRUSH) {
-      if (
-        !selectionCanvas ||
-        selectionCanvas.width === 0 ||
-        selectionCanvas.height === 0
-      )
-        return;
-      stateData = selectionCtx.getImageData(
-        0,
-        0,
-        selectionCanvas.width,
-        selectionCanvas.height
-      );
-    } else if (state.activeTool === ACTIVE_TOOL_RECTANGLE) {
-      stateData = JSON.parse(JSON.stringify(state.selectionRects));
-    } else {
-      return;
+  };
+}
+
+export const rectanglesOf = (covers) => covers.filter(({ kind }) => kind === "rectangle");
+
+// Draws what brush, eraser and face search have marked. `scale` leads from the photo to the canvas.
+export function paintBrush(ctx, covers, scale, left = 0, top = 0) {
+  for (const cover of covers) {
+    if (cover.kind === "rectangle") continue;
+    ctx.save();
+    ctx.globalCompositeOperation = cover.erase ? "destination-out" : "source-over";
+    ctx.fillStyle = "rgb(0, 123, 255)";
+    ctx.strokeStyle = "rgb(0, 123, 255)";
+    const points = cover.points.map(([x, y]) => [x * scale - left, y * scale - top]);
+    ctx.beginPath();
+    ctx.arc(points[0][0], points[0][1], (cover.size * scale) / 2, 0, Math.PI * 2);
+    ctx.fill();
+    if (points.length > 1) {
+      ctx.lineWidth = cover.size * scale;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(points[0][0], points[0][1]);
+      for (const [x, y] of points.slice(1)) ctx.lineTo(x, y);
+      ctx.stroke();
     }
-    state.selectionHistory.push({ tool: state.activeTool, data: stateData });
-    if (state.selectionHistory.length > MAX_HISTORY_SIZE) {
-      state.selectionHistory.shift();
-    } else {
-      state.currentHistoryIndex++;
-    }
-    updateUndoButtonState();
+    ctx.restore();
   }
-  function isSelectionCanvasEmpty() {
-    if (state.activeTool === ACTIVE_TOOL_RECTANGLE) {
-      return state.selectionRects.length === 0;
-    }
-    if (
-      !selectionCanvas ||
-      selectionCanvas.width === 0 ||
-      selectionCanvas.height === 0
-    ) {
-      return true;
-    }
-    const data = selectionCtx.getImageData(
-      0,
-      0,
-      selectionCanvas.width,
-      selectionCanvas.height
-    ).data;
-    for (let i = 3; i < data.length; i += 4) {
-      if (data[i] > MASK_ALPHA_THRESHOLD) return false;
-    }
-    return true;
-  }
-  function updateSelectionButtonsVisibility() {
-    const hasRectangles =
-      state.activeTool === ACTIVE_TOOL_RECTANGLE && state.selectionRects.length > 0;
-    const hasBrushStrokes =
-      state.activeTool === ACTIVE_TOOL_BRUSH && !isSelectionCanvasEmpty();
-    if (hasRectangles || hasBrushStrokes) {
-      clearSelectionBtn.classList.remove(HIDDEN_CLASS);
-    } else {
-      clearSelectionBtn.classList.add(HIDDEN_CLASS);
-    }
-  }
-  function clearSelection() {
-    if (
-      !state.uploadedImage &&
-      isSelectionCanvasEmpty() &&
-      state.selectionRects.length === 0
-    ) {
-      updateSelectionButtonsVisibility();
-      return;
-    }
-    const clearBtnCurrentlyVisible =
-      !clearSelectionBtn.classList.contains(HIDDEN_CLASS);
-    if (clearBtnCurrentlyVisible)
-      setButtonLoading(
-        clearSelectionBtn,
-        true,
-        '<i class="fas fa-trash-alt mr-2"></i>Clearing...'
-      );
-    setControlsDisabled(
-      true,
-      clearBtnCurrentlyVisible ? [clearSelectionBtn] : []
-    );
-    setTimeout(() => {
-      try {
-        selectionCtx.clearRect(
-          0,
-          0,
-          selectionCanvas.width,
-          selectionCanvas.height
-        );
-        state.isBrushing = false;
-        state.selectionRects = [];
-        state.currentDrawingRect = null;
-        saveSelectionState();
-        applyEffect();
-      } finally {
-        if (clearBtnCurrentlyVisible)
-          setButtonLoading(clearSelectionBtn, false);
-        setControlsDisabled(false);
-        updateSelectionButtonsVisibility();
-      }
-    }, 10);
-  }
-  return { saveSelectionState, isSelectionCanvasEmpty, updateSelectionButtonsVisibility, clearSelection };
 }

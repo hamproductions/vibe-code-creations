@@ -1,21 +1,41 @@
+const PHONE_CANVAS_POINTS = 16777216;
+
 export default function create(context) {
-  const { state, imageUpload, originalImage, originalImageContainer, uploadPrompt, pixelatedCanvas, downloadBtn, selectionCanvas, pixelatedImageContainer, shareBtn, detectFacesBtn, selectionCtx, HIDDEN_CLASS, ACTIVE_TOOL_RECTANGLE, ACTIVE_TOOL_BRUSH, setButtonLoading, setControlsDisabled, showToast, showMessageBox, _handleImageLoadError, saveSelectionState, isSelectionCanvasEmpty, clearSelection, redrawSelectionLayer, updateToolUI, applyEffect, canExport } = context;
-  function setupCanvasesForImage(img) {
-    selectionCanvas.width = originalImage.clientWidth;
-    selectionCanvas.height = originalImage.clientHeight;
-    const canvasOffsetParent = selectionCanvas.offsetParent || document.body;
-    const offsetParentRect = canvasOffsetParent.getBoundingClientRect();
-    const imgRect = originalImage.getBoundingClientRect();
-    selectionCanvas.style.left = `${imgRect.left - offsetParentRect.left}px`;
-    selectionCanvas.style.top = `${imgRect.top - offsetParentRect.top}px`;
-    selectionCanvas.style.pointerEvents = "auto";
-    pixelatedCanvas.width = img.naturalWidth;
-    pixelatedCanvas.height = img.naturalHeight;
-    pixelatedCanvas.style.width = `${originalImage.clientWidth}px`;
-    pixelatedCanvas.style.height = `${originalImage.clientHeight}px`;
-    pixelatedImageContainer.style.minHeight = "0";
+  const { state, history, imageUpload, originalImage, originalImageContainer, uploadPrompt, pixelatedCanvas, ctx, downloadBtn, selectionCanvas, pixelatedImageContainer, shareBtn, detectFacesBtn, HIDDEN_CLASS, setButtonLoading, setControlsDisabled, showToast, showMessageBox, _handleImageLoadError, layout, finishGesture, dropGesture, updateToolUI, applyEffect, canExport } = context;
+
+  function canvasWorks() {
+    try {
+      const x = pixelatedCanvas.width - 1;
+      const y = pixelatedCanvas.height - 1;
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(x, y, 1, 1);
+      const works = ctx.getImageData(x, y, 1, 1).data[3] === 255;
+      ctx.clearRect(x, y, 1, 1);
+      return works;
+    } catch {
+      return false;
+    }
   }
+
+  // Phones refuse large canvases without a word: everything drawn on them is lost. Then the picture has to be smaller.
+  function fitCanvas({ naturalWidth, naturalHeight }) {
+    const points = naturalWidth * naturalHeight;
+    for (let most = points; most === points || most > 1000; most = most > PHONE_CANVAS_POINTS ? PHONE_CANVAS_POINTS : most / 2) {
+      const scale = Math.sqrt(most / points);
+      pixelatedCanvas.width = Math.floor(naturalWidth * scale);
+      pixelatedCanvas.height = Math.floor(naturalHeight * scale);
+      if (!canvasWorks()) continue;
+      if (most < points) showToast(`This device can only save this photo at ${pixelatedCanvas.width} x ${pixelatedCanvas.height}.`, 6000);
+      return;
+    }
+    throw new Error("The photo is too large for this device.");
+  }
+
   async function initializeImageUI(img, imgSrc) {
+    state.ready = false;
+    dropGesture();
+    history.reset();
+    selectionCanvas.style.pointerEvents = "none";
     state.uploadedImage = img;
     const ready = new Promise((resolve, reject) => {
       const finish = (error) => {
@@ -31,19 +51,17 @@ export default function create(context) {
       originalImage.addEventListener("error", broken, { once: true });
     });
     originalImage.src = imgSrc;
-    state.currentImagePixelData = null;
-    state.currentImageForPixelData = null;
     originalImage.classList.remove(HIDDEN_CLASS);
     uploadPrompt.classList.add(HIDDEN_CLASS);
     originalImageContainer.classList.remove("items-center", "justify-center");
     await ready;
     if (state.uploadedImage !== img) return;
-    setupCanvasesForImage(img);
-    state.selectionHistory = [];
-    state.currentHistoryIndex = -1;
-    state.selectionRects = [];
-    state.currentDrawingRect = null;
-    clearSelection();
+    fitCanvas(img);
+    pixelatedImageContainer.style.minHeight = "0";
+    layout();
+    selectionCanvas.style.pointerEvents = "auto";
+    state.ready = true;
+    applyEffect();
     if (state.modelsLoaded && detectFacesBtn) {
       detectFacesBtn.classList.remove(HIDDEN_CLASS);
     } else if (detectFacesBtn) {
@@ -95,197 +113,111 @@ export default function create(context) {
     handleImageFile(file);
     event.target.value = null;
   });
-  downloadBtn.addEventListener("click", () => {
-    if (
-      !pixelatedCanvas ||
-      pixelatedCanvas.width <= 1 ||
-      pixelatedCanvas.height <= 1 ||
-      !state.uploadedImage
-    ) {
+  const baseName = () => state.currentOriginalFilename.replace(/\.[^.]*$/, "");
+  // toBlob copies the picture at the moment it is called, so what was checked is what is written.
+  const asBlob = () => new Promise((resolve, reject) => {
+    pixelatedCanvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The picture could not be written."))), "image/png");
+  });
+
+  downloadBtn.addEventListener("click", async () => {
+    if (!state.ready) {
       showMessageBox(
         "No image to download. Please upload and process an image first."
       );
       return;
     }
     if (!canExport()) return;
+    const written = asBlob();
     setButtonLoading(
       downloadBtn,
       true,
       '<i class="fas fa-spinner fa-spin mr-2"></i>Preparing...'
     );
     setControlsDisabled(true, [downloadBtn]);
-    setTimeout(() => {
-      try {
-        const dotIndex = state.currentOriginalFilename.lastIndexOf(".");
-        const baseName =
-          dotIndex === -1
-            ? state.currentOriginalFilename
-            : state.currentOriginalFilename.substring(0, dotIndex);
-        const dataURL = pixelatedCanvas.toDataURL("image/png");
-        const a = document.createElement("a");
-        a.href = dataURL;
-        a.download = `${baseName}-${state.currentCensorType}.png`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      } catch (e) {
-        console.error("Error during download preparation:", e);
-        showMessageBox("Failed to prepare image for download.");
-      } finally {
-        setButtonLoading(downloadBtn, false);
-        setControlsDisabled(false);
-      }
-    }, 10);
+    try {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(await written);
+      a.download = `${baseName()}-${state.currentCensorType}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    } catch (e) {
+      console.error("Error during download preparation:", e);
+      showMessageBox("Failed to prepare image for download.");
+    } finally {
+      setButtonLoading(downloadBtn, false);
+      setControlsDisabled(false);
+    }
   });
+
+  async function prepareShare() {
+    if (!canExport()) return null;
+    const { version } = state;
+    const file = new File([await asBlob()], `${baseName()}-${state.currentCensorType}-shared.png`, { type: "image/png" });
+    if (state.version === version) return file;
+    showToast("The picture was changed. Press Share again.", 5000);
+    return null;
+  }
+
+  // Safari only opens the share window shortly after a tap. A large photo can take longer than that to write, so the
+  // finished file is kept and the next tap shares it at once. Every change of the picture throws it away.
+  async function shareImage() {
+    finishGesture();
+    const prepared = state.shareFile;
+    const file = prepared ?? await prepareShare();
+    if (!file) return;
+    if (navigator.canShare && !navigator.canShare({ files: [file] })) {
+      showMessageBox("This browser cannot share this picture. Please use Download.");
+      return;
+    }
+    try {
+      await navigator.share({
+        files: [file],
+        title: "Pixelated Image",
+        text: `Check out this image I pixelated! Original: ${state.currentOriginalFilename}`
+      });
+      showToast("Image shared successfully!");
+    } catch (err) {
+      if (err.name === "AbortError") showToast("Share cancelled.", 2000);
+      else if (err.name === "NotAllowedError" && !prepared) {
+        state.shareFile = file;
+        showToast("The picture is ready. Press Share once more.", 10000);
+      } else throw err;
+    }
+  }
+
   if (shareBtn) {
     shareBtn.addEventListener("click", async () => {
-      if (
-        !state.uploadedImage ||
-        !pixelatedCanvas ||
-        pixelatedCanvas.width <= 1 ||
-        pixelatedCanvas.height <= 1
-      ) {
+      if (!state.ready) {
         showMessageBox(
           "No processed image to share. Please upload and process an image first."
         );
         return;
       }
-      if (!canExport()) return;
       if (!navigator.share) {
         showMessageBox("Web Share API is not supported in your browser.");
         return;
       }
+      const sharing = shareImage();
       setButtonLoading(
         shareBtn,
         true,
         '<i class="fas fa-spinner fa-spin mr-2"></i>Preparing Share...'
       );
       setControlsDisabled(true, [shareBtn]);
-      pixelatedCanvas.toBlob(async (blob) => {
-        if (!blob) {
-          showMessageBox(
-            "Could not create image blob for sharing. The canvas might be tainted or an error occurred."
-          );
-          setButtonLoading(shareBtn, false);
-          setControlsDisabled(false);
-          return;
-        }
-        const dotIndex = state.currentOriginalFilename.lastIndexOf(".");
-        const baseName =
-          dotIndex === -1
-            ? state.currentOriginalFilename
-            : state.currentOriginalFilename.substring(0, dotIndex);
-        const fileName = `${baseName}-${state.currentCensorType}-shared.png`;
-        const file = new File([blob], fileName, { type: "image/png" });
-        const shareData = {
-          files: [file],
-          title: "Pixelated Image",
-          text: `Check out this image I pixelated! Original: ${state.currentOriginalFilename}`
-        };
-        try {
-          await navigator.share(shareData);
-          showToast("Image shared successfully!");
-        } catch (err) {
-          if (err.name !== "AbortError") {
-            console.error("Error sharing:", err);
-            showMessageBox(`Could not share image: ${err.message}`);
-          } else {
-            showToast("Share cancelled.", 2000);
-          }
-        } finally {
-          setButtonLoading(shareBtn, false);
-          setControlsDisabled(false);
-        }
-      }, "image/png");
+      try {
+        await sharing;
+      } catch (err) {
+        console.error("Error sharing:", err);
+        showMessageBox(`Could not share image: ${err.message}`);
+      } finally {
+        setButtonLoading(shareBtn, false);
+        setControlsDisabled(false);
+      }
     });
   }
-  window.addEventListener("resize", () => {
-    if (state.uploadedImage) {
-      requestAnimationFrame(() => {
-        if (
-          !state.uploadedImage ||
-          originalImage.clientWidth === 0 ||
-          originalImage.clientHeight === 0
-        )
-          return;
-        const oldSelectionCanvasWidth = selectionCanvas.width;
-        const oldSelectionCanvasHeight = selectionCanvas.height;
-        const oldCurrentDrawingRect = state.currentDrawingRect
-          ? { ...state.currentDrawingRect }
-          : null;
-        const oldStartX = state.startX;
-        const oldStartY = state.startY;
-        const oldLastBrushPoint = state.lastBrushPoint ? { ...state.lastBrushPoint } : null;
-        const hadBrushSelection = !isSelectionCanvasEmpty();
-        let tempBrushCanvas = null;
-        if (hadBrushSelection && state.activeTool === ACTIVE_TOOL_BRUSH) {
-          tempBrushCanvas = document.createElement("canvas");
-          tempBrushCanvas.width = selectionCanvas.width;
-          tempBrushCanvas.height = selectionCanvas.height;
-          const tempCtx = tempBrushCanvas.getContext("2d");
-          tempCtx.drawImage(selectionCanvas, 0, 0);
-        }
-        const oldSelectionRects = JSON.parse(JSON.stringify(state.selectionRects));
-        setupCanvasesForImage(state.uploadedImage);
-        const scaleX =
-          oldSelectionCanvasWidth > 0
-            ? selectionCanvas.width / oldSelectionCanvasWidth
-            : 1;
-        const scaleY =
-          oldSelectionCanvasHeight > 0
-            ? selectionCanvas.height / oldSelectionCanvasHeight
-            : 1;
-        state.selectionRects = oldSelectionRects;
-        if (state.isSelecting && oldCurrentDrawingRect) {
-          state.currentDrawingRect = {
-            x: oldCurrentDrawingRect.x * scaleX,
-            y: oldCurrentDrawingRect.y * scaleY,
-            width: oldCurrentDrawingRect.width * scaleX,
-            height: oldCurrentDrawingRect.height * scaleY
-          };
-          state.startX = oldStartX * scaleX;
-          state.startY = oldStartY * scaleY;
-        } else {
-          state.currentDrawingRect = null;
-        }
-        if (state.isBrushing && oldLastBrushPoint) {
-          state.lastBrushPoint = {
-            x: oldLastBrushPoint.x * scaleX,
-            y: oldLastBrushPoint.y * scaleY
-          };
-        }
-        if (state.activeTool === ACTIVE_TOOL_RECTANGLE) {
-          redrawSelectionLayer();
-        } else if (
-          state.activeTool === ACTIVE_TOOL_BRUSH &&
-          hadBrushSelection &&
-          tempBrushCanvas
-        ) {
-          selectionCtx.drawImage(
-            tempBrushCanvas,
-            0,
-            0,
-            tempBrushCanvas.width,
-            tempBrushCanvas.height,
-            0,
-            0,
-            selectionCanvas.width,
-            selectionCanvas.height
-          );
-        } else {
-          selectionCtx.clearRect(
-            0,
-            0,
-            selectionCanvas.width,
-            selectionCanvas.height
-          );
-        }
-        saveSelectionState();
-        applyEffect();
-        updateToolUI();
-      });
-    }
-  });
+
   originalImageContainer.addEventListener("dragstart", (event) => event.preventDefault());
   originalImageContainer.addEventListener("dragover", (event) => {
     event.preventDefault();
@@ -308,5 +240,5 @@ export default function create(context) {
       showMessageBox("Please drop an image file.");
     }
   });
-  return { setupCanvasesForImage, initializeImageUI, handleImageFile };
+  return { handleImageFile };
 }

@@ -1,101 +1,74 @@
+import { paintBrush, rectanglesOf } from "./history.js";
+
+const TAP = 5;
+const BRUSH_VISUAL_OPACITY = 0.25;
+
 export default function create(context) {
-  const { state, originalImage, selectionCanvas, rectangleToolBtn, brushToolBtn, brushSpecificControls, brushSizeRange, brushModeToggleBtn, rectangleToolInstructions, selectionCtx, HIDDEN_CLASS, ACTIVE_TOOL_RECTANGLE, ACTIVE_TOOL_BRUSH, BRUSH_MODE_DRAW, BRUSH_MODE_ERASE, MIN_RECT_SELECTION_SIZE, BRUSH_DRAW_COLOR, BRUSH_VISUAL_OPACITY, CURSOR_DEFAULT, CURSOR_CROSSHAIR, saveSelectionState, updateSelectionButtonsVisibility, clearSelection, applyEffect } = context;
-  function scaleRectToDisplay(originalImgRect) {
-    if (
-      !state.uploadedImage ||
-      !originalImage ||
-      originalImage.clientWidth === 0 ||
-      originalImage.clientHeight === 0
-    )
-      return null;
-    const scaleX = originalImage.clientWidth / state.uploadedImage.naturalWidth;
-    const scaleY = originalImage.clientHeight / state.uploadedImage.naturalHeight;
+  const { state, history, originalImage, selectionCanvas, selectionCtx, pixelatedCanvas, rectangleToolBtn, brushToolBtn, brushSpecificControls, brushSizeRange, brushModeToggleBtn, rectangleToolInstructions, clearSelectionBtn, undoBtn, HIDDEN_CLASS, ACTIVE_TOOL_RECTANGLE, ACTIVE_TOOL_BRUSH, BRUSH_MODE_DRAW, BRUSH_MODE_ERASE, BRUSH_DRAW_COLOR, CURSOR_DEFAULT, CURSOR_CROSSHAIR, showToast, applyEffect } = context;
+  const brushLayer = document.createElement("canvas");
+  let gesture = null;
+
+  const toPhoto = (clientX, clientY) => {
+    const box = originalImage.getBoundingClientRect();
+    const { naturalWidth, naturalHeight } = state.uploadedImage;
+    return [((clientX - box.left) * naturalWidth) / box.width, ((clientY - box.top) * naturalHeight) / box.height];
+  };
+  const photoPointsPerScreenPoint = () => state.uploadedImage.naturalWidth / originalImage.getBoundingClientRect().width;
+  const asRectangle = ({ from, to }) => {
+    const least = TAP * photoPointsPerScreenPoint();
     return {
-      x: originalImgRect.x * scaleX,
-      y: originalImgRect.y * scaleY,
-      width: originalImgRect.width * scaleX,
-      height: originalImgRect.height * scaleY
+      kind: "rectangle",
+      x: Math.min(from[0], to[0]),
+      y: Math.min(from[1], to[1]),
+      width: Math.max(least, Math.abs(to[0] - from[0])),
+      height: Math.max(least, Math.abs(to[1] - from[1]))
     };
+  };
+
+  function drawRectangle({ x, y, width, height }, scale, dash) {
+    selectionCtx.setLineDash(dash);
+    selectionCtx.strokeRect(x * scale, y * scale, width * scale, height * scale);
+    selectionCtx.fillRect(x * scale, y * scale, width * scale, height * scale);
   }
-  function scaleRectToOriginal(displayRect) {
-    if (
-      !state.uploadedImage ||
-      !originalImage ||
-      originalImage.clientWidth === 0 ||
-      originalImage.clientHeight === 0
-    )
-      return null;
-    const scaleX = state.uploadedImage.naturalWidth / originalImage.clientWidth;
-    const scaleY = state.uploadedImage.naturalHeight / originalImage.clientHeight;
-    return {
-      x: Math.floor(displayRect.x * scaleX),
-      y: Math.floor(displayRect.y * scaleY),
-      width: Math.floor(displayRect.width * scaleX),
-      height: Math.floor(displayRect.height * scaleY)
-    };
-  }
+
   function redrawSelectionLayer() {
-    if (state.activeTool === ACTIVE_TOOL_BRUSH) {
-      return;
-    }
-    selectionCtx.clearRect(0, 0, selectionCanvas.width, selectionCanvas.height);
-    if (state.activeTool === ACTIVE_TOOL_RECTANGLE) {
-      selectionCtx.strokeStyle = "rgba(0, 123, 255, 0.9)";
-      selectionCtx.lineWidth = 2;
-      selectionCtx.fillStyle = "rgba(0, 123, 255, 0.05)";
-      for (const originalRect of state.selectionRects) {
-        const displayRect = scaleRectToDisplay(originalRect);
-        if (displayRect) {
-          selectionCtx.setLineDash([5, 5]);
-          selectionCtx.strokeRect(
-            displayRect.x,
-            displayRect.y,
-            displayRect.width,
-            displayRect.height
-          );
-          selectionCtx.fillRect(
-            displayRect.x,
-            displayRect.y,
-            displayRect.width,
-            displayRect.height
-          );
-        }
-      }
-      if (state.currentDrawingRect) {
-        selectionCtx.setLineDash([3, 3]);
-        selectionCtx.strokeRect(
-          state.currentDrawingRect.x,
-          state.currentDrawingRect.y,
-          state.currentDrawingRect.width,
-          state.currentDrawingRect.height
-        );
-        selectionCtx.fillRect(
-          state.currentDrawingRect.x,
-          state.currentDrawingRect.y,
-          state.currentDrawingRect.width,
-          state.currentDrawingRect.height
-        );
-      }
-      selectionCtx.setLineDash([]);
-    }
+    const { width, height } = selectionCanvas;
+    selectionCtx.clearRect(0, 0, width, height);
+    if (!state.uploadedImage || !width || !height) return;
+    const scale = width / state.uploadedImage.naturalWidth;
+    const covers = gesture?.kind === "stroke" ? [...history.covers(), gesture] : history.covers();
+    brushLayer.width = width;
+    brushLayer.height = height;
+    paintBrush(brushLayer.getContext("2d"), covers, scale);
+    selectionCtx.globalAlpha = BRUSH_VISUAL_OPACITY;
+    selectionCtx.drawImage(brushLayer, 0, 0);
+    selectionCtx.globalAlpha = 1;
+    selectionCtx.strokeStyle = "rgba(0, 123, 255, 0.9)";
+    selectionCtx.lineWidth = 2;
+    selectionCtx.fillStyle = "rgba(0, 123, 255, 0.05)";
+    for (const cover of rectanglesOf(covers)) drawRectangle(cover, scale, [5, 5]);
+    if (gesture?.kind === "rectangle" && gesture.moved) drawRectangle(asRectangle(gesture), scale, [3, 3]);
+    selectionCtx.setLineDash([]);
   }
-  function drawBrushStroke(x1, y1, x2, y2) {
-    selectionCtx.save();
-    if (state.brushMode === BRUSH_MODE_ERASE) {
-      selectionCtx.globalCompositeOperation = "destination-out";
-    } else {
-      selectionCtx.globalCompositeOperation = "source-over";
-    }
-    selectionCtx.beginPath();
-    selectionCtx.moveTo(x1, y1);
-    selectionCtx.lineTo(x2, y2);
-    selectionCtx.strokeStyle = BRUSH_DRAW_COLOR;
-    selectionCtx.lineWidth = state.currentBrushSize;
-    selectionCtx.lineCap = "round";
-    selectionCtx.lineJoin = "round";
-    selectionCtx.stroke();
-    selectionCtx.restore();
+
+  // Lays the drawing surface exactly over the photo, wherever and however large it is shown now.
+  function layout() {
+    if (!state.uploadedImage) return;
+    const box = originalImage.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const parent = selectionCanvas.offsetParent || document.body;
+    const outside = parent.getBoundingClientRect();
+    selectionCanvas.style.left = `${box.left - outside.left - (parent.clientLeft || 0)}px`;
+    selectionCanvas.style.top = `${box.top - outside.top - (parent.clientTop || 0)}px`;
+    const width = Math.round(box.width);
+    const height = Math.round(box.height);
+    if (selectionCanvas.width !== width) selectionCanvas.width = width;
+    if (selectionCanvas.height !== height) selectionCanvas.height = height;
+    pixelatedCanvas.style.width = `${width}px`;
+    pixelatedCanvas.style.height = `${height}px`;
+    redrawSelectionLayer();
   }
+
   function generateBrushCursorSVG(size, mode, baseDrawColor) {
     const diameter = Math.max(4, parseInt(size));
     const svgDimension = diameter;
@@ -126,231 +99,130 @@ export default function create(context) {
       center
     )} ${Math.floor(center)}, auto`;
   }
+  function updateSelectionButtons() {
+    clearSelectionBtn.classList.toggle(HIDDEN_CLASS, !history.covers().length);
+    undoBtn.classList.toggle(HIDDEN_CLASS, !history.canUndo());
+  }
+
   function updateToolUI() {
     const isBrushTool = state.activeTool === ACTIVE_TOOL_BRUSH;
-    const isRectangleTool = state.activeTool === ACTIVE_TOOL_RECTANGLE;
     brushToolBtn.classList.toggle("bg-pink-700", isBrushTool);
     rectangleToolBtn.classList.toggle("bg-indigo-700", !isBrushTool);
-    if (rectangleToolInstructions) {
-      rectangleToolInstructions.classList.toggle(
-        HIDDEN_CLASS,
-        !isRectangleTool
-      );
-    }
-    if (selectionCanvas) {
-      if (state.uploadedImage) {
-        if (isBrushTool) {
-          selectionCanvas.style.opacity = String(BRUSH_VISUAL_OPACITY);
-          selectionCanvas.style.cursor = generateBrushCursorSVG(
-            state.currentBrushSize,
-            state.brushMode,
-            BRUSH_DRAW_COLOR
-          );
-        } else if (isRectangleTool) {
-          selectionCanvas.style.opacity = "1";
-          selectionCanvas.style.cursor = CURSOR_CROSSHAIR;
-        } else {
-          selectionCanvas.style.opacity = "1";
-          selectionCanvas.style.cursor = CURSOR_DEFAULT;
-        }
-      } else {
-        selectionCanvas.style.opacity = "1";
-        selectionCanvas.style.cursor = CURSOR_DEFAULT;
-      }
-    }
+    if (rectangleToolInstructions) rectangleToolInstructions.classList.toggle(HIDDEN_CLASS, isBrushTool);
+    selectionCanvas.style.cursor = !state.uploadedImage
+      ? CURSOR_DEFAULT
+      : isBrushTool
+        ? generateBrushCursorSVG(state.currentBrushSize, state.brushMode, BRUSH_DRAW_COLOR)
+        : CURSOR_CROSSHAIR;
     brushSpecificControls.classList.toggle(HIDDEN_CLASS, !isBrushTool);
     brushSpecificControls.classList.toggle("flex", isBrushTool);
     redrawSelectionLayer();
-    updateSelectionButtonsVisibility();
+    updateSelectionButtons();
   }
-  rectangleToolBtn.addEventListener("click", () => {
-    state.activeTool = ACTIVE_TOOL_RECTANGLE;
-    state.isBrushing = false;
-    state.currentDrawingRect = null;
-    clearSelection();
+
+  // Every change of the covers ends here, so the picture below always shows the covers of the moment.
+  function coversChanged() {
+    redrawSelectionLayer();
+    updateSelectionButtons();
+    applyEffect();
+  }
+
+  function chooseTool(tool) {
+    finishGesture();
+    state.activeTool = tool;
     updateToolUI();
+  }
+  rectangleToolBtn.addEventListener("click", () => chooseTool(ACTIVE_TOOL_RECTANGLE));
+  brushToolBtn.addEventListener("click", () => chooseTool(ACTIVE_TOOL_BRUSH));
+  clearSelectionBtn.addEventListener("click", () => {
+    finishGesture();
+    history.clear();
+    coversChanged();
   });
-  brushToolBtn.addEventListener("click", () => {
-    state.activeTool = ACTIVE_TOOL_BRUSH;
-    clearSelection();
-    state.selectionRects = [];
-    updateToolUI();
+  undoBtn.addEventListener("click", () => {
+    finishGesture();
+    history.undo();
+    coversChanged();
   });
   brushSizeRange.addEventListener("input", (e) => {
     state.currentBrushSize = parseInt(e.target.value);
     e.target.nextElementSibling.value = e.target.value;
-    if (state.activeTool === ACTIVE_TOOL_BRUSH && state.uploadedImage) {
-      updateToolUI();
-    }
+    updateToolUI();
   });
   brushModeToggleBtn.addEventListener("click", () => {
-    if (state.brushMode === BRUSH_MODE_DRAW) {
-      state.brushMode = BRUSH_MODE_ERASE;
-      brushModeToggleBtn.innerHTML = '<i class="fas fa-eraser"></i>';
-      brushModeToggleBtn.title = "Switch to Draw Mode";
-    } else {
-      state.brushMode = BRUSH_MODE_DRAW;
-      brushModeToggleBtn.innerHTML = '<i class="fas fa-paint-brush"></i>';
-      brushModeToggleBtn.title = "Switch to Erase Mode";
-    }
-    if (state.activeTool === ACTIVE_TOOL_BRUSH && state.uploadedImage) {
-      updateToolUI();
-    }
+    const erase = state.brushMode === BRUSH_MODE_DRAW;
+    state.brushMode = erase ? BRUSH_MODE_ERASE : BRUSH_MODE_DRAW;
+    brushModeToggleBtn.innerHTML = `<i class="fas fa-${erase ? "eraser" : "paint-brush"}"></i>`;
+    brushModeToggleBtn.title = erase ? "Switch to Draw Mode" : "Switch to Erase Mode";
+    updateToolUI();
   });
+
   function handlePointerDown(clientX, clientY) {
-    if (!state.uploadedImage) return;
-    const canvasRect = selectionCanvas.getBoundingClientRect();
-    const currentX = clientX - canvasRect.left;
-    const currentY = clientY - canvasRect.top;
-    if (state.activeTool === ACTIVE_TOOL_RECTANGLE) {
-      const clickPointInDisplay = { x: currentX, y: currentY };
-      let deleted = false;
-      for (let i = state.selectionRects.length - 1; i >= 0; i--) {
-        const originalRect = state.selectionRects[i];
-        const displayRect = scaleRectToDisplay(originalRect);
-        if (
-          displayRect &&
-          clickPointInDisplay.x >= displayRect.x &&
-          clickPointInDisplay.x <= displayRect.x + displayRect.width &&
-          clickPointInDisplay.y >= displayRect.y &&
-          clickPointInDisplay.y <= displayRect.y + displayRect.height
-        ) {
-          state.selectionRects.splice(i, 1);
-          deleted = true;
-          break;
-        }
-      }
-      if (deleted) {
-        state.currentDrawingRect = null;
-        state.isSelecting = false;
-        redrawSelectionLayer();
-        saveSelectionState();
-        applyEffect();
-        updateSelectionButtonsVisibility();
-        return;
-      }
-      state.isSelecting = true;
-      state.startX = currentX;
-      state.startY = currentY;
-      state.currentDrawingRect = null;
-    } else if (state.activeTool === ACTIVE_TOOL_BRUSH) {
-      state.isBrushing = true;
-      state.lastBrushPoint = { x: currentX, y: currentY };
-      selectionCtx.save();
-      if (state.brushMode === BRUSH_MODE_ERASE) {
-        selectionCtx.globalCompositeOperation = "destination-out";
-      } else {
-        selectionCtx.globalCompositeOperation = "source-over";
-      }
-      selectionCtx.beginPath();
-      selectionCtx.arc(
-        currentX,
-        currentY,
-        state.currentBrushSize / 2,
-        0,
-        Math.PI * 2
-      );
-      selectionCtx.fillStyle = BRUSH_DRAW_COLOR;
-      selectionCtx.fill();
-      selectionCtx.restore();
-      updateSelectionButtonsVisibility();
-    }
+    if (!state.ready) return;
+    finishGesture();
+    layout();
+    const from = toPhoto(clientX, clientY);
+    gesture = state.activeTool === ACTIVE_TOOL_BRUSH
+      ? { kind: "stroke", erase: state.brushMode === BRUSH_MODE_ERASE, size: state.currentBrushSize * photoPointsPerScreenPoint(), points: [from] }
+      : { kind: "rectangle", from, to: from, screen: [clientX, clientY], moved: false };
+    redrawSelectionLayer();
   }
   function handlePointerMove(clientX, clientY) {
-    if (!state.uploadedImage) return;
-    const canvasRect = selectionCanvas.getBoundingClientRect();
-    const currentX = clientX - canvasRect.left;
-    const currentY = clientY - canvasRect.top;
-    if (state.activeTool === ACTIVE_TOOL_RECTANGLE && state.isSelecting) {
-      const rectEndX = currentX;
-      const rectEndY = currentY;
-      state.currentDrawingRect = {
-        x: Math.min(state.startX, rectEndX),
-        y: Math.min(state.startY, rectEndY),
-        width: Math.abs(rectEndX - state.startX),
-        height: Math.abs(rectEndY - state.startY)
-      };
-      redrawSelectionLayer();
-    } else if (state.activeTool === ACTIVE_TOOL_BRUSH && state.isBrushing) {
-      drawBrushStroke(state.lastBrushPoint.x, state.lastBrushPoint.y, currentX, currentY);
-      state.lastBrushPoint = { x: currentX, y: currentY };
+    if (!gesture) return;
+    const to = toPhoto(clientX, clientY);
+    if (gesture.kind === "stroke") gesture.points.push(to);
+    else {
+      gesture.to = to;
+      gesture.moved ||= Math.max(Math.abs(clientX - gesture.screen[0]), Math.abs(clientY - gesture.screen[1])) > TAP;
     }
+    redrawSelectionLayer();
   }
-  function handlePointerUp(clientX, clientY) {
-    if (!state.uploadedImage) return;
-    if (state.activeTool === ACTIVE_TOOL_RECTANGLE && state.isSelecting) {
-      state.isSelecting = false;
-      if (
-        state.currentDrawingRect &&
-        state.currentDrawingRect.width > MIN_RECT_SELECTION_SIZE &&
-        state.currentDrawingRect.height > MIN_RECT_SELECTION_SIZE
-      ) {
-        const originalCoordsRect = scaleRectToOriginal(state.currentDrawingRect);
-        if (originalCoordsRect) {
-          state.selectionRects.push(originalCoordsRect);
-        }
-      }
-      state.currentDrawingRect = null;
-      redrawSelectionLayer();
-      saveSelectionState();
-      applyEffect();
-      updateSelectionButtonsVisibility();
-    } else if (state.activeTool === ACTIVE_TOOL_BRUSH && state.isBrushing) {
-      state.isBrushing = false;
-      if (
-        state.lastBrushPoint.x ===
-          clientX - selectionCanvas.getBoundingClientRect().left &&
-        state.lastBrushPoint.y ===
-          clientY - selectionCanvas.getBoundingClientRect().top
-      ) {
-      }
-      saveSelectionState();
-      applyEffect();
+  // Keeps what was drawn, also when the finger left the photo or the system took over the touch.
+  function finishGesture(tapped) {
+    if (!gesture) return;
+    const done = gesture;
+    gesture = null;
+    if (done.kind === "stroke") {
+      if (done.erase && !history.covers().some(({ kind, erase }) => kind === "stroke" && !erase)) return redrawSelectionLayer();
+      history.add(done);
     }
-  }
-  function handlePointerLeave() {
-    if (state.activeTool === ACTIVE_TOOL_RECTANGLE && state.isSelecting) {
-      state.isSelecting = false;
-      state.currentDrawingRect = null;
-      redrawSelectionLayer();
-    } else if (state.activeTool === ACTIVE_TOOL_BRUSH && state.isBrushing) {
-      state.isBrushing = false;
-      saveSelectionState();
-      applyEffect();
+    else if (done.moved) history.add(asRectangle(done));
+    else {
+      const [x, y] = done.from;
+      const cover = tapped && rectanglesOf(history.covers()).reverse().find((one) => x >= one.x && x <= one.x + one.width && y >= one.y && y <= one.y + one.height);
+      if (!cover) return redrawSelectionLayer();
+      history.remove(cover);
+      showToast("Cover removed. Undo brings it back.");
     }
+    coversChanged();
   }
-  selectionCanvas.addEventListener("mousedown", (e) => {
-    handlePointerDown(e.clientX, e.clientY);
-  });
-  selectionCanvas.addEventListener("mousemove", (e) => {
-    handlePointerMove(e.clientX, e.clientY);
-  });
-  selectionCanvas.addEventListener("mouseup", (e) => {
-    handlePointerUp(e.clientX, e.clientY);
-  });
-  selectionCanvas.addEventListener("mouseleave", handlePointerLeave);
-  selectionCanvas.addEventListener("touchstart", (e) => {
+
+  selectionCanvas.addEventListener("mousedown", (e) => handlePointerDown(e.clientX, e.clientY));
+  selectionCanvas.addEventListener("mousemove", (e) => handlePointerMove(e.clientX, e.clientY));
+  selectionCanvas.addEventListener("mouseup", () => finishGesture(true));
+  selectionCanvas.addEventListener("mouseleave", () => finishGesture());
+  const onTouch = (run) => (e) => {
     if (!state.uploadedImage) return;
     e.preventDefault();
-    const touch = e.touches[0];
-    handlePointerDown(touch.clientX, touch.clientY);
-  });
-  selectionCanvas.addEventListener("touchmove", (e) => {
-    if (!state.uploadedImage) return;
-    e.preventDefault();
-    const touch = e.touches[0];
-    handlePointerMove(touch.clientX, touch.clientY);
-  });
-  selectionCanvas.addEventListener("touchend", (e) => {
-    if (!state.uploadedImage) return;
-    e.preventDefault();
-    const touch = e.changedTouches[0];
-    handlePointerUp(touch.clientX, touch.clientY);
-  });
-  selectionCanvas.addEventListener("touchcancel", (e) => {
-    if (!state.uploadedImage) return;
-    e.preventDefault();
-    handlePointerLeave();
-  });
-  return { scaleRectToDisplay, scaleRectToOriginal, redrawSelectionLayer, drawBrushStroke, generateBrushCursorSVG, updateToolUI, handlePointerDown, handlePointerMove, handlePointerUp, handlePointerLeave };
+    run(e.touches[0]);
+  };
+  selectionCanvas.addEventListener("touchstart", onTouch((touch) => handlePointerDown(touch.clientX, touch.clientY)));
+  selectionCanvas.addEventListener("touchmove", onTouch((touch) => handlePointerMove(touch.clientX, touch.clientY)));
+  selectionCanvas.addEventListener("touchend", onTouch(() => finishGesture(true)));
+  selectionCanvas.addEventListener("touchcancel", onTouch(() => finishGesture()));
+
+  window.addEventListener("resize", () => requestAnimationFrame(layout));
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(() => requestAnimationFrame(layout));
+    observer.observe(originalImage);
+    observer.observe(document.body);
+  }
+
+  return {
+    layout,
+    updateToolUI,
+    coversChanged,
+    finishGesture,
+    dropGesture: () => { gesture = null; }
+  };
 }

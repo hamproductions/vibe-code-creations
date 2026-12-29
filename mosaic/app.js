@@ -2,7 +2,7 @@ import createControls from "./controls.js";
 import createHistory from "./history.js";
 import createSelection from "./selection.js";
 import createImageIo from "./image-io.js";
-import { applyCensorship } from "./effects.js";
+import { applyCovers } from "./effects.js";
 import MosaicFaces from "./face-detection.js";
 document.addEventListener("DOMContentLoaded", () => {
   const imageUpload = document.getElementById("imageUpload");
@@ -42,16 +42,8 @@ document.addEventListener("DOMContentLoaded", () => {
   );
   const toastContainer = document.getElementById("toast-container");
   const toastMessageElement = document.getElementById("toast-message");
-  let effectSafe = false;
-  let uploadedImage = null;
-  let currentOriginalFilename = "image.png";
   const ctx = pixelatedCanvas.getContext("2d");
-  let currentImagePixelData = null;
-  let currentImageForPixelData = null;
-  const selectionCtx = selectionCanvas.getContext("2d", {
-    willReadFrequently: true
-  });
-  let modelsLoaded = false;
+  const selectionCtx = selectionCanvas.getContext("2d");
   const HIDDEN_CLASS = "hidden";
   const ACTIVE_TOOL_RECTANGLE = "rectangle";
   const ACTIVE_TOOL_BRUSH = "brush";
@@ -60,28 +52,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const CENSOR_TYPE_PIXELATE_BLUR = "pixelate-blur";
   const BRUSH_MODE_DRAW = "draw";
   const BRUSH_MODE_ERASE = "erase";
-  const MIN_RECT_SELECTION_SIZE = 5;
   const BRUSH_DRAW_COLOR = "rgb(0, 123, 255)";
-  const BRUSH_VISUAL_OPACITY = 0.25;
-  const MASK_ALPHA_THRESHOLD = 25;
   const FACEAPI_MODEL_URL = "./lib/models";
   const CURSOR_DEFAULT = "default";
   const CURSOR_CROSSHAIR = "crosshair";
-  let isSelecting = false;
-  let isBrushing = false;
-  let startX = 0;
-  let startY = 0;
-  let selectionRects = [];
-  let currentDrawingRect = null;
-  let currentCensorType = CENSOR_TYPE_PIXELATE_BLUR;
-  let activeTool = ACTIVE_TOOL_BRUSH;
-  let brushMode = BRUSH_MODE_DRAW;
-  let currentBrushSize = parseInt(brushSizeRange.value);
-  let lastBrushPoint = { x: 0, y: 0 };
-  const MAX_HISTORY_SIZE = 20;
-  let selectionHistory = [];
-  let currentHistoryIndex = -1;
-  let toastTimeoutId = null;
   const originalButtonStates = new Map();
   const controlsToDisable = [
     imageUpload,
@@ -97,61 +71,30 @@ document.addEventListener("DOMContentLoaded", () => {
     undoBtn,
     detectFacesBtn
   ].filter((el) => el);
+  const history = createHistory();
   const state = {
-    get effectSafe() { return effectSafe; },
-    set effectSafe(value) { effectSafe = value; },
-    get uploadedImage() { return uploadedImage; },
-    set uploadedImage(value) { uploadedImage = value; },
-    get currentOriginalFilename() { return currentOriginalFilename; },
-    set currentOriginalFilename(value) { currentOriginalFilename = value; },
-    get currentImagePixelData() { return currentImagePixelData; },
-    set currentImagePixelData(value) { currentImagePixelData = value; },
-    get currentImageForPixelData() { return currentImageForPixelData; },
-    set currentImageForPixelData(value) { currentImageForPixelData = value; },
-    get modelsLoaded() { return modelsLoaded; },
-    set modelsLoaded(value) { modelsLoaded = value; },
-    get isSelecting() { return isSelecting; },
-    set isSelecting(value) { isSelecting = value; },
-    get isBrushing() { return isBrushing; },
-    set isBrushing(value) { isBrushing = value; },
-    get startX() { return startX; },
-    set startX(value) { startX = value; },
-    get startY() { return startY; },
-    set startY(value) { startY = value; },
-    get selectionRects() { return selectionRects; },
-    set selectionRects(value) { selectionRects = value; },
-    get currentDrawingRect() { return currentDrawingRect; },
-    set currentDrawingRect(value) { currentDrawingRect = value; },
-    get currentCensorType() { return currentCensorType; },
-    set currentCensorType(value) { currentCensorType = value; },
-    get activeTool() { return activeTool; },
-    set activeTool(value) { activeTool = value; },
-    get brushMode() { return brushMode; },
-    set brushMode(value) { brushMode = value; },
-    get currentBrushSize() { return currentBrushSize; },
-    set currentBrushSize(value) { currentBrushSize = value; },
-    get lastBrushPoint() { return lastBrushPoint; },
-    set lastBrushPoint(value) { lastBrushPoint = value; },
-    get selectionHistory() { return selectionHistory; },
-    set selectionHistory(value) { selectionHistory = value; },
-    get currentHistoryIndex() { return currentHistoryIndex; },
-    set currentHistoryIndex(value) { currentHistoryIndex = value; },
-    get toastTimeoutId() { return toastTimeoutId; },
-    set toastTimeoutId(value) { toastTimeoutId = value; }
+    uploadedImage: null,
+    ready: false,
+    currentOriginalFilename: "image.png",
+    effectSafe: false,
+    version: 0,
+    shareFile: null,
+    modelsLoaded: false,
+    currentCensorType: CENSOR_TYPE_PIXELATE_BLUR,
+    activeTool: ACTIVE_TOOL_BRUSH,
+    brushMode: BRUSH_MODE_DRAW,
+    currentBrushSize: parseInt(brushSizeRange.value),
+    toastTimeoutId: null
   };
   const context = {
     state,
+    history,
     imageUpload,
     originalImage,
     originalImageContainer,
     uploadPrompt,
     pixelatedCanvas,
-    canvasPrompt,
     clearSelectionBtn,
-    censorTypeSelect,
-    effectLevelRange,
-    effectLevelLabel,
-    effectLevelOutput,
     downloadBtn,
     messageBox,
     messageText,
@@ -175,58 +118,22 @@ document.addEventListener("DOMContentLoaded", () => {
     HIDDEN_CLASS,
     ACTIVE_TOOL_RECTANGLE,
     ACTIVE_TOOL_BRUSH,
-    CENSOR_TYPE_PIXELATE,
-    CENSOR_TYPE_BLUR,
-    CENSOR_TYPE_PIXELATE_BLUR,
     BRUSH_MODE_DRAW,
     BRUSH_MODE_ERASE,
-    MIN_RECT_SELECTION_SIZE,
     BRUSH_DRAW_COLOR,
-    BRUSH_VISUAL_OPACITY,
-    MASK_ALPHA_THRESHOLD,
-    FACEAPI_MODEL_URL,
     CURSOR_DEFAULT,
     CURSOR_CROSSHAIR,
-    MAX_HISTORY_SIZE,
     originalButtonStates,
     controlsToDisable,
-    setButtonLoading: (...args) => setButtonLoading(...args),
-    setControlsDisabled: (...args) => setControlsDisabled(...args),
-    debounce: (...args) => debounce(...args),
-    showToast: (...args) => showToast(...args),
-    loadFaceApiModels: (...args) => loadFaceApiModels(...args),
-    showMessageBox: (...args) => showMessageBox(...args),
-    resetImageState: (...args) => resetImageState(...args),
-    _handleImageLoadError: (...args) => _handleImageLoadError(...args),
-    saveSelectionState: (...args) => saveSelectionState(...args),
-    isSelectionCanvasEmpty: (...args) => isSelectionCanvasEmpty(...args),
-    updateSelectionButtonsVisibility: (...args) => updateSelectionButtonsVisibility(...args),
-    clearSelection: (...args) => clearSelection(...args),
-    scaleRectToDisplay: (...args) => scaleRectToDisplay(...args),
-    scaleRectToOriginal: (...args) => scaleRectToOriginal(...args),
-    redrawSelectionLayer: (...args) => redrawSelectionLayer(...args),
-    drawBrushStroke: (...args) => drawBrushStroke(...args),
-    generateBrushCursorSVG: (...args) => generateBrushCursorSVG(...args),
-    updateToolUI: (...args) => updateToolUI(...args),
-    handlePointerDown: (...args) => handlePointerDown(...args),
-    handlePointerMove: (...args) => handlePointerMove(...args),
-    handlePointerUp: (...args) => handlePointerUp(...args),
-    handlePointerLeave: (...args) => handlePointerLeave(...args),
-    setupCanvasesForImage: (...args) => setupCanvasesForImage(...args),
-    initializeImageUI: (...args) => initializeImageUI(...args),
-    handleImageFile: (...args) => handleImageFile(...args),
-    applyEffect: (...args) => applyEffect(...args),
-    applyCensorshipEffect: (...args) => applyCensorshipEffect(...args),
-    canExport: (...args) => canExport(...args),
-    updateEffectControls: (...args) => updateEffectControls(...args),
-    updateUndoButtonState: (...args) => updateUndoButtonState(...args)
+    _handleImageLoadError,
+    applyEffect,
+    canExport
   };
-  const { setButtonLoading, setControlsDisabled, debounce, showToast, showMessageBox } = createControls(context);
-  const { saveSelectionState, isSelectionCanvasEmpty, updateSelectionButtonsVisibility, clearSelection } = createHistory(context);
-  const { scaleRectToDisplay, scaleRectToOriginal, redrawSelectionLayer, drawBrushStroke, generateBrushCursorSVG, updateToolUI, handlePointerDown, handlePointerMove, handlePointerUp, handlePointerLeave } = createSelection(context);
-  const { setupCanvasesForImage, initializeImageUI, handleImageFile } = createImageIo(context);
+  const { setButtonLoading, setControlsDisabled, debounce, showToast, showMessageBox } = Object.assign(context, createControls(context));
+  const { updateToolUI, coversChanged, finishGesture, dropGesture } = Object.assign(context, createSelection(context));
+  const { handleImageFile } = createImageIo(context);
   async function loadFaceApiModels() {
-    if (!faceapi) {
+    if (typeof faceapi === "undefined") {
       console.error(
         "face-api.js not loaded. Face detection will not be available."
       );
@@ -235,8 +142,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     try {
       await faceapi.nets.tinyFaceDetector.loadFromUri(FACEAPI_MODEL_URL);
-      modelsLoaded = true;
-      if (uploadedImage && detectFacesBtn) {
+      state.modelsLoaded = true;
+      if (state.uploadedImage && detectFacesBtn) {
         detectFacesBtn.classList.remove(HIDDEN_CLASS);
       }
       console.log("FaceAPI models loaded successfully.");
@@ -250,21 +157,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
   function resetImageState() {
-    uploadedImage = null;
-    currentImagePixelData = null;
-    currentImageForPixelData = null;
+    state.uploadedImage = null;
+    state.ready = false;
+    state.shareFile = null;
+    dropGesture();
+    history.reset();
     originalImage.src = "";
     originalImage.classList.add(HIDDEN_CLASS);
     uploadPrompt.classList.remove(HIDDEN_CLASS);
     originalImageContainer.classList.add("items-center", "justify-center");
     selectionCanvas.style.pointerEvents = "none";
-    if (
-      pixelatedCanvas &&
-      pixelatedCanvas.width > 0 &&
-      pixelatedCanvas.height > 0
-    ) {
-      ctx.clearRect(0, 0, pixelatedCanvas.width, pixelatedCanvas.height);
-    }
     pixelatedCanvas.width = 1;
     pixelatedCanvas.height = 1;
     pixelatedCanvas.style.width = "";
@@ -273,11 +175,6 @@ document.addEventListener("DOMContentLoaded", () => {
     canvasPrompt.classList.remove(HIDDEN_CLASS);
     if (downloadBtn) downloadBtn.classList.add(HIDDEN_CLASS);
     if (shareBtn) shareBtn.classList.add(HIDDEN_CLASS);
-    selectionRects = [];
-    clearSelection();
-    selectionHistory = [];
-    currentHistoryIndex = -1;
-    updateUndoButtonState();
     updateToolUI();
     if (detectFacesBtn) detectFacesBtn.classList.add(HIDDEN_CLASS);
   }
@@ -286,156 +183,78 @@ document.addEventListener("DOMContentLoaded", () => {
     resetImageState();
   }
   function applyEffect() {
-    effectSafe = false;
-    if (!uploadedImage) {
-      return;
-    } else {
-      setControlsDisabled(false);
-    }
-    if (
-      pixelatedCanvas.width !== uploadedImage.naturalWidth ||
-      pixelatedCanvas.height !== uploadedImage.naturalHeight
-    ) {
-      pixelatedCanvas.width = uploadedImage.naturalWidth;
-      pixelatedCanvas.height = uploadedImage.naturalHeight;
-    }
+    state.effectSafe = false;
+    state.shareFile = null;
+    state.version++;
+    if (!state.ready) return;
+    setControlsDisabled(false);
     ctx.clearRect(0, 0, pixelatedCanvas.width, pixelatedCanvas.height);
     ctx.drawImage(
-      uploadedImage,
+      state.uploadedImage,
       0,
       0,
-      uploadedImage.naturalWidth,
-      uploadedImage.naturalHeight
+      pixelatedCanvas.width,
+      pixelatedCanvas.height
     );
-    let regionsForEffect = null;
-    let useBrushMaskForPixelation = false;
-    if (activeTool === ACTIVE_TOOL_RECTANGLE && selectionRects.length > 0) {
-      regionsForEffect = [...selectionRects];
-    } else if (activeTool === ACTIVE_TOOL_BRUSH && !isSelectionCanvasEmpty()) {
-      useBrushMaskForPixelation = true;
-    }
-    if (!regionsForEffect && !useBrushMaskForPixelation) {
-      effectSafe = true;
-      if (uploadedImage) {
-        if (canvasPrompt) canvasPrompt.classList.add(HIDDEN_CLASS);
-        downloadBtn.classList.remove(HIDDEN_CLASS);
-        if (navigator.share && shareBtn) {
-          shareBtn.classList.remove(HIDDEN_CLASS);
-        }
-      }
-      return;
-    }
-    applyCensorshipEffect(regionsForEffect, useBrushMaskForPixelation);
-  }
-  function applyCensorshipEffect() {
+    canvasPrompt.classList.add(HIDDEN_CLASS);
+    downloadBtn.classList.remove(HIDDEN_CLASS);
+    if (navigator.share && shareBtn) shareBtn.classList.remove(HIDDEN_CLASS);
     try {
-      effectSafe = applyCensorship({
+      state.effectSafe = applyCovers({
         ctx,
-        selectionCanvas,
-        rectangles: selectionRects,
-        tool: activeTool,
-        type: currentCensorType,
-        strength: Number(effectLevelRange.value),
-        alphaThreshold: MASK_ALPHA_THRESHOLD
+        image: state.uploadedImage,
+        covers: history.covers(),
+        type: state.currentCensorType,
+        strength: Number(effectLevelRange.value)
       });
     } catch (error) {
-      effectSafe = false;
       console.error("Could not apply the cover:", error);
     }
-    if (!effectSafe) showToast("A selected area is still unchanged. Increase the strength before saving.", 5000);
+    if (!state.effectSafe) showToast("A selected area is still unchanged. Increase the strength before saving.", 5000);
   }
   function canExport() {
+    finishGesture();
     applyEffect();
-    if (effectSafe) return true;
+    if (state.effectSafe) return true;
     showMessageBox("A selected area was not obscured. Increase the strength or change the effect before saving or sharing.");
     return false;
   }
-  clearSelectionBtn.addEventListener("click", clearSelection);
   const debouncedApplyEffect = debounce(applyEffect, 200);
   effectLevelRange.addEventListener("input", () => {
     effectLevelOutput.value = effectLevelRange.value;
+    state.shareFile = null;
     debouncedApplyEffect();
   });
   censorTypeSelect.addEventListener("change", (e) => {
-    currentCensorType = e.target.value;
+    state.currentCensorType = e.target.value;
     updateEffectControls();
     applyEffect();
   });
   function updateEffectControls() {
-    if (currentCensorType === CENSOR_TYPE_PIXELATE) {
+    if (state.currentCensorType === CENSOR_TYPE_PIXELATE) {
       effectLevelLabel.textContent = "Strength (Pixel Size):";
-    } else if (currentCensorType === CENSOR_TYPE_BLUR) {
+    } else if (state.currentCensorType === CENSOR_TYPE_BLUR) {
       effectLevelLabel.textContent = "Strength (Blur Radius):";
-    } else if (currentCensorType === CENSOR_TYPE_PIXELATE_BLUR) {
+    } else if (state.currentCensorType === CENSOR_TYPE_PIXELATE_BLUR) {
       effectLevelLabel.textContent = "Strength (Pixel Size & Blur):";
     }
     effectLevelRange.min = "1";
     effectLevelRange.max = "100";
   }
   updateEffectControls();
-  function updateUndoButtonState() {
-    if (currentHistoryIndex > 0) {
-      undoBtn.classList.remove(HIDDEN_CLASS);
-    } else {
-      undoBtn.classList.add(HIDDEN_CLASS);
-    }
-  }
-  undoBtn.addEventListener("click", () => {
-    if (currentHistoryIndex > 0) {
-      setButtonLoading(
-        undoBtn,
-        true,
-        '<i class="fas fa-undo mr-2"></i>Undoing...'
-      );
-      setControlsDisabled(true, [undoBtn]);
-      setTimeout(() => {
-        try {
-          currentHistoryIndex--;
-          const historyEntry = selectionHistory[currentHistoryIndex];
-          selectionCtx.clearRect(
-            0,
-            0,
-            selectionCanvas.width,
-            selectionCanvas.height
-          );
-          if (historyEntry.tool === ACTIVE_TOOL_BRUSH) {
-            selectionCtx.putImageData(historyEntry.data, 0, 0);
-            selectionRects = [];
-          } else if (historyEntry.tool === ACTIVE_TOOL_RECTANGLE) {
-            selectionRects = JSON.parse(JSON.stringify(historyEntry.data));
-            redrawSelectionLayer();
-          }
-          currentDrawingRect = null;
-          applyEffect();
-        } finally {
-          setButtonLoading(undoBtn, false);
-          setControlsDisabled(false);
-          updateSelectionButtonsVisibility();
-          updateUndoButtonState();
-        }
-      }, 10);
-    }
-  });
   if (detectFacesBtn) {
     detectFacesBtn.addEventListener("click", MosaicFaces({
-      getState: () => ({ image: uploadedImage, modelsLoaded, tool: activeTool }),
+      getState: () => ({ image: state.uploadedImage, modelsLoaded: state.modelsLoaded, tool: state.activeTool }),
       loadModels: loadFaceApiModels,
       button: detectFacesBtn,
-      canvas: selectionCanvas,
-      ctx: selectionCtx,
-      addRectangles: (rectangles) => {
-        selectionRects.push(...rectangles);
-        redrawSelectionLayer();
+      addCovers: (covers) => {
+        history.add(...covers);
+        coversChanged();
       },
       setButtonLoading,
       setControlsDisabled,
       showMessageBox,
-      showToast,
-      saveSelectionState,
-      applyEffect,
-      updateSelectionButtonsVisibility,
-      updateUndoButtonState,
-      brushColor: BRUSH_DRAW_COLOR
+      showToast
     }));
   }
   if (canvasPrompt) canvasPrompt.classList.remove(HIDDEN_CLASS);
