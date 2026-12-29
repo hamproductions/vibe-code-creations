@@ -115,6 +115,7 @@ for (const [app, { theme, icons: hasIcons }] of Object.entries(APPS)) {
   await Promise.all([program(app), styles(app, theme), hasIcons && icons(app)]);
   addresses(app);
 }
+addresses('mosaic');
 
 if (stale.length) {
   console.error(`Not built from the current sources: ${stale.join(', ')}\nRun: npm run build (in ${relative(site, here)})`);

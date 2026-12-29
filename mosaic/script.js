@@ -1728,107 +1728,27 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Event listener for Detect Faces button
   if (detectFacesBtn) {
-    detectFacesBtn.addEventListener("click", async () => {
-      if (!uploadedImage) {
-        showMessageBox("Please upload an image first.");
-        return;
-      }
-      if (!modelsLoaded || !faceapi || !faceapi.detectAllFaces) {
-        showToast(
-          "Face detection models not ready. Please wait or reload.",
-          5000
-        );
-        if (!modelsLoaded && faceapi) await loadFaceApiModels();
-        return;
-      }
-
-      setButtonLoading(
-        detectFacesBtn,
-        true,
-        '<i class="fas fa-spinner fa-spin mr-2"></i>Detecting...'
-      );
-      setControlsDisabled(true, [detectFacesBtn]);
-
-      setTimeout(async () => {
-        try {
-          if (activeTool !== ACTIVE_TOOL_BRUSH) {
-            activeTool = ACTIVE_TOOL_BRUSH;
-            selectionRects = []; // Clear any rectangles
-            currentDrawingRect = null;
-            selectionCtx.clearRect(
-              0,
-              0,
-              selectionCanvas.width,
-              selectionCanvas.height
-            ); // Clear canvas for brush
-            updateToolUI();
-          }
-
-          // selectionCtx.clearRect(0, 0, selectionCanvas.width, selectionCanvas.height); // Don't clear if adding to existing brush
-          // selectionRects = []; // Already handled if tool changed
-
-          const detections = await faceapi.detectAllFaces(
-            uploadedImage,
-            new faceapi.TinyFaceDetectorOptions({
-              scoreThreshold: 0.45,
-              inputSize: 608
-            })
-          );
-
-          if (!detections || detections.length === 0) {
-            showToast("No faces detected.");
-            setButtonLoading(detectFacesBtn, false);
-            setControlsDisabled(false);
-            return;
-          }
-
-          const scaleX = selectionCanvas.width / uploadedImage.naturalWidth;
-          const scaleY = selectionCanvas.height / uploadedImage.naturalHeight;
-          selectionCtx.fillStyle = BRUSH_DRAW_COLOR;
-          const PADDING_SCALE_FACTOR = 1.4;
-          const yOffsetFactor = 0.15;
-
-          detections.forEach((detection) => {
-            const originalFaceBox = detection.box;
-            const paddedWidth = originalFaceBox.width * PADDING_SCALE_FACTOR;
-            const paddedHeight = originalFaceBox.height * PADDING_SCALE_FACTOR;
-            const paddedX =
-              originalFaceBox.x - (paddedWidth - originalFaceBox.width) / 2;
-            const paddedY =
-              originalFaceBox.y - (paddedHeight - originalFaceBox.height) / 2;
-
-            const scaledBoxX = paddedX * scaleX;
-            const scaledBoxY = paddedY * scaleY;
-            const scaledBoxWidth = paddedWidth * scaleX;
-            const scaledBoxHeight = paddedHeight * scaleY;
-            const yCorrection = scaledBoxHeight * yOffsetFactor;
-            const centerX = scaledBoxX + scaledBoxWidth / 2;
-            const centerY = scaledBoxY + scaledBoxHeight / 2 - yCorrection;
-            const radius = Math.min(scaledBoxWidth, scaledBoxHeight) / 2;
-
-            selectionCtx.beginPath();
-            selectionCtx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-            selectionCtx.fill();
-          });
-          saveSelectionState();
-          applyEffect();
-          showToast(`Detected ${detections.length} face(s).`);
-        } catch (error) {
-          console.error("Error during face detection:", error);
-          showToast(
-            "Error during face detection. Check console for details.",
-            5000
-          );
-        } finally {
-          setButtonLoading(detectFacesBtn, false);
-          setControlsDisabled(false);
-          updateSelectionButtonsVisibility();
-          updateUndoButtonState();
-        }
-      }, 10);
-    });
+    detectFacesBtn.addEventListener("click", MosaicFaces({
+      getState: () => ({ image: uploadedImage, modelsLoaded, tool: activeTool }),
+      loadModels: loadFaceApiModels,
+      button: detectFacesBtn,
+      canvas: selectionCanvas,
+      ctx: selectionCtx,
+      addRectangles: (rectangles) => {
+        selectionRects.push(...rectangles);
+        redrawSelectionLayer();
+      },
+      setButtonLoading,
+      setControlsDisabled,
+      showMessageBox,
+      showToast,
+      saveSelectionState,
+      applyEffect,
+      updateSelectionButtonsVisibility,
+      updateUndoButtonState,
+      brushColor: BRUSH_DRAW_COLOR
+    }));
   }
 
   // Initial setup

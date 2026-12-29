@@ -24,7 +24,17 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --prefix tools/apps --no-audit --no-fund
+      - run: npm run build --prefix tools/apps
       - run: npm run check --prefix tools/apps
+      - uses: actions/upload-artifact@v7
+        with:
+          name: privacy-built-apps
+          path: |
+            video-censor/app.js
+            video-censor/index.html
+            video-censor/tailwind.css
+            mosaic/index.html
+          retention-days: 1
       - run: npm install --prefix "$RUNNER_TEMP/browser-qa" --no-save --ignore-scripts --no-audit --no-fund playwright@1.66.1
       - run: node "$RUNNER_TEMP/browser-qa/node_modules/playwright/cli.js" install --with-deps chromium
       - run: sudo -n apt-get install -y ffmpeg
@@ -33,7 +43,7 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/browser-qa/node_modules/playwright/index.mjs
           PRIVACY_VIDEO: ${{ runner.temp }}/privacy-pattern.webm
-          PRIVACY_PHASE: before
+          PRIVACY_PHASE: after
       - uses: actions/upload-artifact@v7
         if: always()
         with:
