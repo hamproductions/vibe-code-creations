@@ -115,6 +115,26 @@ for (const [app, { theme, icons: hasIcons }] of Object.entries(APPS)) {
   await Promise.all([program(app), styles(app, theme), hasIcons && icons(app)]);
   addresses(app);
 }
+const mosaic = await build({
+  entryPoints: [join(site, 'mosaic/app.js')],
+  bundle: true,
+  write: false,
+  format: 'iife',
+  target: 'es2015',
+  minify: true,
+  charset: 'utf8',
+  plugins: [{
+    name: 'mosaic-sources',
+    setup(builder) {
+      builder.onLoad({ filter: /mosaic\/.*\.js$/ }, ({ path }) => ({
+        contents: Babel.transform(readFileSync(path, 'utf8'), { presets: PRESETS, filename: relative(site, path) }).code,
+        loader: 'js'
+      }));
+    }
+  }]
+});
+put('mosaic/script.js', `// Written by tools/apps from app.js\n${mosaic.outputFiles[0].text}`);
+addresses('mosaic');
 
 if (stale.length) {
   console.error(`Not built from the current sources: ${stale.join(', ')}\nRun: npm run build (in ${relative(site, here)})`);
