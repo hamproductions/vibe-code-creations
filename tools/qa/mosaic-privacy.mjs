@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
+import { runExtra } from './mosaic-extra.mjs';
 
 const engines = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const phase = process.env.MOSAIC_PHASE ?? 'before';
@@ -24,12 +25,13 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 const results = { phase, at: new Date().toISOString(), media: 'Drawn checkerboard', cases: [] };
 let browser;
 try {
-  for (const engine of ['webkit']) {
-    browser = await engines[engine].launch({ headless: true });
-    for (const tool of ['rectangle', 'brush']) for (const effect of ['blur', 'pixelate-blur']) for (const strength of [1, 100]) {
-      const item = { engine, version: browser.version(), tool, effect, strength, errors: [], unwritten: [] };
+  for (const engine of phase === 'after' ? ['webkit', 'chromium'] : ['webkit']) {
+    browser = await engines[engine].launch({ headless: true, ...(engine === 'chromium' ? { args: ['--mute-audio', '--use-mock-keychain', '--password-store=basic'] } : {}) });
+    const views = phase === 'after' && engine === 'webkit' ? [[390, 844], [844, 390], [1180, 820]] : [[390, 844]];
+    for (const [width, height] of views) for (const tool of ['rectangle', 'brush']) for (const effect of ['blur', 'pixelate-blur']) for (const strength of [1, 100]) {
+      const item = { engine, version: browser.version(), width, height, tool, effect, strength, errors: [], unwritten: [] };
       results.cases.push(item);
-      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' });
+      const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'allow' });
       await context.route('**/*', (route) => {
         const request = route.request(); const url = new URL(request.url());
         if (/googletagmanager|google-analytics|sentry|cloudflareinsights|error-tracking\.ham-san\.net/.test(url.href) || url.pathname.includes('/models/')) return route.abort();
@@ -41,7 +43,7 @@ try {
       const page = await context.newPage();
       page.setDefaultTimeout(15000);
       page.on('pageerror', (error) => item.errors.push(error.message));
-      const name = `${phase}-${engine}-${tool}-${effect}-${strength}`;
+      const name = `${phase}-${engine}-${width}x${height}-${tool}-${effect}-${strength}`;
       try {
         await page.goto(origin + '/mosaic/');
         const image = await page.evaluate(() => {
@@ -92,11 +94,12 @@ try {
       } finally { await context.close(); }
       console.log(JSON.stringify(item));
     }
+    if (phase === 'after') await runExtra({ browser, engine, origin, output, results });
     await browser.close(); browser = undefined;
   }
 } finally {
   await browser?.close(); server.close();
   await writeFile(resolve(output, `${phase}-mosaic.json`), JSON.stringify(results, null, 2) + '\n');
 }
-assert.equal(results.cases.length, 8);
+assert.equal(results.cases.length, phase === 'after' ? 54 : 8);
 assert.ok(results.cases.every((item) => item.pass));

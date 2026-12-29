@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 10
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -35,10 +36,12 @@ jobs:
           retention-days: 1
       - run: npm install --prefix "$RUNNER_TEMP/browser-qa" --no-save --ignore-scripts --no-audit --no-fund playwright@1.66.1
       - run: node "$RUNNER_TEMP/browser-qa/node_modules/playwright/cli.js" install --with-deps webkit chromium
+      - run: curl --fail --location https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/astronaut.png --output "$RUNNER_TEMP/mosaic-public-domain-face.png"
       - run: node tools/qa/mosaic-privacy.mjs
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/browser-qa/node_modules/playwright/index.mjs
           MOSAIC_PHASE: after
+          MOSAIC_FACE: ${{ runner.temp }}/mosaic-public-domain-face.png
       - uses: actions/upload-artifact@v7
         if: always()
         with:
