@@ -11,10 +11,11 @@ env:
   DO_NOT_TRACK: '1'
   NODE_OPTIONS: --max-old-space-size=2048
   UV_THREADPOOL_SIZE: '2'
+  MOSAIC_LIVE_ORIGIN: https://hamproductions.github.io
 
 jobs:
   share:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

@@ -47,8 +47,8 @@ export async function probeMosaicNavigation(browser) {
     response.writeHead(404);
     response.end('Not found');
   });
-  await new Promise((done) => server.listen(0, '127.0.0.1', done));
-  const origin = 'http://127.0.0.1:' + server.address().port;
+  if (!process.env.MOSAIC_LIVE_ORIGIN) await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  const origin = process.env.MOSAIC_LIVE_ORIGIN ?? ('http://127.0.0.1:' + server.address().port);
   const result = { at: new Date().toISOString(), browser: browser.browserType().name(), version: browser.version(), interception: 'telemetry-only', cases: [] };
   try {
     for (const version of ['patched', 'patched-closed']) {
@@ -56,6 +56,7 @@ export async function probeMosaicNavigation(browser) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
       context.setDefaultTimeout(15000);
       await context.route(/googletagmanager|google-analytics|error-tracking|sentry\.io/, (route) => route.abort());
+      await context.route('**/lib/models/**', (route) => route.abort());
       await context.addInitScript(() => { document.addEventListener('change', (event) => { if (event.target.id === 'imageUpload') window.qaReceivedName = event.target.files?.[0]?.name; }, true); });
       let page = await context.newPage();
       const errors = [];
@@ -88,7 +89,7 @@ export async function probeMosaicNavigation(browser) {
           await page.close();
           page = await context.newPage();
           page.on('pageerror', (error) => errors.push(error.message));
-          await page.goto(origin + '/share-source/');
+          await page.goto(origin + (process.env.MOSAIC_LIVE_ORIGIN ? '/vibe-code-creations/' : '/share-source/'));
         }
         const navigation = page.waitForNavigation({ waitUntil: 'load' });
         record.form = await page.evaluate(async ({ target, name, kind }) => {
