@@ -50,7 +50,7 @@ async function difference(page, region, saved = false) {
 }
 
 export async function runExtra({ browser, engine, origin, output, results }) {
-  const names = ['edge', 'white', 'transparent', 'wrong-blur', 'wrong-pixelate', 'wrong-pixelate-blur', 'cached-page', 'faces', 'manual-negative', 'text-after', ...(engine === 'webkit' ? ['text-before'] : [])];
+  const names = ['edge', 'white', 'transparent', 'tile-boundary', 'wrong-blur', 'wrong-pixelate', 'wrong-pixelate-blur', 'cached-page', 'faces', 'manual-negative', 'text-after', ...(engine === 'webkit' ? ['text-before'] : [])];
   for (const name of names) {
     const item = { name, engine, errors: [], unwritten: [] };
     results.cases.push(item);
@@ -93,6 +93,10 @@ export async function runExtra({ browser, engine, origin, output, results }) {
             ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 240, 160);
             ctx.fillStyle = '#000'; ctx.font = 'bold 28px sans-serif'; ctx.fillText('PRIVATE 1234', 20, 90);
           }
+          if (kind === 'tile-boundary') {
+            ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 240, 160);
+            ctx.fillStyle = 'rgb(239,239,239)'; ctx.fillRect(7, 80, 1, 1);
+          }
           return canvas.toDataURL('image/png').split(',')[1];
         }, name);
         await page.locator('#imageUpload').setInputFiles({ name: `${name}.png`, mimeType: 'image/png', buffer: Buffer.from(data, 'base64') });
@@ -103,7 +107,7 @@ export async function runExtra({ browser, engine, origin, output, results }) {
       if (tool === 'brush') await page.locator('#brushSizeRange').press('End');
       await page.locator('#censorType').selectOption(name.startsWith('wrong-') ? name.slice(6) : name === 'faces' ? 'pixelate' : 'blur');
       await page.locator('#effectLevelRange').fill('100');
-      const region = name.startsWith('text-') ? [0.05, 0.2, 0.95, 0.8] : name === 'edge' ? [0.001, 0.001, 0.4, 0.6] : name === 'faces' ? [0.1, 0.7, 0.25, 0.85] : tool === 'brush' ? [0.2, 0.5, 0.7, 0.5] : [0.1, 0.2, 0.4, 0.8];
+      const region = name === 'tile-boundary' ? [0.001, 0.001, 0.999, 0.999] : name.startsWith('text-') ? [0.05, 0.2, 0.95, 0.8] : name === 'edge' ? [0.001, 0.001, 0.4, 0.6] : name === 'faces' ? [0.1, 0.7, 0.25, 0.85] : tool === 'brush' ? [0.2, 0.5, 0.7, 0.5] : [0.1, 0.2, 0.4, 0.8];
       await draw(page, tool, region);
       if (name.startsWith('wrong-')) {
         await draw(page, tool, [0.6, 0.2, 0.9, 0.8]);
@@ -191,7 +195,21 @@ export async function runExtra({ browser, engine, origin, output, results }) {
         }
         item.saved = await save(page, output, `${engine}-${name}`);
         assert.equal(item.saved.width, 240); assert.equal(item.saved.height, 160);
-        if (name === 'text-before') {
+        if (name === 'tile-boundary') {
+          const originalCheck = execFileSync('git', ['show', 'dfee5d0:mosaic/cover-check.js'], { encoding: 'utf8' });
+          item.beforeRefused = await page.evaluate(async (code) => {
+            const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+            const { checkCover } = await import(url); URL.revokeObjectURL(url);
+            const canvas = document.getElementById('qa-saved-result');
+            const actual = canvas.getContext('2d').getImageData(0, 0, 240, 160).data;
+            const raw = document.createElement('canvas'); raw.width = 240; raw.height = 160;
+            raw.getContext('2d').drawImage(document.getElementById('originalImage'), 0, 0);
+            const source = raw.getContext('2d').getImageData(0, 0, 240, 160).data;
+            if (actual[(80 * 240 + 7) * 4] !== 255) throw new Error('The faint detail must have been removed by the actual blur');
+            return !checkCover(source, actual, (function* () { for (let i = 0; i < 240 * 160; i++) yield i; })(), 240, () => true);
+          }, originalCheck);
+          if (engine === 'webkit') assert.equal(item.beforeRefused, true, 'The previous checker must reproduce its tile-boundary rejection');
+        } else if (name === 'text-before') {
           assert.equal(await difference(page, [30, 60, 180, 40], true), 0);
           item.baselineUnchanged = true;
         } else if (name === 'text-after') assert.ok(await difference(page, [30, 60, 180, 40], true) > 10);
@@ -199,6 +217,7 @@ export async function runExtra({ browser, engine, origin, output, results }) {
         else assert.ok(await difference(page, name === 'undo-rotation' ? [108, 76, 16, 8] : [30, 40, 40, 40], true) > 10);
         if (name === 'transparent') {
           assert.equal(await page.evaluate(() => document.getElementById('qa-saved-result').getContext('2d').getImageData(0, 120, 1, 1).data[3]), 0);
+          assert.equal(await page.evaluate(() => document.getElementById('qa-saved-result').getContext('2d').getImageData(40, 140, 1, 1).data[3]), 128);
         }
       }
       assert.deepEqual(item.errors, []);

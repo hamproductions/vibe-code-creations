@@ -15,14 +15,29 @@ export default function create(context) {
     pixelatedCanvas.style.height = `${originalImage.clientHeight}px`;
     pixelatedImageContainer.style.minHeight = "0";
   }
-  function initializeImageUI(img, imgSrc) {
+  async function initializeImageUI(img, imgSrc) {
     state.uploadedImage = img;
+    const ready = new Promise((resolve, reject) => {
+      const finish = (error) => {
+        clearTimeout(timer);
+        originalImage.removeEventListener("load", loaded);
+        originalImage.removeEventListener("error", broken);
+        if (error) reject(error); else resolve();
+      };
+      const loaded = () => finish();
+      const broken = () => finish(new Error("Could not display the uploaded image."));
+      const timer = setTimeout(broken, 10000);
+      originalImage.addEventListener("load", loaded, { once: true });
+      originalImage.addEventListener("error", broken, { once: true });
+    });
     originalImage.src = imgSrc;
     state.currentImagePixelData = null;
     state.currentImageForPixelData = null;
     originalImage.classList.remove(HIDDEN_CLASS);
     uploadPrompt.classList.add(HIDDEN_CLASS);
     originalImageContainer.classList.remove("items-center", "justify-center");
+    await ready;
+    if (state.uploadedImage !== img) return;
     setupCanvasesForImage(img);
     state.selectionHistory = [];
     state.currentHistoryIndex = -1;
@@ -52,7 +67,12 @@ export default function create(context) {
     reader.onload = (e) => {
       const img = new Image();
       img.onload = () => {
-        initializeImageUI(img, e.target.result);
+        initializeImageUI(img, e.target.result).catch(() => {
+          if (state.uploadedImage === img) {
+            _handleImageLoadError("Could not display image. Please try a different file.");
+            setControlsDisabled(false);
+          }
+        });
       };
       img.onerror = () => {
         _handleImageLoadError(

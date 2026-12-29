@@ -299,6 +299,7 @@ document.addEventListener("DOMContentLoaded", () => {
       pixelatedCanvas.width = uploadedImage.naturalWidth;
       pixelatedCanvas.height = uploadedImage.naturalHeight;
     }
+    ctx.clearRect(0, 0, pixelatedCanvas.width, pixelatedCanvas.height);
     ctx.drawImage(
       uploadedImage,
       0,

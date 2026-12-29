@@ -1,5 +1,12 @@
 export function checkCover(source, result, indices, width, covered) {
   const tiles = new Map();
+  const changed = (pixel) => {
+    const index = pixel * 4;
+    let change = Math.abs(source[index + 3] - result[index + 3]);
+    for (let channel = 0; channel < 3; channel++)
+      change += Math.abs(source[index + channel] * source[index + 3] - result[index + channel] * result[index + 3]) / 255;
+    return change > 3;
+  };
   for (const pixel of indices) {
     const x = pixel % width;
     const y = Math.floor(pixel / width);
@@ -15,12 +22,12 @@ export function checkCover(source, result, indices, width, covered) {
         distance += Math.abs(source[index + channel] * alpha - source[other * 4 + channel] * otherAlpha);
       return distance;
     };
-    if ((x > 0 && covered(pixel - 1) && difference(pixel - 1) > 24)
-      || (y > 0 && covered(pixel - width) && difference(pixel - width) > 24)) tile.detail = true;
-    let change = Math.abs(source[index + 3] - result[index + 3]);
-    for (let channel = 0; channel < 3; channel++)
-      change += Math.abs(source[index + channel] * source[index + 3] - result[index + channel] * result[index + 3]) / 255;
-    if (change > 3) tile.changed = true;
+    for (const other of [x > 0 ? pixel - 1 : -1, y > 0 ? pixel - width : -1]) {
+      if (other >= 0 && covered(other) && difference(other) > 24) {
+        tile.detail = true;
+        if (changed(pixel) || changed(other)) tile.changed = true;
+      }
+    }
   }
   return [...tiles.values()].every(({ detail, changed }) => !detail || changed);
 }

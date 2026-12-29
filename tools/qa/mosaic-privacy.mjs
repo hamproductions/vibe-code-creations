@@ -57,7 +57,11 @@ try {
         await page.locator('#imageUpload').setInputFiles({ name: 'drawn-checker.png', mimeType: 'image/png', buffer: Buffer.from(image, 'base64') });
         await page.locator('#pixelatedCanvas').waitFor({ state: 'visible' });
         await page.locator(`#${tool}ToolBtn`).click();
-        if (tool === 'brush') await page.locator('#brushSizeRange').press('End');
+        if (tool === 'brush') {
+          await page.waitForFunction(() => !document.getElementById('brushSizeRange').disabled);
+          await page.locator('#brushSizeRange').fill('100');
+          assert.equal(await page.locator('#brushSizeRange').inputValue(), '100');
+        }
         await page.locator('#censorType').selectOption(effect);
         await page.locator('#effectLevelRange').fill(String(strength));
         await page.locator('#selectionCanvas').scrollIntoViewIfNeeded();
@@ -66,6 +70,7 @@ try {
         await page.mouse.down();
         await page.mouse.move(box.x + box.width * (tool === 'rectangle' ? 0.8 : 0.7), box.y + box.height * (tool === 'rectangle' ? 0.75 : 0.5), { steps: 8 });
         await page.mouse.up();
+        if (tool === 'brush') assert.ok(await page.locator('#selectionCanvas').evaluate((canvas) => canvas.getContext('2d').getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1).data[3] > 25), 'The intended central area must be selected before measuring its export');
         await page.waitForTimeout(250);
         await page.screenshot({ path: resolve(output, `${name}-page.png`), fullPage: true });
         const downloaded = page.waitForEvent('download');
@@ -101,5 +106,5 @@ try {
   await browser?.close(); server.close();
   await writeFile(resolve(output, `${phase}-mosaic.json`), JSON.stringify(results, null, 2) + '\n');
 }
-assert.equal(results.cases.length, phase === 'after' ? 71 : 8);
+assert.equal(results.cases.length, phase === 'after' ? 74 : 8);
 assert.ok(results.cases.every((item) => item.pass));
