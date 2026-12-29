@@ -12,6 +12,8 @@ npm run build
 
 Then commit the sources and the built files together. Without the build a change does not reach the site. `npm run check` tells whether the built files belong to the current sources.
 
+- An `app.jsx` may import files next to it (`video-censor`). They all end up in its one `app.js`, so a page never mixes an old and a new part.
+- `video-censor` has small tests without a browser: `node --test video-censor/tests/*.test.js` from the top folder, after `npm ci` here (Node 22.15 or newer).
 - Never edit `app.js`, `tailwind.css` or `icons.js` by hand.
 - Tailwind only sees class names that stand in the source in full: `text-red-500`, not `text-${color}-500`.
 - Colours and fonts added to Tailwind stand in the list `APPS` in `build.mjs`. A new app is added there too.

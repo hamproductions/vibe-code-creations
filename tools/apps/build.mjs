@@ -61,15 +61,38 @@ function put(path, content) {
 // The same translation the browser did before. It turns `const` into `var`, and some sources read a name above its declaration.
 const PRESETS = ['react', ['env', { modules: false }]];
 
+const bundle = async (app, entry, output) => {
+  const { outputFiles } = await build({
+    entryPoints: [join(site, app, entry)],
+    bundle: true,
+    write: false,
+    format: 'iife',
+    target: 'es2015',
+    minify: true,
+    charset: 'utf8',
+    plugins: [{
+      name: 'app-sources',
+      setup(builder) {
+        builder.onLoad({ filter: /\.jsx?$/ }, ({ path }) => ({
+          contents: Babel.transform(readFileSync(path, 'utf8'), { presets: PRESETS, filename: relative(site, path) }).code,
+          loader: 'js'
+        }));
+      }
+    }]
+  });
+  put(`${app}/${output}`, `// Written by tools/apps from ${entry}\n${outputFiles[0].text}`);
+};
+
 const program = async (app) => {
   const source = readFileSync(join(site, app, 'app.jsx'), 'utf8');
+  if (/^import /m.test(source)) return bundle(app, 'app.jsx', 'app.js');
   const translated = Babel.transform(source, { presets: PRESETS, filename: `${app}/app.jsx` }).code;
   const { code } = await transform(`'use strict';\n${translated}`, { format: 'iife', target: 'es2015', minify: true, charset: 'utf8' });
   put(`${app}/app.js`, `// Written by tools/apps from app.jsx\n${code}`);
 };
 
 const styles = async (app, theme = {}) => {
-  const content = ['index.html', 'app.jsx'].map((file) => join(site, app, file));
+  const content = ['index.html', '*.jsx'].map((file) => join(site, app, file));
   const { css } = await postcss([tailwindcss({ content, theme: { extend: theme } }), autoprefixer()]).process('@tailwind base;@tailwind components;@tailwind utilities', { from: undefined });
   const { code } = await transform(css, { loader: 'css', minify: true, charset: 'utf8' });
   put(`${app}/tailwind.css`, code);
@@ -115,25 +138,7 @@ for (const [app, { theme, icons: hasIcons }] of Object.entries(APPS)) {
   await Promise.all([program(app), styles(app, theme), hasIcons && icons(app)]);
   addresses(app);
 }
-const mosaic = await build({
-  entryPoints: [join(site, 'mosaic/app.js')],
-  bundle: true,
-  write: false,
-  format: 'iife',
-  target: 'es2015',
-  minify: true,
-  charset: 'utf8',
-  plugins: [{
-    name: 'mosaic-sources',
-    setup(builder) {
-      builder.onLoad({ filter: /mosaic\/.*\.js$/ }, ({ path }) => ({
-        contents: Babel.transform(readFileSync(path, 'utf8'), { presets: PRESETS, filename: relative(site, path) }).code,
-        loader: 'js'
-      }));
-    }
-  }]
-});
-put('mosaic/script.js', `// Written by tools/apps from app.js\n${mosaic.outputFiles[0].text}`);
+await bundle('mosaic', 'app.js', 'script.js');
 addresses('mosaic');
 
 if (stale.length) {
