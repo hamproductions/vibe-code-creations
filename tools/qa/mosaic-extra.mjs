@@ -91,7 +91,7 @@ export async function runExtra({ browser, engine, origin, output, results }) {
           }
           if (kind.startsWith('text-')) {
             ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 240, 160);
-            ctx.fillStyle = '#000'; ctx.font = 'bold 28px sans-serif'; ctx.fillText('PRIVATE 1234', 20, 90);
+            ctx.fillStyle = '#000'; ctx.font = 'bold 24px sans-serif'; ctx.fillText('PRIVATE 1234', 20, 90);
           }
           if (kind === 'tile-boundary') {
             ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 240, 160);

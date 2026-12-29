@@ -25,6 +25,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --prefix tools/apps --no-audit --no-fund
+      - run: npm run check --prefix tools/apps
       - run: npm run build --prefix tools/apps
       - run: npm run check --prefix tools/apps
       - uses: actions/upload-artifact@v7
