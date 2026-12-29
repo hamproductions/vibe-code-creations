@@ -23,12 +23,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: npm ci --prefix tools/apps --no-audit --no-fund
+      - run: npm run build --prefix tools/apps
+      - run: npm run check --prefix tools/apps
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mosaic-built
+          path: |
+            mosaic/script.js
+            mosaic/index.html
+          retention-days: 1
       - run: npm install --prefix "$RUNNER_TEMP/browser-qa" --no-save --ignore-scripts --no-audit --no-fund playwright@1.66.1
       - run: node "$RUNNER_TEMP/browser-qa/node_modules/playwright/cli.js" install --with-deps webkit chromium
       - run: node tools/qa/mosaic-privacy.mjs
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/browser-qa/node_modules/playwright/index.mjs
-          MOSAIC_PHASE: before
+          MOSAIC_PHASE: after
       - uses: actions/upload-artifact@v7
         if: always()
         with:
