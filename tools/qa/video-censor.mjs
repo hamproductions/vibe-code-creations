@@ -103,16 +103,16 @@ try {
       const recording = await page.evaluate(async () => {
         const value = window.__recordings.at(-1);
         const blob = new Blob(value.chunks, { type: value.mimeType });
-        const encoded = await new Promise((done) => { const reader = new FileReader(); reader.onload = () => done(reader.result.split(',')[1]); reader.readAsDataURL(blob); });
+        const encoded = await new Promise((done) => { const reader = new FileReader(); reader.onload = () => done(reader.result.slice(reader.result.lastIndexOf(',') + 1)); reader.readAsDataURL(blob); });
         return { encoded, mimeType: value.mimeType, duration: (value.stoppedAt - value.startedAt) / 1000 };
       });
       const recorded = resolve(output, `${name}-native-recording.${recording.mimeType.startsWith('video/mp4') ? 'mp4' : 'webm'}`);
       await writeFile(recorded, Buffer.from(recording.encoded, 'base64'));
       item.recorderDuration = recording.duration;
-      item.decoded = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,width,height', '-of', 'json', recorded], { encoding: 'utf8' }));
-      execFileSync('ffmpeg', ['-v', 'error', '-ss', name === 'brief-person' ? '55' : '2', '-i', recorded, '-frames:v', '1', '-threads', '1', '-y', resolve(output, `${name}-encoded.png`)]);
       item.downloads = downloads.length;
       for (const [i, download] of downloads.entries()) await download.saveAs(resolve(output, `${name}-offered-${i}-${download.suggestedFilename()}`));
+      item.decoded = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,width,height', '-of', 'json', recorded], { encoding: 'utf8' }));
+      execFileSync('ffmpeg', ['-v', 'error', '-ss', name === 'brief-person' ? '55' : '2', '-i', recorded, '-frames:v', '1', '-threads', '1', '-y', resolve(output, `${name}-encoded.png`)]);
       await page.screenshot({ path: resolve(output, `${name}-page.png`), fullPage: true });
       await Promise.all(assets);
       assert.equal(item.assets[0].sha256, createHash('sha256').update(await readFile(resolve('video-censor/app.js'))).digest('hex'));
