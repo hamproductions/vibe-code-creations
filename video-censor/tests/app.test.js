@@ -53,7 +53,7 @@ test('when the detection fails during the export the frame is black, the export 
   assert.equal(page.canvas.pixel(80, 60)[1], 160);
   assert.equal(page.red(), 0);
   await page.end();
-  assert.match(page.status(), /^File saved\. 1 frames between .* could not be checked and are black\./);
+  assert.match(page.status(), /^File saved\. 1 frame at 0:01 could not be checked and is black\./);
 });
 
 test('when the detection never comes back the export ends in black and says so', async () => {

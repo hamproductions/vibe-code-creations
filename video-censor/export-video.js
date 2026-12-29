@@ -59,7 +59,7 @@ export function createExport({ video, canvas, sound, settings, draw, report }) {
   };
 
   const drawCounted = (fresh) => {
-    const recorded = phase === 'recording' && !holds.size;
+    const recorded = phase === 'recording' && recorder.state === 'recording';
     const problem = draw(fresh);
     if (problem && recorded) {
       if (!black.frames++) black.from = video.currentTime;
@@ -78,11 +78,12 @@ export function createExport({ video, canvas, sound, settings, draw, report }) {
   const go = async () => {
     const turn = ++turns;
     const stale = () => turn !== turns || phase !== 'recording';
+    // the picture first: the sound still standing in the lag must not run out before the recording goes on
+    drawCounted(true);
+    if (stale()) return;
     const sounding = await sound.start();
     if (stale()) return;
-    if (sounding) drawCounted(true);
-    else job.hold('stopped');
-    if (stale()) return;
+    if (!sounding) return void job.hold('stopped');
     if (recorder.state === 'paused') recorder.resume();
     try {
       await video.play();
@@ -126,6 +127,8 @@ export function createExport({ video, canvas, sound, settings, draw, report }) {
         recorder.onerror = () => job.breakOff('The recording stopped');
         const recording = once(recorder, 'start', 2000);
         recorder.start(1000);
+        // Chrome counts picture and sound from their own first piece, so the picture must not wait for the first drawn frame
+        canvas.getContext('2d').drawImage(canvas, 0, 0);
         await recording;
         if (phase !== 'starting') return;
         phase = 'recording';

@@ -5,9 +5,10 @@ import { createExport } from '../export-video.js';
 
 const soon = (ms = 5) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function exporting({ draw = () => null, ...changes } = {}) {
+const recordable = () => Object.assign(fakeCanvas(), { captureStream: () => ({ getVideoTracks: () => [{ kind: 'video', stop() {} }] }) });
+
+async function exporting({ draw = () => null, canvas = recordable(), ...changes } = {}) {
   const video = fakeVideo();
-  const canvas = Object.assign(fakeCanvas(), { captureStream: () => ({ getVideoTracks: () => [{ kind: 'video', stop() {} }] }) });
   const sound = { log: [], tracks: [{ kind: 'audio' }], mute() {}, setLag() {}, pause: () => sound.log.push('pause'), start: async () => Boolean(sound.log.push('start')) };
   const reports = [];
   const chosen = { ...settings, ...changes };
@@ -46,6 +47,32 @@ test('in the background video, sound and recording stand still together and go o
   job.release('hidden');
   await soon();
   assert.deepEqual([video.paused, recorder.state, sound.log.join(), last().holds.length], [false, 'recording', 'pause,start', 0]);
+  job.cancel();
+});
+
+test('going on: first the picture, then the sound, then the recording, then the video', async () => {
+  const order = [];
+  const { job, video, sound, recorder } = await exporting({ draw: () => { order.push('picture'); return null; } });
+  const { play } = video;
+  const { resume } = recorder;
+  sound.start = async () => Boolean(order.push('sound'));
+  recorder.resume = () => { order.push('recording'); resume.call(recorder); };
+  video.play = () => { order.push('video'); return play(); };
+  job.hold('hidden');
+  order.length = 0;
+  job.release('hidden');
+  await soon();
+  assert.deepEqual(order, ['picture', 'sound', 'recording', 'video']);
+  job.cancel();
+});
+
+test('the recording gets a picture the moment it starts', async () => {
+  const canvas = recordable();
+  const context = canvas.getContext('2d');
+  const states = [];
+  context.drawImage = () => states.push(FakeRecorder.last.state);
+  const { job } = await exporting({ canvas });
+  assert.deepEqual(states, ['recording']);
   job.cancel();
 });
 

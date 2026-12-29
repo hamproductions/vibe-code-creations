@@ -38,7 +38,8 @@ const formatTime = (secs) => (Number.isFinite(secs) ? `${Math.floor(secs / 60)}:
 const savedText = ({ broken, black, missed }) => [
   'File saved.',
   broken,
-  black.frames && `${black.frames} frames between ${formatTime(black.from)} and ${formatTime(black.to)} could not be checked and are black.`,
+  black.frames === 1 && `1 frame at ${formatTime(black.from)} could not be checked and is black.`,
+  black.frames > 1 && `${black.frames} frames between ${formatTime(black.from)} and ${formatTime(black.to)} could not be checked and are black.`,
   missed > 0.2 && `This device was too slow for ${Math.round(missed * 100)}% of the frames. A lower working resolution looks smoother.`
 ].filter(Boolean).join(' ');
 
@@ -81,6 +82,7 @@ function App() {
   // An export keeps the settings it was started with.
   const change = (name) => (value) => {
     if (jobRef.current) return;
+    if (name === 'model' || name === 'target') failuresRef.current = 0;
     setMessage('');
     setSettings((current) => ({ ...current, [name]: value }));
   };
