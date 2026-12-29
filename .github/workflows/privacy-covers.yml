@@ -1,0 +1,41 @@
+name: Privacy cover regressions
+
+on:
+  push:
+    branches: [audit/privacy-covers-2026-12-29]
+
+permissions:
+  contents: read
+
+env:
+  DO_NOT_TRACK: '1'
+  NODE_OPTIONS: --max-old-space-size=4096
+  UV_THREADPOOL_SIZE: '2'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix tools/apps --no-audit --no-fund
+      - run: npm run check --prefix tools/apps
+      - run: npm install --prefix "$RUNNER_TEMP/browser-qa" --no-save --ignore-scripts --no-audit --no-fund playwright@1.66.1
+      - run: node "$RUNNER_TEMP/browser-qa/node_modules/playwright/cli.js" install --with-deps chromium
+      - run: ffmpeg -v error -f lavfi -i testsrc2=size=240x160:rate=15:duration=1.2 -an -c:v libvpx -threads 1 -y "$RUNNER_TEMP/privacy-pattern.webm"
+      - run: node tools/qa/privacy-covers.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/browser-qa/node_modules/playwright/index.mjs
+          PRIVACY_VIDEO: ${{ runner.temp }}/privacy-pattern.webm
+          PRIVACY_PHASE: before
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: privacy-covers-evidence
+          path: qa-results
+          retention-days: 1
