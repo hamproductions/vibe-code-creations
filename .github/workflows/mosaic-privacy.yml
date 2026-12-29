@@ -35,7 +35,7 @@ jobs:
             mosaic/index.html
           retention-days: 1
       - run: npm install --prefix "$RUNNER_TEMP/browser-qa" --no-save --ignore-scripts --no-audit --no-fund playwright@1.66.1
-      - run: node "$RUNNER_TEMP/browser-qa/node_modules/playwright/cli.js" install --with-deps webkit chromium
+      - run: node "$RUNNER_TEMP/browser-qa/node_modules/playwright/cli.js" install --with-deps webkit chromium firefox
       - run: curl --fail --location https://raw.githubusercontent.com/scikit-image/scikit-image/v0.21.0/skimage/data/astronaut.png --output "$RUNNER_TEMP/mosaic-public-domain-face.png"
       - run: node tools/qa/mosaic-privacy.mjs
         env:

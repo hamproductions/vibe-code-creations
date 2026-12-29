@@ -25,7 +25,7 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 const results = { phase, at: new Date().toISOString(), media: 'Drawn checkerboard', cases: [] };
 let browser;
 try {
-  for (const engine of phase === 'after' ? ['webkit', 'chromium'] : ['webkit']) {
+  for (const engine of phase === 'after' ? ['webkit', 'chromium', 'firefox'] : ['webkit']) {
     browser = await engines[engine].launch({ headless: true, ...(engine === 'chromium' ? { args: ['--mute-audio', '--use-mock-keychain', '--password-store=basic'] } : {}) });
     const views = phase === 'after' && engine === 'webkit' ? [[390, 844], [844, 390], [1180, 820]] : [[390, 844]];
     for (const [width, height] of views) for (const tool of ['rectangle', 'brush']) for (const effect of ['blur', 'pixelate-blur']) for (const strength of [1, 100]) {
@@ -101,5 +101,5 @@ try {
   await browser?.close(); server.close();
   await writeFile(resolve(output, `${phase}-mosaic.json`), JSON.stringify(results, null, 2) + '\n');
 }
-assert.equal(results.cases.length, phase === 'after' ? 54 : 8);
+assert.equal(results.cases.length, phase === 'after' ? 71 : 8);
 assert.ok(results.cases.every((item) => item.pass));

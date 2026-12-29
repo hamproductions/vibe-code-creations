@@ -391,7 +391,6 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
           currentHistoryIndex--;
           const historyEntry = selectionHistory[currentHistoryIndex];
-          activeTool = historyEntry.tool;
           selectionCtx.clearRect(
             0,
             0,
@@ -399,18 +398,13 @@ document.addEventListener("DOMContentLoaded", () => {
             selectionCanvas.height
           );
           if (historyEntry.tool === ACTIVE_TOOL_BRUSH) {
-            const mask = document.createElement("canvas");
-            mask.width = historyEntry.data.width;
-            mask.height = historyEntry.data.height;
-            mask.getContext("2d").putImageData(historyEntry.data, 0, 0);
-            selectionCtx.drawImage(mask, 0, 0, selectionCanvas.width, selectionCanvas.height);
+            selectionCtx.putImageData(historyEntry.data, 0, 0);
             selectionRects = [];
           } else if (historyEntry.tool === ACTIVE_TOOL_RECTANGLE) {
             selectionRects = JSON.parse(JSON.stringify(historyEntry.data));
             redrawSelectionLayer();
           }
           currentDrawingRect = null;
-          updateToolUI();
           applyEffect();
         } finally {
           setButtonLoading(undoBtn, false);
