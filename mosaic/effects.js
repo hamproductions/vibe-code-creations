@@ -153,9 +153,15 @@ function coverWith({ ctx, image, covers, type, strength }, shift) {
     ...rectanglesOf(covers)
       .map((cover) => bounds({ x: cover.x * scale, y: cover.y * down, width: cover.width * scale, height: cover.height * down }, width, height))
       .filter((area) => area.width && area.height)
-      .map((area) => ({ area, thick: Math.min(area.width, area.height) })),
-    ...brushBoxes(covers, scale, width, height).map(({ points, ...area }) => ({ area, thick: points / Math.max(area.width, area.height), brush: true }))
+      .map((area) => ({ area, points: area.width * area.height })),
+    ...brushBoxes(covers, scale, width, height).map(({ points, ...area }) => ({ area, points, brush: true }))
   ];
+  // Covers next to each other hide one thing together, so they count as one place.
+  const groups = join(areas.map(({ area, points }) => ({ ...area, points })));
+  for (const place of areas) {
+    const { width: across, height: high, points } = groups.find((group) => touch(place.area, group));
+    place.thick = Math.min(across, high, points / Math.max(across, high));
+  }
   const maskOf = (strip, brush) => (brush ? brushMask(covers, scale, strip) : new Uint8Array(strip.width * strip.height).fill(1));
 
   for (const place of areas) {
