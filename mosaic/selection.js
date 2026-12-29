@@ -200,7 +200,11 @@ export default function create(context) {
   selectionCanvas.addEventListener("mousedown", (e) => handlePointerDown(e.clientX, e.clientY));
   selectionCanvas.addEventListener("mousemove", (e) => handlePointerMove(e.clientX, e.clientY));
   selectionCanvas.addEventListener("mouseup", () => finishGesture(true));
-  selectionCanvas.addEventListener("mouseleave", () => finishGesture());
+  // A fast mouse leaves far behind the last point it reported on the photo.
+  selectionCanvas.addEventListener("mouseleave", (e) => {
+    handlePointerMove(e.clientX, e.clientY);
+    finishGesture();
+  });
   const onTouch = (run) => (e) => {
     if (!state.uploadedImage) return;
     e.preventDefault();

@@ -135,6 +135,15 @@ test('a rectangle pulled over the edge of the photo counts', async () => {
   hidden(await page.save(), FACE);
 });
 
+test('a rectangle pulled quickly over the edge reaches the edge', async () => {
+  const page = await withTool('rectangle');
+  page.fire('selectionCanvas', 'mousedown', page.at(98, 68));
+  page.fire('selectionCanvas', 'mousemove', page.at(112, 80));
+  page.fire('selectionCanvas', 'mouseleave', page.at(175, 130));
+  await soon();
+  hidden(await page.save(), FACE);
+});
+
 test('faces found in the photo before do not land on the next one', async () => {
   const page = await withTool('rectangle');
   await page.cover(PLATE);
