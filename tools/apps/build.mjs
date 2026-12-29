@@ -15,29 +15,6 @@ const packaged = (path) => readFileSync(join(here, 'node_modules', path), 'utf8'
 
 const APPS = {
   'address-labels': {},
-  'ear-trainer': {
-    theme: {
-      colors: {
-        ink: '#080B14',
-        panel: 'rgba(255,255,255,0.04)',
-        panel2: 'rgba(255,255,255,0.06)',
-        line: 'rgba(255,255,255,0.08)',
-        mist: '#7B8BA3',
-        gold: '#F0C55E',
-        cyan: '#67E8F9',
-        coral: '#FB7185',
-        sand: '#FAF5E8',
-        accent: '#818CF8',
-        surface: 'rgba(129,140,248,0.08)',
-        play: '#34D399'
-      },
-      fontFamily: {
-        display: ['"Barlow Condensed"', 'sans-serif'],
-        body: ['"Barlow"', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace']
-      }
-    }
-  },
   'image-comparator': {},
   'kuji-calculator': {},
   'levanstein-visualizer': {},

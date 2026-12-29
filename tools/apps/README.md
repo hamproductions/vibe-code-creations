@@ -1,6 +1,6 @@
 # Small apps
 
-Eleven apps are written in `<app>/app.jsx` and translated before they are published. The site is whatever lies on `main`, so the built files are committed: `app.js`, `tailwind.css`, `icons.js` and the shared libraries in `lib/`.
+Ten apps are written in `<app>/app.jsx` and translated before they are published. The site is whatever lies on `main`, so the built files are committed: `app.js`, `tailwind.css`, `icons.js` and the shared libraries in `lib/`.
 
 After a change to an `app.jsx`, an `index.html` or a stylesheet (Node 20 or newer):
 
@@ -17,4 +17,4 @@ Then commit the sources and the built files together. Without the build a change
 - Colours and fonts added to Tailwind stand in the list `APPS` in `build.mjs`. A new app is added there too.
 - Icons in `songwriter-codex` are written as `data-lucide="name"`; only names written like this are included.
 - The `?v=` in the page addresses is written by the build, so that a browser never mixes an old and a new version.
-- Fonts, piano sounds, the PDF character tables and the video model still come from other servers when they are needed.
+- Fonts, the PDF character tables and the video model still come from other servers when they are needed.
