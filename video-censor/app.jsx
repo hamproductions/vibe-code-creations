@@ -31,6 +31,8 @@ const HOLD_TEXT = {
   detector: 'Paused while the person detection starts again.',
   stopped: 'Paused. Press Continue to go on.'
 };
+const SEEK_KEYS = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
+const KEY_STEP = 0.1;
 const MOST_RESTARTS = 3;
 const STEADY_FRAMES = 100;
 
@@ -280,10 +282,17 @@ function App() {
     return undefined;
   };
 
-  const handleSeek = (e) => {
-    const t = parseFloat(e.target.value);
+  const seekTo = (t) => {
     videoRef.current.currentTime = t;
     setTime((prev) => ({ ...prev, current: t }));
+  };
+  const handleSeek = (e) => seekTo(parseFloat(e.target.value));
+  // The fine step of the timeline is for the mouse. By key it would take minutes to get anywhere.
+  const seekByKey = (e) => {
+    const way = SEEK_KEYS[e.key];
+    if (!way) return;
+    e.preventDefault();
+    seekTo(Math.max(0, Math.min(time.duration, videoRef.current.currentTime + way * KEY_STEP)));
   };
 
   // ---------- export (real-time capture with audio) ----------
@@ -363,7 +372,7 @@ function App() {
   const button = 'px-8 py-2.5 text-white rounded-lg text-sm font-semibold transition-colors disabled:opacity-50 focus:outline-none focus:ring-2';
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-200 font-mono p-6 flex flex-col xl:flex-row gap-6">
+    <main className="min-h-screen bg-neutral-950 text-neutral-200 font-mono p-6 flex flex-col xl:flex-row gap-6">
       <div className="w-full xl:w-96 flex-shrink-0 flex flex-col gap-5 bg-neutral-900 border border-neutral-800 p-6 rounded-xl shadow-2xl h-fit">
         <div>
           <h1 className="text-xl font-bold text-white mb-1">Censor Studio Pro</h1>
@@ -381,7 +390,7 @@ function App() {
             <label htmlFor="video-input" className="block text-sm mb-2 text-neutral-300 font-semibold">Video Source</label>
             <input id="video-input" type="file" accept="video/*" onChange={handleFileUpload} disabled={isExporting}
               className="block w-full text-sm text-neutral-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-neutral-800 file:text-white hover:file:bg-neutral-700 cursor-pointer disabled:opacity-50" />
-            <p className="text-[10px] text-neutral-500 mt-1 leading-tight">The video stays on this device.</p>
+            <p className="text-[10px] text-neutral-400 mt-1 leading-tight">The video stays on this device.</p>
           </div>
           <Line />
 
@@ -420,7 +429,7 @@ function App() {
             <Select label="Working Resolution" value={maxRes} onChange={(value) => change('maxRes')(Number(value))} disabled={isExporting}
               options={[[540, '540 px (fastest)'], [720, '720 px'], [1080, '1080 px'], [2160, '2160 px (slow)']]}
               hint="Longest side of the picture, also in the file." />
-            <p className="text-[10px] text-neutral-500 mt-1 leading-tight">
+            <p className="text-[10px] text-neutral-400 mt-1 leading-tight">
               {size && `The file will be ${size.w} × ${size.h}. `}Rendering takes as long as the video plays and pauses while this tab is in the background. The sound is kept, so voices can be recognised.
             </p>
           </div>
@@ -428,8 +437,8 @@ function App() {
 
         {isExporting && (
           <div className="mt-2 p-3 bg-blue-900/30 border border-blue-800 rounded-lg">
-            <div className="text-xs text-blue-400 mb-2 uppercase tracking-wider font-semibold">Render Progress</div>
-            <div className="h-2 w-full bg-neutral-800 rounded-full overflow-hidden mb-1">
+            <h2 id="render-progress" className="text-xs text-blue-400 mb-2 uppercase tracking-wider font-semibold">Render Progress</h2>
+            <div role="progressbar" aria-labelledby="render-progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress ?? undefined} aria-valuetext={progress === null ? formatTime(time.current) : undefined} className="h-2 w-full bg-neutral-800 rounded-full overflow-hidden mb-1">
               <div className="h-full bg-blue-500 transition-all duration-75" style={{ width: `${progress ?? 0}%` }}></div>
             </div>
             <div className="text-xs text-right text-blue-300">{progress === null ? formatTime(time.current) : `${progress}%`}</div>
@@ -437,17 +446,17 @@ function App() {
         )}
 
         <div className="mt-auto p-4 bg-black/50 rounded-lg border border-neutral-800">
-          <div className="text-xs text-neutral-500 mb-2 uppercase tracking-wider font-semibold">Pipeline Metrics</div>
+          <h2 className="text-xs text-neutral-400 mb-2 uppercase tracking-wider font-semibold">Pipeline Metrics</h2>
           <div className="grid grid-cols-2 gap-4">
-            <div><div className="text-xl text-white">{metrics.fps}</div><div className="text-[10px] text-neutral-500">FPS</div></div>
-            <div><div className="text-xl text-white">{metrics.latency}<span className="text-sm text-neutral-500 ml-1">ms</span></div><div className="text-[10px] text-neutral-500">LATENCY</div></div>
+            <div><div className="text-xl text-white">{metrics.fps}</div><div className="text-[10px] text-neutral-400">FPS</div></div>
+            <div><div className="text-xl text-white">{metrics.latency}<span className="text-sm text-neutral-400 ml-1">ms</span></div><div className="text-[10px] text-neutral-400">LATENCY</div></div>
           </div>
         </div>
       </div>
 
       <div className="flex-grow flex flex-col gap-4 min-w-0">
         <div className="flex-grow flex items-center justify-center bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden relative min-h-[50vh]">
-          <canvas ref={canvasRef} id="output-canvas" className="max-w-full max-h-[75vh]" style={{ objectFit: 'contain' }}></canvas>
+          <canvas ref={canvasRef} id="output-canvas" role="img" aria-label="Preview of the censored video" aria-hidden={!loaded} className="max-w-full max-h-[75vh]" style={{ objectFit: 'contain' }}></canvas>
           <video ref={videoRef} id="source-video" style={{ position: 'absolute', width: 1, height: 1, opacity: 0, pointerEvents: 'none' }} playsInline
             onLoadedData={onLoadedData}
             onError={onError}
@@ -457,13 +466,13 @@ function App() {
             onPause={() => { setIsPlaying(false); stopLoop(); jobRef.current?.paused(); }}
             onSeeked={() => { if (videoRef.current.paused) drawNow(true); }}
             onEnded={() => { stopLoop(); setIsPlaying(false); if (jobRef.current) jobRef.current.ended(); else draw(false); }}></video>
-          {!loaded && <div id="empty-state" className="absolute inset-0 flex items-center justify-center text-neutral-500 text-sm">Upload a video to begin</div>}
+          {!loaded && <div id="empty-state" className="absolute inset-0 flex items-center justify-center text-neutral-400 text-sm">Upload a video to begin</div>}
         </div>
 
         <div className="bg-neutral-900 border border-neutral-800 p-4 rounded-xl shadow-lg flex flex-col gap-4">
           <div className="flex items-center gap-3 px-2">
             <span className="text-xs text-neutral-400 w-12 text-right tabular-nums">{formatTime(time.current)}</span>
-            <input id="timeline" type="range" aria-label="Position in the video" min="0" max={Number.isFinite(time.duration) ? time.duration : 100} step="0.01" value={time.current} onChange={handleSeek} disabled={isExporting || !loaded} className="flex-grow accent-blue-500 h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer disabled:opacity-50" />
+            <input id="timeline" type="range" aria-label="Position in the video" min="0" max={Number.isFinite(time.duration) ? time.duration : 100} step="0.01" aria-valuetext={`${formatTime(time.current)} of ${formatTime(time.duration)}`} value={time.current} onChange={handleSeek} onKeyDown={seekByKey} disabled={isExporting || !loaded} className="flex-grow accent-blue-500 h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer disabled:opacity-50" />
             <span className="text-xs text-neutral-400 w-12 tabular-nums">{formatTime(time.duration)}</span>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 px-2">
@@ -483,7 +492,7 @@ function App() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

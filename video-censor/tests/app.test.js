@@ -144,3 +144,22 @@ test('a tab from before an update does not render with the old program', async (
   await page.press('update-button');
   assert.equal(page.reloads, 1);
 });
+
+test('the arrow keys move the timeline by a tenth of a second, never past its ends', async () => {
+  const page = await withPerson();
+  const video = page.find('source-video').props.ref.current;
+  const { max } = page.find('timeline').props;
+  let kept = 0;
+  const press = (key) => page.find('timeline').props.onKeyDown({ key, preventDefault: () => { kept++; } });
+  video.currentTime = 0.55;
+  press('ArrowRight');
+  assert.ok(Math.abs(video.currentTime - 0.65) < 1e-9);
+  video.currentTime = 0.05;
+  press('ArrowLeft');
+  assert.equal(video.currentTime, 0);
+  video.currentTime = max - 0.02;
+  press('ArrowUp');
+  assert.equal(video.currentTime, max);
+  press('PageDown');
+  assert.equal(kept, 3, 'the other keys stay with the browser');
+});
