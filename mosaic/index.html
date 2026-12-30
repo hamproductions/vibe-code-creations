@@ -27,12 +27,12 @@
       name="description"
       content="Pixelate or blur faces and other parts of images for privacy. Upload, select areas, and apply effects easily."
     />
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="style.css?v=35669f07" />
     <link rel="manifest" href="./manifest.json" />
     <link rel="icon" href="./public/favicon.svg" type="image/svg+xml" />
   </head>
   <body class="min-h-screen flex items-center justify-center p-4">
-    <div
+    <main
       class="bg-white p-4 sm:p-8 rounded-xl shadow-lg w-full max-w-4xl border border-gray-200"
     >
       <h1 class="text-2xl sm:text-3xl font-bold text-center text-gray-800 mb-6">
@@ -44,20 +44,17 @@
         <div
           class="w-full border-2 border-dashed border-gray-300 rounded-lg p-4 flex flex-col items-center justify-center bg-gray-50 relative"
         >
-          <!-- Selection Overlay Canvas -->
-          <canvas id="selectionCanvas" class="selection-overlay"></canvas>
-
+          <input
+            type="file"
+            id="imageUpload"
+            accept="image/*"
+            class="peer sr-only"
+          />
           <label
             for="imageUpload"
-            class="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition duration-300 ease-in-out mb-4 z-20 flex items-center"
+            class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition-colors duration-300 ease-in-out mb-4 z-20 flex items-center peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-blue-800"
           >
-            <i class="fas fa-upload mr-2"></i>Upload Image
-            <input
-              type="file"
-              id="imageUpload"
-              accept="image/*"
-              class="hidden"
-            />
+            <i aria-hidden="true" class="fas fa-upload mr-2"></i>Upload Image
           </label>
           <div
             id="originalImageContainer"
@@ -74,6 +71,23 @@
             </p>
           </div>
 
+          <!-- Selection Overlay Canvas -->
+          <canvas
+            id="selectionCanvas"
+            class="selection-overlay"
+            tabindex="0"
+            role="application"
+            aria-label="Areas to cover"
+            aria-describedby="coverKeys"
+            inert
+          ></canvas>
+          <p id="coverKeys" class="cover-keys">
+            Enter adds a cover in the middle. The arrow keys move it, with Shift
+            in larger steps. Plus and minus change its size, Delete removes it,
+            N goes to the next one.
+          </p>
+          <p id="coverStatus" role="status" class="sr-only"></p>
+
           <!-- Selection Controls -->
           <div
             class="mt-4 w-full space-y-3 bg-gray-100 p-4 rounded-lg shadow-inner"
@@ -82,29 +96,33 @@
             <div
               class="flex flex-wrap items-center justify-center sm:justify-start gap-4"
             >
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="text-gray-700 font-medium">Tools:</span>
                 <button
                   id="rectangleToolBtn"
                   class="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-2 px-3 rounded-lg shadow-md transition duration-300 ease-in-out"
                   title="Rectangle Selection Tool"
+                  aria-label="Rectangle"
+                  aria-pressed="false"
                 >
-                  <i class="fas fa-vector-square"></i>
+                  <i aria-hidden="true" class="fas fa-vector-square"></i>
                 </button>
                 <button
                   id="brushToolBtn"
                   class="bg-pink-500 hover:bg-pink-600 text-white font-semibold py-2 px-3 rounded-lg shadow-md transition duration-300 ease-in-out"
                   title="Brush Selection Tool"
+                  aria-label="Brush"
+                  aria-pressed="true"
                 >
-                  <i class="fas fa-paint-brush"></i>
+                  <i aria-hidden="true" class="fas fa-paint-brush"></i>
                 </button>
                 <button
                   id="detectFacesBtn"
-                  class="hidden bg-purple-500 hover:bg-purple-700 text-white font-bold py-2 px-3 sm:px-4 rounded mr-2 flex items-center"
+                  class="hidden bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-3 sm:px-4 rounded mr-2 flex items-center"
                   title="Detect Faces"
                 >
-                  <i class="fas fa-users sm:mr-2"></i
-                  ><span class="hidden sm:inline">Detect Faces</span>
+                  <i aria-hidden="true" class="fas fa-users sm:mr-2"></i
+                  ><span class="sr-only sm:not-sr-only">Detect Faces</span>
                 </button>
               </div>
             </div>
@@ -132,7 +150,7 @@
                 />
                 <output
                   for="brushSizeRange"
-                  class="text-pink-600 font-bold w-10 text-center"
+                  class="text-pink-700 font-bold w-10 text-center"
                   >20</output
                 >
               </div>
@@ -141,10 +159,12 @@
                 <span class="text-gray-700 font-medium">Mode:</span>
                 <button
                   id="brushModeToggleBtn"
-                  class="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-2 px-3 rounded-lg shadow-md transition duration-300 ease-in-out"
+                  class="bg-teal-700 hover:bg-teal-800 text-white font-semibold py-2 px-3 rounded-lg shadow-md transition duration-300 ease-in-out"
                   title="Switch to Eraser"
+                  aria-label="Eraser"
+                  aria-pressed="false"
                 >
-                  <i class="fas fa-paint-brush"></i>
+                  <i aria-hidden="true" class="fas fa-paint-brush"></i>
                 </button>
               </div>
             </div>
@@ -155,19 +175,19 @@
             >
               <button
                 id="clearSelectionBtn"
-                class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-3 rounded-lg shadow-md transition duration-300 ease-in-out hidden flex items-center"
+                class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-3 rounded-lg shadow-md transition duration-300 ease-in-out hidden flex items-center"
                 title="Clear Selection"
               >
-                <i class="fas fa-trash-alt sm:mr-1"></i
-                ><span class="hidden sm:inline">Clear</span>
+                <i aria-hidden="true" class="fas fa-trash-alt sm:mr-1"></i
+                ><span class="sr-only sm:not-sr-only">Clear</span>
               </button>
               <button
                 id="undoBtn"
-                class="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-3 rounded-lg shadow-md transition duration-300 ease-in-out hidden flex items-center"
+                class="bg-yellow-700 hover:bg-yellow-800 text-white font-semibold py-2 px-3 rounded-lg shadow-md transition duration-300 ease-in-out hidden flex items-center"
                 title="Undo"
               >
-                <i class="fas fa-undo sm:mr-1"></i
-                ><span class="hidden sm:inline">Undo</span>
+                <i aria-hidden="true" class="fas fa-undo sm:mr-1"></i
+                ><span class="sr-only sm:not-sr-only">Undo</span>
               </button>
             </div>
           </div>
@@ -184,11 +204,13 @@
           >
             <canvas
               id="pixelatedCanvas"
-              class="block mx-auto rounded-lg"
+              role="img"
+              aria-label="No result yet"
+              class="block mx-auto max-w-full rounded-lg"
             ></canvas>
             <p
               id="canvasPrompt"
-              class="absolute inset-0 flex items-center justify-center text-gray-500 rounded-lg text-center"
+              class="absolute inset-0 flex items-center justify-center text-gray-600 rounded-lg text-center"
             >
               Your pixelated image will appear here.
             </p>
@@ -209,7 +231,7 @@
                 >
                 <select
                   id="censorType"
-                  class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
                   <option value="pixelate-blur">Pixelate & Blur</option>
                   <option value="pixelate">Pixelate</option>
@@ -224,7 +246,7 @@
                 <label
                   for="effectLevelRange"
                   id="effectLevelLabel"
-                  class="text-gray-700 font-medium whitespace-nowrap"
+                  class="text-gray-700 font-medium"
                   >Strength:</label
                 >
                 <input
@@ -249,53 +271,51 @@
           <div class="flex flex-row items-center justify-center gap-4 mt-4">
             <button
               id="downloadBtn"
-              class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-3 sm:px-4 rounded-lg shadow-md transition duration-300 ease-in-out hidden flex items-center"
+              class="bg-green-700 hover:bg-green-800 text-white font-semibold py-2 px-3 sm:px-4 rounded-lg shadow-md transition duration-300 ease-in-out hidden flex items-center"
               title="Download Image"
             >
-              <i class="fas fa-download sm:mr-2"></i
-              ><span class="hidden sm:inline">Download</span>
+              <i aria-hidden="true" class="fas fa-download sm:mr-2"></i
+              ><span class="sr-only sm:not-sr-only">Download</span>
             </button>
             <button
               id="shareBtn"
-              class="bg-sky-500 hover:bg-sky-600 text-white font-semibold py-2 px-3 sm:px-4 rounded-lg shadow-md transition duration-300 ease-in-out hidden flex items-center"
+              class="bg-sky-700 hover:bg-sky-800 text-white font-semibold py-2 px-3 sm:px-4 rounded-lg shadow-md transition duration-300 ease-in-out hidden flex items-center"
               title="Share Image"
             >
-              <i class="fas fa-share-alt sm:mr-2"></i
-              ><span class="hidden sm:inline">Share</span>
+              <i aria-hidden="true" class="fas fa-share-alt sm:mr-2"></i
+              ><span class="sr-only sm:not-sr-only">Share</span>
             </button>
           </div>
         </div>
       </div>
+    </main>
 
-      <!-- Message Box -->
-      <div
-        id="messageBox"
-        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden"
+    <!-- Message Box -->
+    <dialog
+      id="messageBox"
+      aria-labelledby="messageText"
+      class="bg-white p-6 rounded-lg shadow-xl text-center max-w-sm w-full backdrop:bg-black/50"
+    >
+      <p id="messageText" class="text-gray-800 text-lg mb-4"></p>
+      <button
+        id="closeMessageBtn"
+        class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out flex items-center"
       >
-        <div
-          class="bg-white p-6 rounded-lg shadow-xl text-center max-w-sm w-full"
-        >
-          <p id="messageText" class="text-gray-800 text-lg mb-4"></p>
-          <button
-            id="closeMessageBtn"
-            class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 ease-in-out flex items-center"
-          >
-            <i class="fas fa-times mr-2"></i>Close
-          </button>
-        </div>
-      </div>
-    </div>
+        <i aria-hidden="true" class="fas fa-times mr-2"></i>Close
+      </button>
+    </dialog>
 
-    <!-- Add this somewhere in your HTML body -->
+    <!-- Always in the page, because a region that comes together with its text is often not read out -->
     <div
       id="toast-container"
-      class="fixed bottom-4 right-4 p-3 bg-gray-800 text-white rounded shadow-md hidden z-50 transition-opacity duration-300 ease-in-out"
+      role="status"
+      class="fixed bottom-4 right-4 p-3 bg-gray-800 text-white rounded shadow-md opacity-0 pointer-events-none z-50 transition-opacity duration-300 ease-in-out"
       style="min-width: 200px; text-align: center"
     >
       <p id="toast-message"></p>
     </div>
 
-    <script src="script.js?v=a5688770"></script>
+    <script src="script.js?v=54f85664"></script>
     <script type="module" src="./share-target.js"></script>
   </body>
 </html>

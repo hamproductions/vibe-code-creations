@@ -137,6 +137,8 @@ export async function openPage(source = photo, { app = '../app.js', largest = In
       classList: { add: (...names) => names.forEach((name) => classes.add(name)), remove: (...names) => names.forEach((name) => classes.delete(name)), contains: (name) => classes.has(name), toggle: (name, on = !classes.has(name)) => (on ? classes.add(name) : classes.delete(name)) },
       removeEventListener(name, run) { element.on[name] = (element.on[name] ?? []).filter((other) => other !== run); },
       appendChild() {}, removeChild() {}, remove() {},
+      attributes: {}, setAttribute(name, value) { element.attributes[name] = value; }, removeAttribute(name) { delete element.attributes[name]; },
+      open: false, showModal() { element.open = true; }, close() { element.open = false; for (const run of element.on.close ?? []) run(); },
       getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 800 }),
       click() { page.downloads.push(element.href.picture ?? element.href); }
     };
@@ -171,7 +173,7 @@ export async function openPage(source = photo, { app = '../app.js', largest = In
   const get = (id) => (elements[id] ??= make(id.endsWith('Btn') ? 'button' : 'div'));
   Object.assign(get('brushSizeRange'), { value: '20' });
   Object.assign(get('effectLevelRange'), { value: '35' });
-  for (const id of ['downloadBtn', 'shareBtn', 'undoBtn', 'clearSelectionBtn', 'detectFacesBtn', 'messageBox', 'toast-container']) get(id).classList.add('hidden');
+  for (const id of ['downloadBtn', 'shareBtn', 'undoBtn', 'clearSelectionBtn', 'detectFacesBtn']) get(id).classList.add('hidden');
 
   const observers = [];
   Object.assign(globalThis, {
@@ -199,6 +201,10 @@ export async function openPage(source = photo, { app = '../app.js', largest = In
   Object.assign(page, {
     fire, at,
     async open(address = 'one') { fire('originalImageContainer', 'drop', { dataTransfer: { files: [{ type: 'image/png', name: `${address}.png`, address }] } }); await soon(40); },
+    async key(key, { times = 1, held = false, ...event } = {}) {
+      for (let i = 0; i < times; i++) fire('selectionCanvas', 'keydown', { key, repeat: held && i > 0, ...event });
+      await soon();
+    },
     async press(id) { if (!elements[id].disabled) fire(id, 'click'); await soon(30); },
     async drag(...points) {
       fire('selectionCanvas', 'mousedown', at(...points[0]));
@@ -228,7 +234,7 @@ export async function openPage(source = photo, { app = '../app.js', largest = In
       await soon(20);
       return page.downloads.length > before ? page.downloads.at(-1) : null;
     },
-    message: () => (elements.messageBox.classList.contains('hidden') ? '' : elements.messageText.textContent)
+    message: () => (elements.messageBox.open ? elements.messageText.textContent : '')
   });
 
   await import(`${app}?page=${pages++}`);

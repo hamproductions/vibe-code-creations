@@ -23,6 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const messageText = document.getElementById("messageText");
   const closeMessageBtn = document.getElementById("closeMessageBtn");
   const selectionCanvas = document.getElementById("selectionCanvas");
+  const coverStatus = document.getElementById("coverStatus");
   const rectangleToolBtn = document.getElementById("rectangleToolBtn");
   const brushToolBtn = document.getElementById("brushToolBtn");
   const brushSpecificControls = document.getElementById(
@@ -100,6 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
     messageText,
     closeMessageBtn,
     selectionCanvas,
+    coverStatus,
     rectangleToolBtn,
     brushToolBtn,
     brushSpecificControls,
@@ -129,8 +131,8 @@ document.addEventListener("DOMContentLoaded", () => {
     applyEffect,
     canExport
   };
-  const { setButtonLoading, setControlsDisabled, debounce, showToast, showMessageBox } = Object.assign(context, createControls(context));
-  const { updateToolUI, coversChanged, finishGesture, dropGesture } = Object.assign(context, createSelection(context));
+  const { isLoading, setButtonLoading, setControlsDisabled, debounce, showToast, showMessageBox } = Object.assign(context, createControls(context));
+  const { updateToolUI, setDrawable, coversChanged, finishGesture, dropGesture } = Object.assign(context, createSelection(context));
   const { handleImageFile } = createImageIo(context);
   async function loadFaceApiModels() {
     if (typeof faceapi === "undefined") {
@@ -166,7 +168,8 @@ document.addEventListener("DOMContentLoaded", () => {
     originalImage.classList.add(HIDDEN_CLASS);
     uploadPrompt.classList.remove(HIDDEN_CLASS);
     originalImageContainer.classList.add("items-center", "justify-center");
-    selectionCanvas.style.pointerEvents = "none";
+    setDrawable(false);
+    pixelatedCanvas.setAttribute("aria-label", "No result yet");
     pixelatedCanvas.width = 1;
     pixelatedCanvas.height = 1;
     pixelatedCanvas.style.width = "";
@@ -196,6 +199,8 @@ document.addEventListener("DOMContentLoaded", () => {
       pixelatedCanvas.width,
       pixelatedCanvas.height
     );
+    const areas = history.covers().filter(({ erase }) => !erase).length;
+    pixelatedCanvas.setAttribute("aria-label", `Result with ${areas} covered ${areas === 1 ? "area" : "areas"}`);
     canvasPrompt.classList.add(HIDDEN_CLASS);
     downloadBtn.classList.remove(HIDDEN_CLASS);
     if (navigator.share && shareBtn) shareBtn.classList.remove(HIDDEN_CLASS);
@@ -251,6 +256,7 @@ document.addEventListener("DOMContentLoaded", () => {
         history.add(...covers);
         coversChanged();
       },
+      isLoading,
       setButtonLoading,
       setControlsDisabled,
       showMessageBox,

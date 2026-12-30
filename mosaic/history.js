@@ -11,6 +11,12 @@ export default function createHistory() {
     remove(shape) {
       steps.push(covers().filter((other) => other !== shape));
     },
+    // `sameStep` belongs to a key that is held down: Undo takes back the whole way.
+    replace(shape, changed, sameStep) {
+      const next = covers().map((other) => (other === shape ? changed : other));
+      if (sameStep) steps[steps.length - 1] = next;
+      else steps.push(next);
+    },
     clear() {
       if (covers().length) steps.push([]);
     },

@@ -1,7 +1,7 @@
 const PHONE_CANVAS_POINTS = 16777216;
 
 export default function create(context) {
-  const { state, history, imageUpload, originalImage, originalImageContainer, uploadPrompt, pixelatedCanvas, ctx, downloadBtn, selectionCanvas, pixelatedImageContainer, shareBtn, detectFacesBtn, HIDDEN_CLASS, setButtonLoading, setControlsDisabled, showToast, showMessageBox, _handleImageLoadError, layout, finishGesture, dropGesture, updateToolUI, applyEffect, canExport } = context;
+  const { state, history, imageUpload, originalImage, originalImageContainer, uploadPrompt, pixelatedCanvas, ctx, downloadBtn, pixelatedImageContainer, shareBtn, detectFacesBtn, HIDDEN_CLASS, isLoading, setButtonLoading, setControlsDisabled, showToast, showMessageBox, _handleImageLoadError, layout, setDrawable, finishGesture, dropGesture, updateToolUI, applyEffect, canExport } = context;
 
   function canvasWorks() {
     try {
@@ -35,7 +35,7 @@ export default function create(context) {
     state.ready = false;
     dropGesture();
     history.reset();
-    selectionCanvas.style.pointerEvents = "none";
+    setDrawable(false);
     state.uploadedImage = img;
     const ready = new Promise((resolve, reject) => {
       const finish = (error) => {
@@ -59,7 +59,7 @@ export default function create(context) {
     fitCanvas(img);
     pixelatedImageContainer.style.minHeight = "0";
     layout();
-    selectionCanvas.style.pointerEvents = "auto";
+    setDrawable(true);
     state.ready = true;
     applyEffect();
     if (state.modelsLoaded && detectFacesBtn) {
@@ -120,6 +120,7 @@ export default function create(context) {
   });
 
   downloadBtn.addEventListener("click", async () => {
+    if (isLoading(downloadBtn)) return;
     if (!state.ready) {
       showMessageBox(
         "No image to download. Please upload and process an image first."
@@ -131,7 +132,7 @@ export default function create(context) {
     setButtonLoading(
       downloadBtn,
       true,
-      '<i class="fas fa-spinner fa-spin mr-2"></i>Preparing...'
+      '<i aria-hidden="true" class="fas fa-spinner fa-spin mr-2"></i>Preparing...'
     );
     setControlsDisabled(true, [downloadBtn]);
     try {
@@ -189,6 +190,7 @@ export default function create(context) {
 
   if (shareBtn) {
     shareBtn.addEventListener("click", async () => {
+      if (isLoading(shareBtn)) return;
       if (!state.ready) {
         showMessageBox(
           "No processed image to share. Please upload and process an image first."
@@ -203,7 +205,7 @@ export default function create(context) {
       setButtonLoading(
         shareBtn,
         true,
-        '<i class="fas fa-spinner fa-spin mr-2"></i>Preparing Share...'
+        '<i aria-hidden="true" class="fas fa-spinner fa-spin mr-2"></i>Preparing Share...'
       );
       setControlsDisabled(true, [shareBtn]);
       try {

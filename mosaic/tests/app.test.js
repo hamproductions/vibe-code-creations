@@ -314,3 +314,86 @@ test('after any order of tools, Undo, turning and saving, exactly the marked pla
     }
   }
 });
+
+// From the middle of the photo to the middle of FACE, then large enough for it.
+const coverFaceByKey = async (page) => {
+  await page.key('Enter');
+  await page.key('ArrowRight', { times: 5, shiftKey: true });
+  await page.key('ArrowDown', { times: 3, shiftKey: true });
+  await page.key('+', { times: 6 });
+};
+
+for (const tool of ['rectangle', 'brush'])
+  test(`${tool}: a place is covered by key alone, and Delete uncovers it`, async () => {
+    const page = await withTool(tool);
+    await coverFaceByKey(page);
+    const saved = await page.save();
+    hidden(saved, FACE);
+    visible(saved, PLATE);
+    assert.equal(page.elements.pixelatedCanvas.attributes['aria-label'], 'Result with 1 covered area');
+    await page.key('Delete');
+    visible(await page.save(), FACE);
+    await page.press('undoBtn');
+    hidden(await page.save(), FACE);
+  });
+
+test('Undo takes back a held key in one step, and a cover never leaves the photo', async () => {
+  const page = await withTool('rectangle');
+  await coverFaceByKey(page);
+  await page.key('ArrowLeft', { times: 200, held: true });
+  visible(await page.save(), FACE);
+  await page.key('ArrowLeft', { times: 5 });
+  await page.press('undoBtn');
+  hidden(await page.save(), FACE);
+});
+
+test('N chooses another cover, and only that one moves', async () => {
+  const page = await withTool('rectangle');
+  await page.cover(PLATE);
+  await coverFaceByKey(page);
+  await page.key('n');
+  await page.key('Delete');
+  const saved = await page.save();
+  visible(saved, PLATE);
+  hidden(saved, FACE);
+});
+
+test('the place of a cover is told once the key rests', async () => {
+  const page = await withTool('rectangle');
+  await page.key('Enter');
+  await page.key('ArrowRight', { times: 5 });
+  assert.equal(page.elements.coverStatus.textContent, '');
+  await soon(330);
+  assert.equal(page.elements.coverStatus.textContent, 'Cover 1 of 1: 46% from the left, 38% from the top, 19% wide, 25% high.');
+});
+
+test('a picture made ready for sharing is thrown away when a key moves a cover', async () => {
+  const page = await withTool('rectangle');
+  await coverFaceByKey(page);
+  page.onShare = () => { throw Object.assign(new Error('not allowed'), { name: 'NotAllowedError' }); };
+  await page.press('shareBtn');
+  page.onShare = undefined;
+  await page.key('ArrowLeft', { times: 200, held: true });
+  await page.press('shareBtn');
+  visible(page.shares[0], FACE);
+});
+
+test('with nothing to move, the arrow keys still scroll the page and Tab leaves the photo', async () => {
+  const page = await withTool('rectangle');
+  let kept = 0;
+  page.fire('selectionCanvas', 'keydown', { key: 'ArrowDown', preventDefault: () => { kept++; } });
+  page.fire('selectionCanvas', 'keydown', { key: 'Tab', preventDefault: () => { kept++; } });
+  assert.equal(kept, 0);
+});
+
+test('a button that works says so, keeps the focus and takes no second press', async () => {
+  const page = await withTool('rectangle');
+  await page.cover(PLATE);
+  const { downloadBtn } = page.elements;
+  page.fire('downloadBtn', 'click');
+  assert.deepEqual([downloadBtn.disabled, downloadBtn.attributes['aria-disabled']], [false, 'true']);
+  page.fire('downloadBtn', 'click');
+  await soon(40);
+  assert.equal(page.downloads.length, 1);
+  assert.equal(downloadBtn.attributes['aria-disabled'], undefined);
+});

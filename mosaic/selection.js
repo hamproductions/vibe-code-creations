@@ -1,3 +1,4 @@
+import createCoverKeys from "./cover-keys.js";
 import { paintBrush, rectanglesOf } from "./history.js";
 
 const TAP = 5;
@@ -25,6 +26,15 @@ export default function create(context) {
     };
   };
 
+  function drawPicked({ x, y, width, height }, scale) {
+    selectionCtx.setLineDash([]);
+    for (const [color, line] of [["#fff", 6], ["rgb(0, 123, 255)", 3]]) {
+      selectionCtx.strokeStyle = color;
+      selectionCtx.lineWidth = line;
+      selectionCtx.strokeRect(x * scale, y * scale, width * scale, height * scale);
+    }
+  }
+
   function drawRectangle({ x, y, width, height }, scale, dash) {
     selectionCtx.setLineDash(dash);
     selectionCtx.strokeRect(x * scale, y * scale, width * scale, height * scale);
@@ -48,6 +58,8 @@ export default function create(context) {
     selectionCtx.fillStyle = "rgba(0, 123, 255, 0.05)";
     for (const cover of rectanglesOf(covers)) drawRectangle(cover, scale, [5, 5]);
     if (gesture?.kind === "rectangle" && gesture.moved) drawRectangle(asRectangle(gesture), scale, [3, 3]);
+    const picked = document.activeElement === selectionCanvas && keys.picked();
+    if (picked) drawPicked(picked, scale);
     selectionCtx.setLineDash([]);
   }
 
@@ -100,14 +112,19 @@ export default function create(context) {
     )} ${Math.floor(center)}, auto`;
   }
   function updateSelectionButtons() {
+    const pressed = [clearSelectionBtn, undoBtn].find((button) => button === document.activeElement && button.matches(":focus-visible"));
     clearSelectionBtn.classList.toggle(HIDDEN_CLASS, !history.covers().length);
     undoBtn.classList.toggle(HIDDEN_CLASS, !history.canUndo());
+    // A button that goes away takes the focus of the keyboard with it, so it is handed to its neighbour.
+    if (pressed?.classList.contains(HIDDEN_CLASS)) [undoBtn, brushToolBtn].find((button) => !button.classList.contains(HIDDEN_CLASS)).focus();
   }
 
   function updateToolUI() {
     const isBrushTool = state.activeTool === ACTIVE_TOOL_BRUSH;
     brushToolBtn.classList.toggle("bg-pink-700", isBrushTool);
     rectangleToolBtn.classList.toggle("bg-indigo-700", !isBrushTool);
+    brushToolBtn.setAttribute("aria-pressed", String(isBrushTool));
+    rectangleToolBtn.setAttribute("aria-pressed", String(!isBrushTool));
     if (rectangleToolInstructions) rectangleToolInstructions.classList.toggle(HIDDEN_CLASS, isBrushTool);
     selectionCanvas.style.cursor = !state.uploadedImage
       ? CURSOR_DEFAULT
@@ -125,6 +142,12 @@ export default function create(context) {
     redrawSelectionLayer();
     updateSelectionButtons();
     applyEffect();
+  }
+
+  // Without a photo there is nothing to cover, so the surface takes neither taps nor the focus.
+  function setDrawable(isOn) {
+    selectionCanvas.style.pointerEvents = isOn ? "auto" : "none";
+    selectionCanvas.inert = !isOn;
   }
 
   function chooseTool(tool) {
@@ -152,7 +175,8 @@ export default function create(context) {
   brushModeToggleBtn.addEventListener("click", () => {
     const erase = state.brushMode === BRUSH_MODE_DRAW;
     state.brushMode = erase ? BRUSH_MODE_ERASE : BRUSH_MODE_DRAW;
-    brushModeToggleBtn.innerHTML = `<i class="fas fa-${erase ? "eraser" : "paint-brush"}"></i>`;
+    brushModeToggleBtn.setAttribute("aria-pressed", String(erase));
+    brushModeToggleBtn.innerHTML = `<i aria-hidden="true" class="fas fa-${erase ? "eraser" : "paint-brush"}"></i>`;
     brushModeToggleBtn.title = erase ? "Switch to Draw Mode" : "Switch to Erase Mode";
     updateToolUI();
   });
@@ -215,6 +239,8 @@ export default function create(context) {
   selectionCanvas.addEventListener("touchend", onTouch(() => finishGesture(true)));
   selectionCanvas.addEventListener("touchcancel", onTouch(() => finishGesture()));
 
+  const keys = createCoverKeys({ ...context, finishGesture, coversChanged, redraw: redrawSelectionLayer });
+
   window.addEventListener("resize", () => requestAnimationFrame(layout));
   if (window.ResizeObserver) {
     const observer = new ResizeObserver(() => requestAnimationFrame(layout));
@@ -225,6 +251,7 @@ export default function create(context) {
   return {
     layout,
     updateToolUI,
+    setDrawable,
     coversChanged,
     finishGesture,
     dropGesture: () => { gesture = null; }

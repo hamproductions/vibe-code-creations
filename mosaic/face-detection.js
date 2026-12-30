@@ -1,4 +1,5 @@
-export default ({ getState, loadModels, button, addCovers, setButtonLoading, setControlsDisabled, showMessageBox, showToast }) => async () => {
+export default ({ getState, loadModels, button, addCovers, isLoading, setButtonLoading, setControlsDisabled, showMessageBox, showToast }) => async () => {
+  if (isLoading(button)) return;
   const { image, modelsLoaded, tool } = getState();
   if (!image) {
     showMessageBox('Please upload an image first.');
@@ -10,7 +11,7 @@ export default ({ getState, loadModels, button, addCovers, setButtonLoading, set
     return;
   }
 
-  setButtonLoading(button, true, '<i class="fas fa-spinner fa-spin mr-2"></i>Detecting...');
+  setButtonLoading(button, true, '<i aria-hidden="true" class="fas fa-spinner fa-spin mr-2"></i>Detecting...');
   setControlsDisabled(true, [button]);
   setTimeout(async () => {
     try {
