@@ -358,6 +358,34 @@ test('N chooses another cover, and only that one moves', async () => {
   hidden(saved, FACE);
 });
 
+// A round cover leaves the corners of the box open.
+const middle = ({ x, y, width, height }) => ({ x: x + width / 4, y: y + height / 4, width: width / 2, height: height / 2 });
+
+test('N reaches every face found with the brush, and only that one moves, grows or goes', async () => {
+  const page = await withTool('brush');
+  page.faces = [FACE, PLATE];
+  await page.press('detectFacesBtn');
+  await page.key('n');
+  await soon(330);
+  assert.match(page.elements.coverStatus.textContent, /^Cover 1 of 2: /);
+  await page.key('n');
+  await page.key('ArrowUp', { times: 200, held: true });
+  let saved = await page.save();
+  hidden(saved, middle(FACE));
+  visible(saved, middle(PLATE));
+  await page.press('undoBtn');
+  await page.key('n');
+  await page.key('Delete');
+  saved = await page.save();
+  visible(saved, middle(FACE));
+  hidden(saved, middle(PLATE));
+  await page.press('undoBtn');
+  await page.press('undoBtn');
+  saved = await page.save();
+  visible(saved, middle(FACE));
+  visible(saved, middle(PLATE));
+});
+
 test('the place of a cover is told once the key rests', async () => {
   const page = await withTool('rectangle');
   await page.key('Enter');

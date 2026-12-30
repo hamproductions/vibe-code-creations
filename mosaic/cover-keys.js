@@ -1,4 +1,4 @@
-import { rectanglesOf } from "./history.js";
+import { boxOf, placedOf, withBox } from "./history.js";
 
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const SIZES = { "+": 1.1, "=": 1.1, "-": 1 / 1.1, "_": 1 / 1.1 };
@@ -9,12 +9,12 @@ const LARGE_STEP = 0.05;
 const TELL_AFTER = 300;
 const APPLY_AFTER = 200;
 
-// Covers without a mouse: the same rectangles, set and changed by key while the photo has the focus.
+// Covers without a mouse: the same rectangles and round covers, set and changed by key while the photo has the focus.
 export default function create({ state, history, originalImage, selectionCanvas, coverStatus, debounce, showToast, applyEffect, finishGesture, coversChanged, redraw }) {
   const applyLater = debounce(applyEffect, APPLY_AFTER);
   let chosen = null;
 
-  const rectangles = () => rectanglesOf(history.covers());
+  const placed = () => placedOf(history.covers());
   const picked = () => (history.covers().includes(chosen) ? chosen : null);
   const photo = () => ({ wide: state.uploadedImage.naturalWidth, high: state.uploadedImage.naturalHeight });
 
@@ -22,7 +22,7 @@ export default function create({ state, history, originalImage, selectionCanvas,
   const inside = ({ x, y, width, height }) => {
     const { wide, high } = photo();
     const size = { width: Math.min(width, wide), height: Math.min(height, high) };
-    return { kind: "rectangle", x: Math.max(0, Math.min(wide - size.width, x)), y: Math.max(0, Math.min(high - size.height, y)), ...size };
+    return { x: Math.max(0, Math.min(wide - size.width, x)), y: Math.max(0, Math.min(high - size.height, y)), ...size };
   };
   const around = (x, y, width, height) => inside({ x: x - width / 2, y: y - height / 2, width, height });
 
@@ -31,12 +31,14 @@ export default function create({ state, history, originalImage, selectionCanvas,
     if (!cover) return;
     const { wide, high } = photo();
     const percent = (part, whole) => `${Math.round((part / whole) * 100)}%`;
-    const all = rectangles();
-    coverStatus.textContent = `Cover ${all.indexOf(cover) + 1} of ${all.length}: ${percent(cover.x, wide)} from the left, ${percent(cover.y, high)} from the top, ${percent(cover.width, wide)} wide, ${percent(cover.height, high)} high.`;
+    const all = placed();
+    const { x, y, width, height } = boxOf(cover);
+    coverStatus.textContent = `Cover ${all.indexOf(cover) + 1} of ${all.length}: ${percent(x, wide)} from the left, ${percent(y, high)} from the top, ${percent(width, wide)} wide, ${percent(height, high)} high.`;
   }, TELL_AFTER);
 
   // A tall photo is higher than the screen, and the cover may stand outside of it.
-  function show({ y, height }) {
+  function show(cover) {
+    const { y, height } = boxOf(cover);
     const box = originalImage.getBoundingClientRect();
     const middle = box.top + ((y + height / 2) / photo().high) * box.height;
     if (middle < 0 || middle > window.innerHeight) window.scrollBy(0, middle - window.innerHeight / 2);
@@ -51,14 +53,16 @@ export default function create({ state, history, originalImage, selectionCanvas,
   function add() {
     const { wide, high } = photo();
     const size = Math.min(wide, high) * FIRST_SIZE;
-    const cover = around(wide / 2, high / 2, size, size);
+    const cover = { kind: "rectangle", ...around(wide / 2, high / 2, size, size) };
     history.add(cover);
     choose(cover);
     coversChanged();
   }
 
-  function change(cover, changed, isHeld) {
-    const isSame = ["x", "y", "width", "height"].every((side) => changed[side] === cover[side]);
+  function change(cover, box, isHeld) {
+    const before = boxOf(cover);
+    const isSame = ["x", "y", "width", "height"].every((side) => box[side] === before[side]);
+    const changed = withBox(cover, box);
     if (!isSame) history.replace(cover, changed, isHeld);
     choose(isSame ? cover : changed);
     if (isSame) return;
@@ -71,13 +75,15 @@ export default function create({ state, history, originalImage, selectionCanvas,
 
   function move(cover, [x, y], share, isHeld) {
     const step = Math.max(...Object.values(photo())) * share;
-    change(cover, inside({ ...cover, x: cover.x + x * step, y: cover.y + y * step }), isHeld);
+    const box = boxOf(cover);
+    change(cover, inside({ ...box, x: box.x + x * step, y: box.y + y * step }), isHeld);
   }
 
   function resize(cover, factor, isHeld) {
     const least = Math.min(...Object.values(photo())) * LEAST_SIZE;
-    const [width, height] = [cover.width, cover.height].map((side) => Math.max(least, side * factor));
-    change(cover, around(cover.x + cover.width / 2, cover.y + cover.height / 2, width, height), isHeld);
+    const box = boxOf(cover);
+    const [width, height] = [box.width, box.height].map((side) => Math.max(least, side * factor));
+    change(cover, around(box.x + box.width / 2, box.y + box.height / 2, width, height), isHeld);
   }
 
   function remove(cover) {
@@ -89,7 +95,7 @@ export default function create({ state, history, originalImage, selectionCanvas,
   }
 
   function next() {
-    const all = rectangles();
+    const all = placed();
     choose(all[(all.indexOf(picked()) + 1) % all.length]);
     redraw();
   }
@@ -97,7 +103,7 @@ export default function create({ state, history, originalImage, selectionCanvas,
   function actionFor({ key, shiftKey, repeat }) {
     if (key === "Enter" || key === " ") return () => repeat || add();
     // After Undo or Clear the chosen one may be gone. Then the last one counts.
-    const cover = picked() ?? rectangles().pop();
+    const cover = picked() ?? placed().pop();
     if (!cover) return null;
     if (key === "Delete" || key === "Backspace") return () => repeat || remove(cover);
     if (key.toLowerCase() === "n") return next;

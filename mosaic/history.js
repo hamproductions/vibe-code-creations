@@ -32,6 +32,21 @@ export default function createHistory() {
 
 export const rectanglesOf = (covers) => covers.filter(({ kind }) => kind === "rectangle");
 
+// A round cover: a face found while the brush is on, or one tap with it.
+const isRound = ({ kind, erase, points }) => kind === "stroke" && !erase && points.length === 1;
+export const placedOf = (covers) => covers.filter((cover) => cover.kind === "rectangle" || isRound(cover));
+
+export function boxOf(cover) {
+  if (cover.kind === "rectangle") return cover;
+  const { size, points: [[x, y]] } = cover;
+  return { x: x - size / 2, y: y - size / 2, width: size, height: size };
+}
+
+export function withBox(cover, { x, y, width, height }) {
+  if (cover.kind === "rectangle") return { kind: "rectangle", x, y, width, height };
+  return { ...cover, size: Math.min(width, height), points: [[x + width / 2, y + height / 2]] };
+}
+
 // Draws what brush, eraser and face search have marked. `scale` leads from the photo to the canvas.
 export function paintBrush(ctx, covers, scale, left = 0, top = 0) {
   for (const cover of covers) {

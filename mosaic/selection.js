@@ -1,5 +1,5 @@
 import createCoverKeys from "./cover-keys.js";
-import { paintBrush, rectanglesOf } from "./history.js";
+import { boxOf, paintBrush, rectanglesOf } from "./history.js";
 
 const TAP = 5;
 const BRUSH_VISUAL_OPACITY = 0.25;
@@ -26,12 +26,18 @@ export default function create(context) {
     };
   };
 
-  function drawPicked({ x, y, width, height }, scale) {
+  function drawPicked(cover, scale) {
+    const { x, y, width, height } = boxOf(cover);
     selectionCtx.setLineDash([]);
     for (const [color, line] of [["#fff", 6], ["rgb(0, 123, 255)", 3]]) {
       selectionCtx.strokeStyle = color;
       selectionCtx.lineWidth = line;
-      selectionCtx.strokeRect(x * scale, y * scale, width * scale, height * scale);
+      if (cover.kind === "rectangle") selectionCtx.strokeRect(x * scale, y * scale, width * scale, height * scale);
+      else {
+        selectionCtx.beginPath();
+        selectionCtx.arc((x + width / 2) * scale, (y + height / 2) * scale, (width / 2) * scale, 0, Math.PI * 2);
+        selectionCtx.stroke();
+      }
     }
   }
 
